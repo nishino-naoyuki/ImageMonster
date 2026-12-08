@@ -1,0 +1,791 @@
+{
+  "schemaVersion": 7,
+  "units": "percent of faceWidth; angle degrees; gap visible edge-to-edge; eyes/paired width is sum of both painted widths",
+  "speciesDefaults": {
+    "00": {
+      "eyes": {
+        "id": "E14",
+        "x": 0,
+        "y": 0,
+        "w": 57,
+        "a": 0,
+        "gap": 10,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N08",
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M01",
+        "x": 0,
+        "y": 0,
+        "w": 50,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "01": {
+      "eyes": {
+        "id": "E15",
+        "x": 0,
+        "y": 0,
+        "w": 60,
+        "a": 0,
+        "gap": 10,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M10",
+        "x": 0,
+        "y": 0,
+        "w": 45,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "02": {
+      "eyes": {
+        "id": "E16",
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "a": 0,
+        "gap": 10,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N04",
+        "x": 0,
+        "y": 0,
+        "w": 10,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M09",
+        "x": 0,
+        "y": 0,
+        "w": 40,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "03": {
+      "eyes": {
+        "id": "E17",
+        "x": 0,
+        "y": 0,
+        "w": 57,
+        "a": 0,
+        "gap": 10,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N08",
+        "x": 0,
+        "y": 0,
+        "w": 10,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M03",
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "A00",
+        "x": 0,
+        "y": 0,
+        "w": 42,
+        "a": 0,
+        "gap": 75,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "C02",
+        "x": 0,
+        "y": 0,
+        "w": 75,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "04": {
+      "eyes": {
+        "id": "E18",
+        "x": 0,
+        "y": 0,
+        "w": 54,
+        "a": 0,
+        "gap": 10,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N01",
+        "x": 0,
+        "y": 0,
+        "w": 20,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M04",
+        "x": 0,
+        "y": 0,
+        "w": 60,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "05": {
+      "eyes": {
+        "id": "E19",
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "a": 0,
+        "gap": 10,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "06": {
+      "eyes": {
+        "id": "E20",
+        "x": 0,
+        "y": 0,
+        "w": 42,
+        "a": 0,
+        "gap": 10,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "07": {
+      "eyes": {
+        "id": "E21",
+        "x": 0,
+        "y": 0,
+        "w": 53,
+        "a": 0,
+        "gap": 10,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M01",
+        "x": 0,
+        "y": 0,
+        "w": 45,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "08": {
+      "eyes": {
+        "id": "E22",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 10,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M09",
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "09": {
+      "eyes": {
+        "id": "E23",
+        "x": 0,
+        "y": 0,
+        "w": 51,
+        "a": 0,
+        "gap": 10,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N08",
+        "x": 0,
+        "y": 0,
+        "w": 9,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M07",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "10": {
+      "eyes": {
+        "id": "E24",
+        "x": 0,
+        "y": 0,
+        "w": 56,
+        "a": 0,
+        "gap": 10,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N08",
+        "x": 0,
+        "y": 0,
+        "w": 10,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M08",
+        "x": 0,
+        "y": 0,
+        "w": 50,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "11": {
+      "eyes": {
+        "id": "E25",
+        "x": 0,
+        "y": 0,
+        "w": 56,
+        "a": 0,
+        "gap": 10,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N08",
+        "x": 0,
+        "y": 0,
+        "w": 10,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M01",
+        "x": 0,
+        "y": 0,
+        "w": 49,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "12": {
+      "eyes": {
+        "id": "E26",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 10,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N08",
+        "x": 0,
+        "y": 0,
+        "w": 10,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M01",
+        "x": 0,
+        "y": 0,
+        "w": 53,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "13": {
+      "eyes": {
+        "id": "E27",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 10,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M09",
+        "x": 0,
+        "y": 0,
+        "w": 45,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    }
+  },
+  "attributeOverrides": {}
+}

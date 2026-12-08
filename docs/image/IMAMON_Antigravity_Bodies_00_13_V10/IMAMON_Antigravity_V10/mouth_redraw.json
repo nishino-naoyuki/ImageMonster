@@ -1,0 +1,276 @@
+{
+  "parts": [
+    {
+      "id": "M40",
+      "name": "怪獣風牙口",
+      "category": "mouths",
+      "file": "common/mouths/M40_怪獣風牙口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        283,
+        191
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M41",
+      "name": "開きくちばし",
+      "category": "mouths",
+      "file": "common/mouths/M41_開きくちばし.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        206,
+        221
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M42",
+      "name": "小型笑顔口",
+      "category": "mouths",
+      "file": "common/mouths/M42_小型笑顔口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        201,
+        151
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M43",
+      "name": "サル風開き口",
+      "category": "mouths",
+      "file": "common/mouths/M43_サル風開き口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        238,
+        160
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M44",
+      "name": "犬風牙口",
+      "category": "mouths",
+      "file": "common/mouths/M44_犬風牙口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        259,
+        171
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M45",
+      "name": "緑縁牙口",
+      "category": "mouths",
+      "file": "common/mouths/M45_緑縁牙口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        257,
+        167
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M46",
+      "name": "黄縁牙口",
+      "category": "mouths",
+      "file": "common/mouths/M46_黄縁牙口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        259,
+        172
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M47",
+      "name": "クリーム縁開き口",
+      "category": "mouths",
+      "file": "common/mouths/M47_クリーム縁開き口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        233,
+        172
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M48",
+      "name": "蛇風開き口",
+      "category": "mouths",
+      "file": "common/mouths/M48_蛇風開き口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        262,
+        206
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M49",
+      "name": "赤縁牙口",
+      "category": "mouths",
+      "file": "common/mouths/M49_赤縁牙口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        277,
+        167
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M50",
+      "name": "銀縁牙口",
+      "category": "mouths",
+      "file": "common/mouths/M50_銀縁牙口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        292,
+        195
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M51",
+      "name": "ゴースト風牙口",
+      "category": "mouths",
+      "file": "common/mouths/M51_ゴースト風牙口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        215,
+        163
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M52",
+      "name": "紫発光口",
+      "category": "mouths",
+      "file": "common/mouths/M52_紫発光口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        247,
+        196
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M53",
+      "name": "波形開き口",
+      "category": "mouths",
+      "file": "common/mouths/M53_波形開き口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        259,
+        172
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M54",
+      "name": "大型獣口",
+      "category": "mouths",
+      "file": "common/mouths/M54_大型獣口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        262,
+        206
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M55",
+      "name": "猫風閉じ口",
+      "category": "mouths",
+      "file": "common/mouths/M55_猫風閉じ口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        237,
+        69
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口パーツ図鑑.png"
+    }
+  ],
+  "speciesDefaults": {
+    "00": "M40",
+    "01": "M41",
+    "02": "M42",
+    "03": "M43",
+    "04": "M44",
+    "05": "M55",
+    "07": "M46",
+    "08": "M47",
+    "09": "M48",
+    "10": "M49",
+    "11": "M45",
+    "12": "M50",
+    "13": "M51"
+  },
+  "note": "AI再描画素材。原画直接抽出ではない。"
+}

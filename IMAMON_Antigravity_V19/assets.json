@@ -1,0 +1,7009 @@
+{
+  "schemaVersion": 14,
+  "bodies": [
+    {
+      "speciesId": "00",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/00/00_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "00",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/00/00_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "00",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/00/00_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "00",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/00/00_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "00",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/00/00_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "00",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/00/00_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "00",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/00/00_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "01",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/01/01_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        79,
+        62,
+        642,
+        677
+      ],
+      "destinationRect": [
+        68,
+        50,
+        664,
+        700
+      ]
+    },
+    {
+      "speciesId": "01",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/01/01_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        78,
+        61,
+        643,
+        677
+      ],
+      "destinationRect": [
+        67,
+        50,
+        665,
+        700
+      ]
+    },
+    {
+      "speciesId": "01",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/01/01_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        79,
+        61,
+        643,
+        678
+      ],
+      "destinationRect": [
+        68,
+        50,
+        664,
+        700
+      ]
+    },
+    {
+      "speciesId": "01",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/01/01_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        79,
+        62,
+        642,
+        677
+      ],
+      "destinationRect": [
+        68,
+        50,
+        664,
+        700
+      ]
+    },
+    {
+      "speciesId": "01",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/01/01_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        63,
+        61,
+        673,
+        679
+      ],
+      "destinationRect": [
+        53,
+        50,
+        694,
+        700
+      ]
+    },
+    {
+      "speciesId": "01",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/01/01_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        71,
+        62,
+        659,
+        678
+      ],
+      "destinationRect": [
+        60,
+        50,
+        680,
+        700
+      ]
+    },
+    {
+      "speciesId": "01",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/01/01_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        62,
+        61,
+        677,
+        679
+      ],
+      "destinationRect": [
+        51,
+        50,
+        698,
+        700
+      ]
+    },
+    {
+      "speciesId": "02",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/02/02_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "a_clean_colorful_illustrated_reference_sheet_in_a.png",
+      "sourceCrop": [
+        225,
+        220,
+        349,
+        360
+      ],
+      "destinationRect": [
+        60,
+        50,
+        679,
+        700
+      ]
+    },
+    {
+      "speciesId": "02",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/02/02_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "a_clean_colorful_illustrated_reference_sheet_in_a.png",
+      "sourceCrop": [
+        226,
+        220,
+        348,
+        360
+      ],
+      "destinationRect": [
+        61,
+        50,
+        677,
+        700
+      ]
+    },
+    {
+      "speciesId": "02",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/02/02_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "a_clean_colorful_illustrated_reference_sheet_in_a.png",
+      "sourceCrop": [
+        226,
+        220,
+        348,
+        360
+      ],
+      "destinationRect": [
+        61,
+        50,
+        677,
+        700
+      ]
+    },
+    {
+      "speciesId": "02",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/02/02_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "a_clean_colorful_illustrated_reference_sheet_in_a.png",
+      "sourceCrop": [
+        227,
+        220,
+        346,
+        360
+      ],
+      "destinationRect": [
+        63,
+        50,
+        673,
+        700
+      ]
+    },
+    {
+      "speciesId": "02",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/02/02_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "a_clean_colorful_illustrated_reference_sheet_in_a.png",
+      "sourceCrop": [
+        219,
+        214,
+        361,
+        371
+      ],
+      "destinationRect": [
+        59,
+        50,
+        681,
+        700
+      ]
+    },
+    {
+      "speciesId": "02",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/02/02_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "a_clean_colorful_illustrated_reference_sheet_in_a.png",
+      "sourceCrop": [
+        218,
+        214,
+        364,
+        371
+      ],
+      "destinationRect": [
+        56,
+        50,
+        687,
+        700
+      ]
+    },
+    {
+      "speciesId": "02",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/02/02_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "a_clean_colorful_illustrated_reference_sheet_in_a.png",
+      "sourceCrop": [
+        216,
+        214,
+        368,
+        371
+      ],
+      "destinationRect": [
+        53,
+        50,
+        694,
+        700
+      ]
+    },
+    {
+      "speciesId": "03",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/03/03_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "imamon紅炎のちびモンキー身体素材.png",
+      "sourceCrop": [
+        96,
+        32,
+        607,
+        736
+      ],
+      "destinationRect": [
+        111,
+        50,
+        577,
+        700
+      ]
+    },
+    {
+      "speciesId": "03",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/03/03_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "水属性チビ猿の波紋デザイン.png",
+      "sourceCrop": [
+        96,
+        32,
+        608,
+        737
+      ],
+      "destinationRect": [
+        111,
+        50,
+        577,
+        700
+      ]
+    },
+    {
+      "speciesId": "03",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/03/03_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "緑の葉模様チビ猿マスコット.png",
+      "sourceCrop": [
+        94,
+        31,
+        611,
+        737
+      ],
+      "destinationRect": [
+        110,
+        50,
+        580,
+        700
+      ]
+    },
+    {
+      "speciesId": "03",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/03/03_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "雷光ゴールドモンキー戦士.png",
+      "sourceCrop": [
+        98,
+        32,
+        604,
+        737
+      ],
+      "destinationRect": [
+        113,
+        50,
+        574,
+        700
+      ]
+    },
+    {
+      "speciesId": "03",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/03/03_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "地球の岩装備イマモン猿マスコット.png",
+      "sourceCrop": [
+        96,
+        32,
+        607,
+        736
+      ],
+      "destinationRect": [
+        111,
+        50,
+        577,
+        700
+      ]
+    },
+    {
+      "speciesId": "03",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/03/03_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "光辉白金小猴角色立绘.png",
+      "sourceCrop": [
+        95,
+        32,
+        609,
+        736
+      ],
+      "destinationRect": [
+        110,
+        50,
+        579,
+        700
+      ]
+    },
+    {
+      "speciesId": "03",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/03/03_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "ダーク属性チビモンキー.png",
+      "sourceCrop": [
+        96,
+        32,
+        608,
+        736
+      ],
+      "destinationRect": [
+        111,
+        50,
+        578,
+        700
+      ]
+    },
+    {
+      "speciesId": "04",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/04/04_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "a_clean_transparent_background_illustration_sheet.png",
+      "sourceCrop": [
+        215,
+        191,
+        372,
+        417
+      ],
+      "destinationRect": [
+        88,
+        50,
+        624,
+        700
+      ]
+    },
+    {
+      "speciesId": "04",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/04/04_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "a_clean_transparent_background_illustration_sheet.png",
+      "sourceCrop": [
+        216,
+        192,
+        369,
+        417
+      ],
+      "destinationRect": [
+        90,
+        50,
+        619,
+        700
+      ]
+    },
+    {
+      "speciesId": "04",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/04/04_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "a_clean_transparent_background_illustration_sheet.png",
+      "sourceCrop": [
+        217,
+        192,
+        366,
+        417
+      ],
+      "destinationRect": [
+        93,
+        50,
+        614,
+        700
+      ]
+    },
+    {
+      "speciesId": "04",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/04/04_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "a_clean_transparent_background_illustration_sheet.png",
+      "sourceCrop": [
+        216,
+        192,
+        369,
+        417
+      ],
+      "destinationRect": [
+        90,
+        50,
+        619,
+        700
+      ]
+    },
+    {
+      "speciesId": "04",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/04/04_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "a_clean_transparent_background_illustration_sheet.png",
+      "sourceCrop": [
+        214,
+        189,
+        372,
+        421
+      ],
+      "destinationRect": [
+        90,
+        50,
+        619,
+        700
+      ]
+    },
+    {
+      "speciesId": "04",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/04/04_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "a_clean_transparent_background_illustration_sheet.png",
+      "sourceCrop": [
+        215,
+        189,
+        369,
+        422
+      ],
+      "destinationRect": [
+        94,
+        50,
+        612,
+        700
+      ]
+    },
+    {
+      "speciesId": "04",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/04/04_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "assetStatus": "draft",
+      "source": "a_clean_transparent_background_illustration_sheet.png",
+      "sourceCrop": [
+        216,
+        189,
+        369,
+        422
+      ],
+      "destinationRect": [
+        94,
+        50,
+        612,
+        700
+      ]
+    },
+    {
+      "speciesId": "05",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/05/05_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "notes": "approved cat illustration; fixed ears/nose/mouth remain; cleanup required",
+      "sourceCrop": [
+        194,
+        78,
+        413,
+        665
+      ],
+      "destinationRect": [
+        182,
+        50,
+        435,
+        700
+      ]
+    },
+    {
+      "speciesId": "05",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/05/05_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "notes": "approved cat illustration; fixed ears/nose/mouth remain; cleanup required",
+      "sourceCrop": [
+        190,
+        77,
+        418,
+        666
+      ],
+      "destinationRect": [
+        180,
+        50,
+        439,
+        700
+      ]
+    },
+    {
+      "speciesId": "05",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/05/05_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "notes": "approved cat illustration; fixed ears/nose/mouth remain; cleanup required",
+      "sourceCrop": [
+        195,
+        78,
+        409,
+        665
+      ],
+      "destinationRect": [
+        184,
+        50,
+        431,
+        700
+      ]
+    },
+    {
+      "speciesId": "05",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/05/05_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "notes": "approved cat illustration; fixed ears/nose/mouth remain; cleanup required",
+      "sourceCrop": [
+        195,
+        77,
+        411,
+        666
+      ],
+      "destinationRect": [
+        184,
+        50,
+        432,
+        700
+      ]
+    },
+    {
+      "speciesId": "05",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/05/05_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "notes": "approved cat illustration; fixed ears/nose/mouth remain; cleanup required",
+      "sourceCrop": [
+        192,
+        77,
+        415,
+        666
+      ],
+      "destinationRect": [
+        182,
+        50,
+        436,
+        700
+      ]
+    },
+    {
+      "speciesId": "05",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/05/05_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "notes": "approved cat illustration; fixed ears/nose/mouth remain; cleanup required",
+      "sourceCrop": [
+        194,
+        77,
+        411,
+        666
+      ],
+      "destinationRect": [
+        184,
+        50,
+        432,
+        700
+      ]
+    },
+    {
+      "speciesId": "05",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/05/05_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "notes": "approved cat illustration; fixed ears/nose/mouth remain; cleanup required",
+      "sourceCrop": [
+        194,
+        77,
+        412,
+        666
+      ],
+      "destinationRect": [
+        183,
+        50,
+        433,
+        700
+      ]
+    },
+    {
+      "speciesId": "06",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/06/06_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "notes": "blank visor; eye placement must be calibrated; other facial slots optional",
+      "sourceCrop": [
+        72,
+        77,
+        655,
+        665
+      ],
+      "destinationRect": [
+        55,
+        50,
+        689,
+        700
+      ]
+    },
+    {
+      "speciesId": "06",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/06/06_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "notes": "blank visor; eye placement must be calibrated; other facial slots optional",
+      "sourceCrop": [
+        81,
+        77,
+        637,
+        666
+      ],
+      "destinationRect": [
+        65,
+        50,
+        670,
+        700
+      ]
+    },
+    {
+      "speciesId": "06",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/06/06_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "notes": "blank visor; eye placement must be calibrated; other facial slots optional",
+      "sourceCrop": [
+        86,
+        78,
+        628,
+        664
+      ],
+      "destinationRect": [
+        69,
+        50,
+        662,
+        700
+      ]
+    },
+    {
+      "speciesId": "06",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/06/06_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "notes": "blank visor; eye placement must be calibrated; other facial slots optional",
+      "sourceCrop": [
+        76,
+        78,
+        648,
+        665
+      ],
+      "destinationRect": [
+        59,
+        50,
+        682,
+        700
+      ]
+    },
+    {
+      "speciesId": "06",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/06/06_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "notes": "blank visor; eye placement must be calibrated; other facial slots optional",
+      "sourceCrop": [
+        52,
+        91,
+        697,
+        652
+      ],
+      "destinationRect": [
+        50,
+        72,
+        700,
+        655
+      ]
+    },
+    {
+      "speciesId": "06",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/06/06_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "notes": "blank visor; eye placement must be calibrated; other facial slots optional",
+      "sourceCrop": [
+        51,
+        101,
+        698,
+        643
+      ],
+      "destinationRect": [
+        50,
+        77,
+        700,
+        645
+      ]
+    },
+    {
+      "speciesId": "06",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/06/06_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "notes": "blank visor; eye placement must be calibrated; other facial slots optional",
+      "sourceCrop": [
+        51,
+        115,
+        698,
+        629
+      ],
+      "destinationRect": [
+        50,
+        84,
+        700,
+        631
+      ]
+    },
+    {
+      "speciesId": "07",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/07/07_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        228,
+        191,
+        344,
+        425
+      ],
+      "destinationRect": [
+        116,
+        50,
+        567,
+        700
+      ]
+    },
+    {
+      "speciesId": "07",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/07/07_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        227,
+        201,
+        344,
+        425
+      ],
+      "destinationRect": [
+        116,
+        50,
+        567,
+        700
+      ]
+    },
+    {
+      "speciesId": "07",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/07/07_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        229,
+        200,
+        344,
+        425
+      ],
+      "destinationRect": [
+        116,
+        50,
+        567,
+        700
+      ]
+    },
+    {
+      "speciesId": "07",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/07/07_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        225,
+        196,
+        344,
+        425
+      ],
+      "destinationRect": [
+        116,
+        50,
+        567,
+        700
+      ]
+    },
+    {
+      "speciesId": "07",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/07/07_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        240,
+        188,
+        349,
+        432
+      ],
+      "destinationRect": [
+        117,
+        50,
+        566,
+        700
+      ]
+    },
+    {
+      "speciesId": "07",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/07/07_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        210,
+        178,
+        375,
+        431
+      ],
+      "destinationRect": [
+        95,
+        50,
+        609,
+        700
+      ]
+    },
+    {
+      "speciesId": "07",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/07/07_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        214,
+        179,
+        385,
+        433
+      ],
+      "destinationRect": [
+        89,
+        50,
+        622,
+        700
+      ]
+    },
+    {
+      "speciesId": "08",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/08/08_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        221,
+        208,
+        358,
+        384
+      ],
+      "destinationRect": [
+        73,
+        50,
+        653,
+        700
+      ]
+    },
+    {
+      "speciesId": "08",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/08/08_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        220,
+        208,
+        359,
+        383
+      ],
+      "destinationRect": [
+        72,
+        50,
+        656,
+        700
+      ]
+    },
+    {
+      "speciesId": "08",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/08/08_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        220,
+        208,
+        359,
+        383
+      ],
+      "destinationRect": [
+        72,
+        50,
+        656,
+        700
+      ]
+    },
+    {
+      "speciesId": "08",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/08/08_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        221,
+        209,
+        357,
+        382
+      ],
+      "destinationRect": [
+        73,
+        50,
+        654,
+        700
+      ]
+    },
+    {
+      "speciesId": "08",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/08/08_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        205,
+        195,
+        390,
+        409
+      ],
+      "destinationRect": [
+        66,
+        50,
+        667,
+        700
+      ]
+    },
+    {
+      "speciesId": "08",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/08/08_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        201,
+        196,
+        397,
+        408
+      ],
+      "destinationRect": [
+        59,
+        50,
+        681,
+        700
+      ]
+    },
+    {
+      "speciesId": "08",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/08/08_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        200,
+        196,
+        399,
+        408
+      ],
+      "destinationRect": [
+        57,
+        50,
+        685,
+        700
+      ]
+    },
+    {
+      "speciesId": "09",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/09/09_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        222,
+        335,
+        356,
+        404
+      ],
+      "destinationRect": [
+        91,
+        50,
+        617,
+        700
+      ]
+    },
+    {
+      "speciesId": "09",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/09/09_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        222,
+        336,
+        354,
+        403
+      ],
+      "destinationRect": [
+        92,
+        50,
+        615,
+        700
+      ]
+    },
+    {
+      "speciesId": "09",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/09/09_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        223,
+        336,
+        354,
+        403
+      ],
+      "destinationRect": [
+        92,
+        50,
+        615,
+        700
+      ]
+    },
+    {
+      "speciesId": "09",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/09/09_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        222,
+        336,
+        355,
+        403
+      ],
+      "destinationRect": [
+        91,
+        50,
+        617,
+        700
+      ]
+    },
+    {
+      "speciesId": "09",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/09/09_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        214,
+        319,
+        373,
+        420
+      ],
+      "destinationRect": [
+        89,
+        50,
+        622,
+        700
+      ]
+    },
+    {
+      "speciesId": "09",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/09/09_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        216,
+        319,
+        368,
+        420
+      ],
+      "destinationRect": [
+        93,
+        50,
+        613,
+        700
+      ]
+    },
+    {
+      "speciesId": "09",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/09/09_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        212,
+        319,
+        375,
+        420
+      ],
+      "destinationRect": [
+        87,
+        50,
+        625,
+        700
+      ]
+    },
+    {
+      "speciesId": "10",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/10/10_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        217,
+        196,
+        366,
+        407
+      ],
+      "destinationRect": [
+        85,
+        50,
+        629,
+        700
+      ]
+    },
+    {
+      "speciesId": "10",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/10/10_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        217,
+        195,
+        366,
+        408
+      ],
+      "destinationRect": [
+        86,
+        50,
+        628,
+        700
+      ]
+    },
+    {
+      "speciesId": "10",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/10/10_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        217,
+        196,
+        365,
+        407
+      ],
+      "destinationRect": [
+        86,
+        50,
+        628,
+        700
+      ]
+    },
+    {
+      "speciesId": "10",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/10/10_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        217,
+        195,
+        366,
+        408
+      ],
+      "destinationRect": [
+        86,
+        50,
+        628,
+        700
+      ]
+    },
+    {
+      "speciesId": "10",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/10/10_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        210,
+        193,
+        379,
+        413
+      ],
+      "destinationRect": [
+        79,
+        50,
+        642,
+        700
+      ]
+    },
+    {
+      "speciesId": "10",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/10/10_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        210,
+        193,
+        378,
+        413
+      ],
+      "destinationRect": [
+        79,
+        50,
+        641,
+        700
+      ]
+    },
+    {
+      "speciesId": "10",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/10/10_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        210,
+        193,
+        381,
+        414
+      ],
+      "destinationRect": [
+        78,
+        50,
+        644,
+        700
+      ]
+    },
+    {
+      "speciesId": "11",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/11/11_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "承認済",
+      "sourceCrop": [
+        123,
+        35,
+        552,
+        730
+      ],
+      "destinationRect": [
+        135,
+        50,
+        529,
+        700
+      ]
+    },
+    {
+      "speciesId": "11",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/11/11_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "承認済",
+      "sourceCrop": [
+        129,
+        35,
+        541,
+        730
+      ],
+      "destinationRect": [
+        140,
+        50,
+        519,
+        700
+      ]
+    },
+    {
+      "speciesId": "11",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/11/11_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "承認済",
+      "sourceCrop": [
+        121,
+        34,
+        558,
+        731
+      ],
+      "destinationRect": [
+        133,
+        50,
+        534,
+        700
+      ]
+    },
+    {
+      "speciesId": "11",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/11/11_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "承認済",
+      "sourceCrop": [
+        120,
+        35,
+        558,
+        730
+      ],
+      "destinationRect": [
+        132,
+        50,
+        535,
+        700
+      ]
+    },
+    {
+      "speciesId": "11",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/11/11_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "承認済",
+      "sourceCrop": [
+        110,
+        35,
+        579,
+        731
+      ],
+      "destinationRect": [
+        123,
+        50,
+        554,
+        700
+      ]
+    },
+    {
+      "speciesId": "11",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/11/11_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "承認済",
+      "sourceCrop": [
+        115,
+        35,
+        569,
+        730
+      ],
+      "destinationRect": [
+        127,
+        50,
+        546,
+        700
+      ]
+    },
+    {
+      "speciesId": "11",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/11/11_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "承認済",
+      "sourceCrop": [
+        103,
+        35,
+        593,
+        730
+      ],
+      "destinationRect": [
+        115,
+        50,
+        569,
+        700
+      ]
+    },
+    {
+      "speciesId": "12",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/12/12_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "承認済",
+      "sourceCrop": [
+        146,
+        35,
+        508,
+        730
+      ],
+      "destinationRect": [
+        156,
+        50,
+        487,
+        700
+      ]
+    },
+    {
+      "speciesId": "12",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/12/12_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "承認済",
+      "sourceCrop": [
+        147,
+        35,
+        507,
+        729
+      ],
+      "destinationRect": [
+        156,
+        50,
+        487,
+        700
+      ]
+    },
+    {
+      "speciesId": "12",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/12/12_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "承認済",
+      "sourceCrop": [
+        146,
+        35,
+        507,
+        729
+      ],
+      "destinationRect": [
+        156,
+        50,
+        487,
+        700
+      ]
+    },
+    {
+      "speciesId": "12",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/12/12_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "承認済",
+      "sourceCrop": [
+        150,
+        35,
+        505,
+        730
+      ],
+      "destinationRect": [
+        158,
+        50,
+        484,
+        700
+      ]
+    },
+    {
+      "speciesId": "12",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/12/12_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "承認済",
+      "sourceCrop": [
+        146,
+        35,
+        507,
+        730
+      ],
+      "destinationRect": [
+        157,
+        50,
+        486,
+        700
+      ]
+    },
+    {
+      "speciesId": "12",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/12/12_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "承認済",
+      "sourceCrop": [
+        146,
+        35,
+        508,
+        730
+      ],
+      "destinationRect": [
+        156,
+        50,
+        487,
+        700
+      ]
+    },
+    {
+      "speciesId": "12",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/12/12_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "承認済",
+      "sourceCrop": [
+        146,
+        35,
+        508,
+        730
+      ],
+      "destinationRect": [
+        156,
+        50,
+        487,
+        700
+      ]
+    },
+    {
+      "speciesId": "13",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/13/13_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "確認待ち",
+      "sourceCrop": [
+        128,
+        34,
+        542,
+        731
+      ],
+      "destinationRect": [
+        140,
+        50,
+        519,
+        700
+      ]
+    },
+    {
+      "speciesId": "13",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/13/13_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "確認待ち",
+      "sourceCrop": [
+        132,
+        35,
+        535,
+        730
+      ],
+      "destinationRect": [
+        143,
+        50,
+        513,
+        700
+      ]
+    },
+    {
+      "speciesId": "13",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/13/13_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "確認待ち",
+      "sourceCrop": [
+        136,
+        34,
+        529,
+        732
+      ],
+      "destinationRect": [
+        147,
+        50,
+        506,
+        700
+      ]
+    },
+    {
+      "speciesId": "13",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/13/13_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "確認待ち",
+      "sourceCrop": [
+        126,
+        35,
+        548,
+        730
+      ],
+      "destinationRect": [
+        137,
+        50,
+        525,
+        700
+      ]
+    },
+    {
+      "speciesId": "13",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/13/13_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "確認待ち",
+      "sourceCrop": [
+        118,
+        34,
+        563,
+        731
+      ],
+      "destinationRect": [
+        130,
+        50,
+        539,
+        700
+      ]
+    },
+    {
+      "speciesId": "13",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/13/13_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "確認待ち",
+      "sourceCrop": [
+        121,
+        35,
+        559,
+        730
+      ],
+      "destinationRect": [
+        132,
+        50,
+        536,
+        700
+      ]
+    },
+    {
+      "speciesId": "13",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/13/13_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "designStatus": "確認待ち",
+      "sourceCrop": [
+        113,
+        34,
+        572,
+        731
+      ],
+      "destinationRect": [
+        126,
+        50,
+        548,
+        700
+      ]
+    },
+    {
+      "speciesId": "14",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/14/14_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "14",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/14/14_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "14",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/14/14_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "14",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/14/14_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "14",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/14/14_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "14",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/14/14_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "14",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/14/14_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "15",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/15/15_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "15",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/15/15_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "15",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/15/15_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "15",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/15/15_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "15",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/15/15_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "15",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/15/15_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "15",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/15/15_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "16",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/16/16_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "16",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/16/16_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "16",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/16/16_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "16",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/16/16_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "16",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/16/16_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "16",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/16/16_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "16",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/16/16_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "17",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/17/17_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "17",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/17/17_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "17",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/17/17_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "17",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/17/17_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "17",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/17/17_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        -16,
+        -6,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "17",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/17/17_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        -10,
+        -6,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "17",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/17/17_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        -10,
+        -6,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "18",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/18/18_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "18",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/18/18_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "18",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/18/18_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "18",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/18/18_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "18",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/18/18_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "18",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/18/18_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "18",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/18/18_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "19",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/19/19_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "19",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/19/19_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "19",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/19/19_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "19",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/19/19_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "19",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/19/19_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "19",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/19/19_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "19",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/19/19_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "20",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/20/20_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "20",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/20/20_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "20",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/20/20_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "20",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/20/20_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "20",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/20/20_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "20",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/20/20_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "20",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/20/20_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "21",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/21/21_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "21",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/21/21_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "21",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/21/21_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "21",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/21/21_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "21",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/21/21_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "21",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/21/21_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "21",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/21/21_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "22",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/22/22_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "22",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/22/22_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "22",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/22/22_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "22",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/22/22_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "22",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/22/22_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "22",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/22/22_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "22",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/22/22_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "23",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/23/23_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "23",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/23/23_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "23",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/23/23_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "23",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/23/23_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "23",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/23/23_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "23",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/23/23_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "23",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/23/23_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "24",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/24/24_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "24",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/24/24_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "24",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/24/24_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "24",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/24/24_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "24",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/24/24_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "24",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/24/24_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    },
+    {
+      "speciesId": "24",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/24/24_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "sourceCrop": [
+        0,
+        0,
+        800,
+        800
+      ],
+      "destinationRect": [
+        0,
+        0,
+        800,
+        800
+      ]
+    }
+  ],
+  "commonParts": [
+    {
+      "id": "E00",
+      "name": "縦長丸目型",
+      "category": "eyes",
+      "file": "common/eyes/E00_縦長丸目型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        110,
+        480,
+        401
+      ],
+      "halves": [
+        [
+          32,
+          110,
+          224,
+          401
+        ],
+        [
+          290,
+          110,
+          480,
+          401
+        ]
+      ]
+    },
+    {
+      "id": "E01",
+      "name": "大丸目型",
+      "category": "eyes",
+      "file": "common/eyes/E01_大丸目型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        147,
+        480,
+        365
+      ],
+      "halves": [
+        [
+          32,
+          147,
+          244,
+          365
+        ],
+        [
+          270,
+          147,
+          480,
+          365
+        ]
+      ]
+    },
+    {
+      "id": "E02",
+      "name": "アーモンド型",
+      "category": "eyes",
+      "file": "common/eyes/E02_アーモンド型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        162,
+        480,
+        349
+      ],
+      "halves": [
+        [
+          32,
+          162,
+          228,
+          349
+        ],
+        [
+          283,
+          162,
+          480,
+          349
+        ]
+      ]
+    },
+    {
+      "id": "E03",
+      "name": "鋭角型",
+      "category": "eyes",
+      "file": "common/eyes/E03_鋭角型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        178,
+        480,
+        333
+      ],
+      "halves": [
+        [
+          32,
+          178,
+          231,
+          333
+        ],
+        [
+          281,
+          178,
+          480,
+          333
+        ]
+      ]
+    },
+    {
+      "id": "E04",
+      "name": "発光型",
+      "category": "eyes",
+      "file": "common/eyes/E04_発光型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        177,
+        480,
+        335
+      ],
+      "halves": [
+        [
+          32,
+          177,
+          236,
+          334
+        ],
+        [
+          277,
+          177,
+          480,
+          335
+        ]
+      ]
+    },
+    {
+      "id": "E05",
+      "name": "機械型",
+      "category": "eyes",
+      "file": "common/eyes/E05_機械型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        176,
+        480,
+        336
+      ],
+      "halves": [
+        [
+          32,
+          176,
+          241,
+          336
+        ],
+        [
+          270,
+          176,
+          480,
+          336
+        ]
+      ]
+    },
+    {
+      "id": "E06",
+      "name": "精悍型",
+      "category": "eyes",
+      "file": "common/eyes/E06_精悍型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        157,
+        480,
+        355
+      ],
+      "halves": [
+        [
+          32,
+          157,
+          229,
+          355
+        ],
+        [
+          285,
+          157,
+          480,
+          355
+        ]
+      ]
+    },
+    {
+      "id": "E07",
+      "name": "爬虫類型",
+      "category": "eyes",
+      "file": "common/eyes/E07_爬虫類型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        150,
+        480,
+        361
+      ],
+      "halves": [
+        [
+          32,
+          150,
+          242,
+          361
+        ],
+        [
+          270,
+          150,
+          480,
+          361
+        ]
+      ]
+    },
+    {
+      "id": "E08",
+      "name": "たれ目型",
+      "category": "eyes",
+      "file": "common/eyes/E08_たれ目型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        159,
+        480,
+        352
+      ],
+      "halves": [
+        [
+          32,
+          159,
+          225,
+          352
+        ],
+        [
+          287,
+          159,
+          480,
+          352
+        ]
+      ]
+    },
+    {
+      "id": "E09",
+      "name": "半目型",
+      "category": "eyes",
+      "file": "common/eyes/E09_半目型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        159,
+        480,
+        353
+      ],
+      "halves": [
+        [
+          32,
+          159,
+          239,
+          353
+        ],
+        [
+          276,
+          159,
+          480,
+          353
+        ]
+      ]
+    },
+    {
+      "id": "E10",
+      "name": "蛇眼型",
+      "category": "eyes",
+      "file": "common/eyes/E10_蛇眼型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        183,
+        480,
+        329
+      ],
+      "halves": [
+        [
+          32,
+          183,
+          237,
+          329
+        ],
+        [
+          274,
+          183,
+          480,
+          329
+        ]
+      ]
+    },
+    {
+      "id": "E11",
+      "name": "竜眼型",
+      "category": "eyes",
+      "file": "common/eyes/E11_竜眼型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        186,
+        480,
+        326
+      ],
+      "halves": [
+        [
+          32,
+          186,
+          248,
+          326
+        ],
+        [
+          275,
+          186,
+          480,
+          326
+        ]
+      ]
+    },
+    {
+      "id": "E12",
+      "name": "単眼型",
+      "category": "eyes",
+      "file": "common/eyes/E12_単眼型.png",
+      "layout": "single",
+      "bounds": [
+        120,
+        56,
+        392,
+        456
+      ],
+      "halves": []
+    },
+    {
+      "id": "E13",
+      "name": "黒目型",
+      "category": "eyes",
+      "file": "common/eyes/E13_黒目型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        140,
+        480,
+        371
+      ],
+      "halves": [
+        [
+          32,
+          140,
+          212,
+          371
+        ],
+        [
+          300,
+          140,
+          480,
+          371
+        ]
+      ]
+    },
+    {
+      "id": "N00",
+      "name": "爬虫類型",
+      "category": "noses",
+      "file": "common/noses/N00_爬虫類型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        100,
+        480,
+        411
+      ],
+      "halves": []
+    },
+    {
+      "id": "N01",
+      "name": "犬鼻型",
+      "category": "noses",
+      "file": "common/noses/N01_犬鼻型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        79,
+        480,
+        432
+      ],
+      "halves": []
+    },
+    {
+      "id": "N02",
+      "name": "猫鼻型",
+      "category": "noses",
+      "file": "common/noses/N02_猫鼻型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        92,
+        480,
+        419
+      ],
+      "halves": []
+    },
+    {
+      "id": "N03",
+      "name": "鼻梁型",
+      "category": "noses",
+      "file": "common/noses/N03_鼻梁型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        126,
+        480,
+        385
+      ],
+      "halves": []
+    },
+    {
+      "id": "N04",
+      "name": "丸鼻型",
+      "category": "noses",
+      "file": "common/noses/N04_丸鼻型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        97,
+        480,
+        415
+      ],
+      "halves": []
+    },
+    {
+      "id": "N05",
+      "name": "馬鼻型",
+      "category": "noses",
+      "file": "common/noses/N05_馬鼻型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        108,
+        480,
+        403
+      ],
+      "halves": []
+    },
+    {
+      "id": "N06",
+      "name": "竜鼻型",
+      "category": "noses",
+      "file": "common/noses/N06_竜鼻型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        87,
+        480,
+        425
+      ],
+      "halves": []
+    },
+    {
+      "id": "N07",
+      "name": "機械鼻型",
+      "category": "noses",
+      "file": "common/noses/N07_機械鼻型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        111,
+        480,
+        401
+      ],
+      "halves": []
+    },
+    {
+      "id": "N08",
+      "name": "鼻穴のみ型",
+      "category": "noses",
+      "file": "common/noses/N08_鼻穴のみ型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        175,
+        480,
+        336
+      ],
+      "halves": []
+    },
+    {
+      "id": "M01",
+      "name": "にっこり開き口型",
+      "category": "mouths",
+      "file": "common/mouths/M01_にっこり開き口型.png",
+      "layout": "single",
+      "bounds": [
+        172,
+        198,
+        339,
+        313
+      ],
+      "halves": []
+    },
+    {
+      "id": "M02",
+      "name": "小さな閉じ口型",
+      "category": "mouths",
+      "file": "common/mouths/M02_小さな閉じ口型.png",
+      "layout": "single",
+      "bounds": [
+        180,
+        238,
+        331,
+        273
+      ],
+      "halves": []
+    },
+    {
+      "id": "M03",
+      "name": "サル風開き口型",
+      "category": "mouths",
+      "file": "common/mouths/M03_サル風開き口型.png",
+      "layout": "single",
+      "bounds": [
+        131,
+        180,
+        381,
+        331
+      ],
+      "halves": []
+    },
+    {
+      "id": "M04",
+      "name": "獣口型",
+      "category": "mouths",
+      "file": "common/mouths/M04_獣口型.png",
+      "layout": "single",
+      "bounds": [
+        134,
+        167,
+        377,
+        344
+      ],
+      "halves": []
+    },
+    {
+      "id": "M05",
+      "name": "怪獣口型",
+      "category": "mouths",
+      "file": "common/mouths/M05_怪獣口型.png",
+      "layout": "single",
+      "bounds": [
+        135,
+        174,
+        377,
+        338
+      ],
+      "halves": []
+    },
+    {
+      "id": "M06",
+      "name": "竜口型",
+      "category": "mouths",
+      "file": "common/mouths/M06_竜口型.png",
+      "layout": "single",
+      "bounds": [
+        135,
+        163,
+        376,
+        349
+      ],
+      "halves": []
+    },
+    {
+      "id": "M07",
+      "name": "蛇口型",
+      "category": "mouths",
+      "file": "common/mouths/M07_蛇口型.png",
+      "layout": "single",
+      "bounds": [
+        130,
+        170,
+        382,
+        341
+      ],
+      "halves": []
+    },
+    {
+      "id": "M08",
+      "name": "魚口型",
+      "category": "mouths",
+      "file": "common/mouths/M08_魚口型.png",
+      "layout": "single",
+      "bounds": [
+        125,
+        192,
+        386,
+        320
+      ],
+      "halves": []
+    },
+    {
+      "id": "M09",
+      "name": "フェアリー・ゴースト口型",
+      "category": "mouths",
+      "file": "common/mouths/M09_フェアリー・ゴースト口型.png",
+      "layout": "single",
+      "bounds": [
+        184,
+        212,
+        328,
+        299
+      ],
+      "halves": []
+    },
+    {
+      "id": "M10",
+      "name": "基本嘴型",
+      "category": "mouths",
+      "file": "common/mouths/M10_基本嘴型.png",
+      "layout": "single",
+      "bounds": [
+        160,
+        173,
+        352,
+        338
+      ],
+      "halves": []
+    },
+    {
+      "id": "M11",
+      "name": "猛禽嘴型",
+      "category": "mouths",
+      "file": "common/mouths/M11_猛禽嘴型.png",
+      "layout": "single",
+      "bounds": [
+        142,
+        162,
+        370,
+        349
+      ],
+      "halves": []
+    },
+    {
+      "id": "M12",
+      "name": "馬口型",
+      "category": "mouths",
+      "file": "common/mouths/M12_馬口型.png",
+      "layout": "single",
+      "bounds": [
+        161,
+        174,
+        351,
+        338
+      ],
+      "halves": []
+    },
+    {
+      "id": "M13",
+      "name": "甲羅嘴型",
+      "category": "mouths",
+      "file": "common/mouths/M13_甲羅嘴型.png",
+      "layout": "single",
+      "bounds": [
+        132,
+        165,
+        379,
+        347
+      ],
+      "halves": []
+    },
+    {
+      "id": "M14",
+      "name": "装甲顎型",
+      "category": "mouths",
+      "file": "common/mouths/M14_装甲顎型.png",
+      "layout": "single",
+      "bounds": [
+        137,
+        174,
+        374,
+        338
+      ],
+      "halves": []
+    },
+    {
+      "id": "M15",
+      "name": "昆虫大顎型",
+      "category": "mouths",
+      "file": "common/mouths/M15_昆虫大顎型.png",
+      "layout": "single",
+      "bounds": [
+        133,
+        184,
+        379,
+        328
+      ],
+      "halves": []
+    },
+    {
+      "id": "A00",
+      "name": "丸耳型",
+      "category": "ears",
+      "file": "common/ears/A00_丸耳型.png",
+      "layout": "pair",
+      "bounds": [
+        66,
+        157,
+        446,
+        355
+      ],
+      "halves": [
+        [
+          66,
+          157,
+          272,
+          355
+        ],
+        [
+          287,
+          157,
+          446,
+          355
+        ]
+      ]
+    },
+    {
+      "id": "A01",
+      "name": "三角耳型",
+      "category": "ears",
+      "file": "common/ears/A01_三角耳型.png",
+      "layout": "pair",
+      "bounds": [
+        68,
+        154,
+        446,
+        357
+      ],
+      "halves": [
+        [
+          68,
+          154,
+          254,
+          357
+        ],
+        [
+          260,
+          154,
+          446,
+          357
+        ]
+      ]
+    },
+    {
+      "id": "A02",
+      "name": "垂れ耳型",
+      "category": "ears",
+      "file": "common/ears/A02_垂れ耳型.png",
+      "layout": "pair",
+      "bounds": [
+        67,
+        157,
+        445,
+        354
+      ],
+      "halves": [
+        [
+          67,
+          157,
+          252,
+          354
+        ],
+        [
+          260,
+          157,
+          445,
+          354
+        ]
+      ]
+    },
+    {
+      "id": "A03",
+      "name": "縦長耳型",
+      "category": "ears",
+      "file": "common/ears/A03_縦長耳型.png",
+      "layout": "pair",
+      "bounds": [
+        68,
+        115,
+        446,
+        396
+      ],
+      "halves": [
+        [
+          68,
+          115,
+          224,
+          396
+        ],
+        [
+          290,
+          115,
+          446,
+          396
+        ]
+      ]
+    },
+    {
+      "id": "A04",
+      "name": "三連突起型",
+      "category": "ears",
+      "file": "common/ears/A04_三連突起型.png",
+      "layout": "pair",
+      "bounds": [
+        66,
+        155,
+        446,
+        357
+      ],
+      "halves": [
+        [
+          66,
+          155,
+          241,
+          357
+        ],
+        [
+          318,
+          160,
+          446,
+          357
+        ]
+      ]
+    },
+    {
+      "id": "A05",
+      "name": "魚ヒレ型",
+      "category": "ears",
+      "file": "common/ears/A05_魚ヒレ型.png",
+      "layout": "pair",
+      "bounds": [
+        66,
+        154,
+        446,
+        357
+      ],
+      "halves": [
+        [
+          66,
+          154,
+          248,
+          357
+        ],
+        [
+          265,
+          154,
+          446,
+          357
+        ]
+      ]
+    },
+    {
+      "id": "A06",
+      "name": "葉型",
+      "category": "ears",
+      "file": "common/ears/A06_葉型.png",
+      "layout": "pair",
+      "bounds": [
+        68,
+        161,
+        445,
+        350
+      ],
+      "halves": [
+        [
+          68,
+          161,
+          238,
+          350
+        ],
+        [
+          276,
+          161,
+          445,
+          350
+        ]
+      ]
+    },
+    {
+      "id": "A07",
+      "name": "尖り耳型",
+      "category": "ears",
+      "file": "common/ears/A07_尖り耳型.png",
+      "layout": "pair",
+      "bounds": [
+        68,
+        163,
+        446,
+        348
+      ],
+      "halves": [
+        [
+          68,
+          163,
+          232,
+          348
+        ],
+        [
+          285,
+          163,
+          446,
+          348
+        ]
+      ]
+    },
+    {
+      "id": "A08",
+      "name": "円形機械型",
+      "category": "ears",
+      "file": "common/ears/A08_円形機械型.png",
+      "layout": "pair",
+      "bounds": [
+        66,
+        140,
+        446,
+        372
+      ],
+      "halves": [
+        [
+          66,
+          140,
+          270,
+          372
+        ],
+        [
+          283,
+          140,
+          446,
+          372
+        ]
+      ]
+    },
+    {
+      "id": "A09",
+      "name": "装甲耳型",
+      "category": "ears",
+      "file": "common/ears/A09_装甲耳型.png",
+      "layout": "pair",
+      "bounds": [
+        68,
+        115,
+        445,
+        397
+      ],
+      "halves": [
+        [
+          68,
+          115,
+          240,
+          397
+        ],
+        [
+          273,
+          115,
+          445,
+          397
+        ]
+      ]
+    },
+    {
+      "id": "A10",
+      "name": "獣毛耳型",
+      "category": "ears",
+      "file": "common/ears/A10_獣毛耳型.png",
+      "layout": "pair",
+      "bounds": [
+        68,
+        134,
+        444,
+        378
+      ],
+      "halves": [
+        [
+          68,
+          134,
+          246,
+          378
+        ],
+        [
+          266,
+          134,
+          444,
+          378
+        ]
+      ]
+    },
+    {
+      "id": "A11",
+      "name": "竜ヒレ型",
+      "category": "ears",
+      "file": "common/ears/A11_竜ヒレ型.png",
+      "layout": "pair",
+      "bounds": [
+        68,
+        127,
+        446,
+        384
+      ],
+      "halves": [
+        [
+          68,
+          127,
+          245,
+          384
+        ],
+        [
+          274,
+          127,
+          446,
+          384
+        ]
+      ]
+    },
+    {
+      "id": "A12",
+      "name": "有蹄類型",
+      "category": "ears",
+      "file": "common/ears/A12_有蹄類型.png",
+      "layout": "single",
+      "bounds": [
+        115,
+        66,
+        397,
+        446
+      ],
+      "halves": []
+    },
+    {
+      "id": "A13",
+      "name": "馬型耳",
+      "category": "ears",
+      "file": "common/ears/A13_馬型耳.png",
+      "layout": "single",
+      "bounds": [
+        140,
+        66,
+        371,
+        446
+      ],
+      "halves": []
+    },
+    {
+      "id": "A14",
+      "name": "竜角耳型",
+      "category": "ears",
+      "file": "common/ears/A14_竜角耳型.png",
+      "layout": "single",
+      "bounds": [
+        97,
+        66,
+        414,
+        446
+      ],
+      "halves": []
+    },
+    {
+      "id": "A15",
+      "name": "犬型耳",
+      "category": "ears",
+      "file": "common/ears/A15_犬型耳.png",
+      "layout": "single",
+      "bounds": [
+        79,
+        66,
+        433,
+        446
+      ],
+      "halves": []
+    },
+    {
+      "id": "H00",
+      "name": "ショートツノ型",
+      "category": "horns",
+      "file": "common/horns/H00_ショートツノ型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        140,
+        480,
+        371
+      ],
+      "halves": [
+        [
+          32,
+          140,
+          208,
+          371
+        ],
+        [
+          306,
+          140,
+          480,
+          371
+        ]
+      ]
+    },
+    {
+      "id": "H01",
+      "name": "ロングツノ型",
+      "category": "horns",
+      "file": "common/horns/H01_ロングツノ型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        115,
+        480,
+        397
+      ],
+      "halves": [
+        [
+          32,
+          115,
+          210,
+          397
+        ],
+        [
+          304,
+          115,
+          480,
+          397
+        ]
+      ]
+    },
+    {
+      "id": "H02",
+      "name": "ドラゴンホーン型",
+      "category": "horns",
+      "file": "common/horns/H02_ドラゴンホーン型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        157,
+        480,
+        354
+      ],
+      "halves": [
+        [
+          32,
+          157,
+          236,
+          354
+        ],
+        [
+          276,
+          157,
+          480,
+          354
+        ]
+      ]
+    },
+    {
+      "id": "H03",
+      "name": "ラムホーン型",
+      "category": "horns",
+      "file": "common/horns/H03_ラムホーン型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        160,
+        480,
+        351
+      ],
+      "halves": [
+        [
+          32,
+          160,
+          244,
+          351
+        ],
+        [
+          267,
+          160,
+          480,
+          351
+        ]
+      ]
+    },
+    {
+      "id": "H04",
+      "name": "アントラーホーン型",
+      "category": "horns",
+      "file": "common/horns/H04_アントラーホーン型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        125,
+        480,
+        386
+      ],
+      "halves": [
+        [
+          32,
+          125,
+          234,
+          386
+        ],
+        [
+          282,
+          125,
+          480,
+          386
+        ]
+      ]
+    },
+    {
+      "id": "H05",
+      "name": "ビートルホーン型",
+      "category": "horns",
+      "file": "common/horns/H05_ビートルホーン型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        122,
+        480,
+        389
+      ],
+      "halves": []
+    },
+    {
+      "id": "H06",
+      "name": "ユニコーンホーン型",
+      "category": "horns",
+      "file": "common/horns/H06_ユニコーンホーン型.png",
+      "layout": "single",
+      "bounds": [
+        152,
+        32,
+        359,
+        480
+      ],
+      "halves": []
+    },
+    {
+      "id": "H07",
+      "name": "クリスタルホーン型",
+      "category": "horns",
+      "file": "common/horns/H07_クリスタルホーン型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        140,
+        480,
+        371
+      ],
+      "halves": [
+        [
+          32,
+          140,
+          228,
+          371
+        ],
+        [
+          281,
+          140,
+          480,
+          371
+        ]
+      ]
+    },
+    {
+      "id": "H08",
+      "name": "リーフホーン型",
+      "category": "horns",
+      "file": "common/horns/H08_リーフホーン型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        129,
+        480,
+        383
+      ],
+      "halves": [
+        [
+          32,
+          129,
+          217,
+          383
+        ],
+        [
+          292,
+          129,
+          480,
+          383
+        ]
+      ]
+    },
+    {
+      "id": "H09",
+      "name": "フィンホーン型",
+      "category": "horns",
+      "file": "common/horns/H09_フィンホーン型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        151,
+        480,
+        360
+      ],
+      "halves": [
+        [
+          32,
+          151,
+          234,
+          359
+        ],
+        [
+          281,
+          151,
+          480,
+          360
+        ]
+      ]
+    },
+    {
+      "id": "H10",
+      "name": "デビルホーン型",
+      "category": "horns",
+      "file": "common/horns/H10_デビルホーン型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        139,
+        480,
+        372
+      ],
+      "halves": [
+        [
+          32,
+          139,
+          223,
+          372
+        ],
+        [
+          287,
+          139,
+          480,
+          372
+        ]
+      ]
+    },
+    {
+      "id": "H11",
+      "name": "トリケラホーン型",
+      "category": "horns",
+      "file": "common/horns/H11_トリケラホーン型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        151,
+        480,
+        361
+      ],
+      "halves": []
+    },
+    {
+      "id": "H12",
+      "name": "メカホーン型",
+      "category": "horns",
+      "file": "common/horns/H12_メカホーン型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        137,
+        480,
+        375
+      ],
+      "halves": [
+        [
+          32,
+          137,
+          242,
+          375
+        ],
+        [
+          270,
+          137,
+          480,
+          375
+        ]
+      ]
+    },
+    {
+      "id": "H13",
+      "name": "クラウンホーン型",
+      "category": "horns",
+      "file": "common/horns/H13_クラウンホーン型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        136,
+        480,
+        375
+      ],
+      "halves": []
+    },
+    {
+      "id": "H14",
+      "name": "ブランチホーン型",
+      "category": "horns",
+      "file": "common/horns/H14_ブランチホーン型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        146,
+        480,
+        366
+      ],
+      "halves": [
+        [
+          32,
+          146,
+          231,
+          366
+        ],
+        [
+          282,
+          146,
+          480,
+          366
+        ]
+      ]
+    },
+    {
+      "id": "H15",
+      "name": "ロックホーン型",
+      "category": "horns",
+      "file": "common/horns/H15_ロックホーン型.png",
+      "layout": "pair",
+      "bounds": [
+        32,
+        154,
+        480,
+        357
+      ],
+      "halves": [
+        [
+          32,
+          154,
+          233,
+          357
+        ],
+        [
+          286,
+          154,
+          480,
+          357
+        ]
+      ]
+    },
+    {
+      "id": "C00",
+      "name": "結晶冠型",
+      "category": "crests",
+      "file": "common/crests/C00_結晶冠型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        97,
+        480,
+        414
+      ],
+      "halves": []
+    },
+    {
+      "id": "C01",
+      "name": "冠羽型",
+      "category": "crests",
+      "file": "common/crests/C01_冠羽型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        65,
+        480,
+        447
+      ],
+      "halves": []
+    },
+    {
+      "id": "C02",
+      "name": "炎髪型",
+      "category": "crests",
+      "file": "common/crests/C02_炎髪型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        81,
+        480,
+        430
+      ],
+      "halves": []
+    },
+    {
+      "id": "C03",
+      "name": "獣毛冠型",
+      "category": "crests",
+      "file": "common/crests/C03_獣毛冠型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        99,
+        480,
+        413
+      ],
+      "halves": []
+    },
+    {
+      "id": "C04",
+      "name": "頭頂ヒレ型",
+      "category": "crests",
+      "file": "common/crests/C04_頭頂ヒレ型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        67,
+        480,
+        444
+      ],
+      "halves": []
+    },
+    {
+      "id": "C05",
+      "name": "花冠型",
+      "category": "crests",
+      "file": "common/crests/C05_花冠型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        81,
+        480,
+        431
+      ],
+      "halves": []
+    },
+    {
+      "id": "C06",
+      "name": "魔法帽型",
+      "category": "crests",
+      "file": "common/crests/C06_魔法帽型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        80,
+        480,
+        431
+      ],
+      "halves": []
+    },
+    {
+      "id": "C07",
+      "name": "尖髪型",
+      "category": "crests",
+      "file": "common/crests/C07_尖髪型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        83,
+        480,
+        429
+      ],
+      "halves": []
+    },
+    {
+      "id": "C08",
+      "name": "羽毛冠型",
+      "category": "crests",
+      "file": "common/crests/C08_羽毛冠型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        92,
+        480,
+        419
+      ],
+      "halves": []
+    },
+    {
+      "id": "C09",
+      "name": "炎羽冠型",
+      "category": "crests",
+      "file": "common/crests/C09_炎羽冠型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        85,
+        480,
+        426
+      ],
+      "halves": []
+    },
+    {
+      "id": "C10",
+      "name": "たてがみ型",
+      "category": "crests",
+      "file": "common/crests/C10_たてがみ型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        81,
+        480,
+        430
+      ],
+      "halves": []
+    },
+    {
+      "id": "C11",
+      "name": "装甲冠型",
+      "category": "crests",
+      "file": "common/crests/C11_装甲冠型.png",
+      "layout": "single",
+      "bounds": [
+        32,
+        124,
+        480,
+        388
+      ],
+      "halves": []
+    },
+    {
+      "id": "E14",
+      "name": "怪獣原画目",
+      "category": "eyes",
+      "file": "common/eyes/E14/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        38,
+        136,
+        474,
+        376
+      ],
+      "halves": [
+        [
+          38,
+          136,
+          218,
+          376
+        ],
+        [
+          294,
+          136,
+          474,
+          376
+        ]
+      ],
+      "sourceSpeciesId": "00"
+    },
+    {
+      "id": "E15",
+      "name": "鳥原画目",
+      "category": "eyes",
+      "file": "common/eyes/E15/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        38,
+        147,
+        472,
+        365
+      ],
+      "halves": [
+        [
+          38,
+          147,
+          218,
+          365
+        ],
+        [
+          296,
+          149,
+          472,
+          363
+        ]
+      ],
+      "sourceSpeciesId": "01"
+    },
+    {
+      "id": "E16",
+      "name": "フェアリー原画目",
+      "category": "eyes",
+      "file": "common/eyes/E16/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        38,
+        177,
+        470,
+        335
+      ],
+      "halves": [
+        [
+          38,
+          177,
+          218,
+          335
+        ],
+        [
+          299,
+          177,
+          470,
+          335
+        ]
+      ],
+      "sourceSpeciesId": "02"
+    },
+    {
+      "id": "E17",
+      "name": "サル原画目",
+      "category": "eyes",
+      "file": "common/eyes/E17/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        45,
+        157,
+        474,
+        355
+      ],
+      "halves": [
+        [
+          45,
+          157,
+          212,
+          355
+        ],
+        [
+          294,
+          157,
+          474,
+          355
+        ]
+      ],
+      "sourceSpeciesId": "03"
+    },
+    {
+      "id": "E18",
+      "name": "犬原画目",
+      "category": "eyes",
+      "file": "common/eyes/E18/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        40,
+        163,
+        474,
+        349
+      ],
+      "halves": [
+        [
+          40,
+          163,
+          217,
+          349
+        ],
+        [
+          294,
+          163,
+          474,
+          349
+        ]
+      ],
+      "sourceSpeciesId": "04"
+    },
+    {
+      "id": "E19",
+      "name": "猫原画目",
+      "category": "eyes",
+      "file": "common/eyes/E19/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        38,
+        159,
+        473,
+        353
+      ],
+      "halves": [
+        [
+          38,
+          159,
+          218,
+          353
+        ],
+        [
+          295,
+          159,
+          473,
+          353
+        ]
+      ],
+      "sourceSpeciesId": "05"
+    },
+    {
+      "id": "E20",
+      "name": "ゴーレム原画目",
+      "category": "eyes",
+      "file": "common/eyes/E20/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        42,
+        163,
+        474,
+        350
+      ],
+      "halves": [
+        [
+          42,
+          166,
+          215,
+          346
+        ],
+        [
+          294,
+          163,
+          474,
+          350
+        ]
+      ],
+      "sourceSpeciesId": "06"
+    },
+    {
+      "id": "E21",
+      "name": "昆虫原画目",
+      "category": "eyes",
+      "file": "common/eyes/E21/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        42,
+        154,
+        474,
+        359
+      ],
+      "halves": [
+        [
+          42,
+          154,
+          214,
+          359
+        ],
+        [
+          294,
+          158,
+          474,
+          355
+        ]
+      ],
+      "sourceSpeciesId": "07"
+    },
+    {
+      "id": "E22",
+      "name": "軟体原画目",
+      "category": "eyes",
+      "file": "common/eyes/E22/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        38,
+        168,
+        474,
+        344
+      ],
+      "halves": [
+        [
+          38,
+          168,
+          218,
+          344
+        ],
+        [
+          294,
+          168,
+          474,
+          344
+        ]
+      ],
+      "sourceSpeciesId": "08"
+    },
+    {
+      "id": "E23",
+      "name": "蛇原画目",
+      "category": "eyes",
+      "file": "common/eyes/E23/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        38,
+        154,
+        474,
+        359
+      ],
+      "halves": [
+        [
+          38,
+          158,
+          218,
+          355
+        ],
+        [
+          294,
+          154,
+          474,
+          359
+        ]
+      ],
+      "sourceSpeciesId": "09"
+    },
+    {
+      "id": "E24",
+      "name": "魚類原画目",
+      "category": "eyes",
+      "file": "common/eyes/E24/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        38,
+        143,
+        474,
+        370
+      ],
+      "halves": [
+        [
+          38,
+          144,
+          218,
+          368
+        ],
+        [
+          294,
+          143,
+          474,
+          370
+        ]
+      ],
+      "sourceSpeciesId": "10"
+    },
+    {
+      "id": "E25",
+      "name": "植物原画目",
+      "category": "eyes",
+      "file": "common/eyes/E25/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        38,
+        148,
+        474,
+        365
+      ],
+      "halves": [
+        [
+          38,
+          148,
+          218,
+          365
+        ],
+        [
+          294,
+          148,
+          474,
+          365
+        ]
+      ],
+      "sourceSpeciesId": "11"
+    },
+    {
+      "id": "E26",
+      "name": "機械原画目",
+      "category": "eyes",
+      "file": "common/eyes/E26/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        38,
+        142,
+        474,
+        370
+      ],
+      "halves": [
+        [
+          38,
+          142,
+          218,
+          370
+        ],
+        [
+          294,
+          147,
+          474,
+          366
+        ]
+      ],
+      "sourceSpeciesId": "12"
+    },
+    {
+      "id": "E27",
+      "name": "ゴースト原画目",
+      "category": "eyes",
+      "file": "common/eyes/E27/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        47,
+        176,
+        474,
+        337
+      ],
+      "halves": [
+        [
+          47,
+          176,
+          210,
+          337
+        ],
+        [
+          294,
+          176,
+          474,
+          337
+        ]
+      ],
+      "sourceSpeciesId": "13"
+    },
+    {
+      "id": "E28",
+      "name": "悪魔原画目",
+      "category": "eyes",
+      "file": "common/eyes/E28/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        40,
+        159,
+        474,
+        354
+      ],
+      "halves": [
+        [
+          40,
+          159,
+          217,
+          354
+        ],
+        [
+          294,
+          160,
+          474,
+          353
+        ]
+      ],
+      "sourceSpeciesId": "14"
+    },
+    {
+      "id": "E29",
+      "name": "甲羅原画目",
+      "category": "eyes",
+      "file": "common/eyes/E29/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        38,
+        147,
+        472,
+        366
+      ],
+      "halves": [
+        [
+          38,
+          149,
+          218,
+          363
+        ],
+        [
+          297,
+          147,
+          472,
+          366
+        ]
+      ],
+      "sourceSpeciesId": "15"
+    },
+    {
+      "id": "E30",
+      "name": "触手原画目",
+      "category": "eyes",
+      "file": "common/eyes/E30/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        38,
+        153,
+        474,
+        360
+      ],
+      "halves": [
+        [
+          38,
+          153,
+          218,
+          360
+        ],
+        [
+          294,
+          153,
+          474,
+          360
+        ]
+      ],
+      "sourceSpeciesId": "16"
+    },
+    {
+      "id": "E31",
+      "name": "有蹄類原画目",
+      "category": "eyes",
+      "file": "common/eyes/E31/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        38,
+        151,
+        474,
+        362
+      ],
+      "halves": [
+        [
+          38,
+          151,
+          218,
+          362
+        ],
+        [
+          294,
+          156,
+          474,
+          357
+        ]
+      ],
+      "sourceSpeciesId": "17"
+    },
+    {
+      "id": "E32",
+      "name": "ドラゴン原画目",
+      "category": "eyes",
+      "file": "common/eyes/E32/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        55,
+        170,
+        474,
+        343
+      ],
+      "halves": [
+        [
+          55,
+          173,
+          202,
+          340
+        ],
+        [
+          294,
+          170,
+          474,
+          343
+        ]
+      ],
+      "sourceSpeciesId": "18"
+    },
+    {
+      "id": "E33",
+      "name": "グリフォン原画目",
+      "category": "eyes",
+      "file": "common/eyes/E33/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        38,
+        168,
+        470,
+        344
+      ],
+      "halves": [
+        [
+          38,
+          168,
+          218,
+          344
+        ],
+        [
+          299,
+          168,
+          470,
+          344
+        ]
+      ],
+      "sourceSpeciesId": "19"
+    },
+    {
+      "id": "E34",
+      "name": "フェニックス原画目",
+      "category": "eyes",
+      "file": "common/eyes/E34/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        40,
+        132,
+        474,
+        381
+      ],
+      "halves": [
+        [
+          40,
+          134,
+          216,
+          378
+        ],
+        [
+          294,
+          132,
+          474,
+          381
+        ]
+      ],
+      "sourceSpeciesId": "20"
+    },
+    {
+      "id": "E35",
+      "name": "機獣原画目",
+      "category": "eyes",
+      "file": "common/eyes/E35/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        38,
+        161,
+        469,
+        351
+      ],
+      "halves": [
+        [
+          38,
+          161,
+          218,
+          351
+        ],
+        [
+          299,
+          163,
+          469,
+          350
+        ]
+      ],
+      "sourceSpeciesId": "21"
+    },
+    {
+      "id": "E36",
+      "name": "幻獣原画目",
+      "category": "eyes",
+      "file": "common/eyes/E36/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        41,
+        163,
+        474,
+        349
+      ],
+      "halves": [
+        [
+          41,
+          163,
+          215,
+          349
+        ],
+        [
+          294,
+          163,
+          474,
+          349
+        ]
+      ],
+      "sourceSpeciesId": "22"
+    },
+    {
+      "id": "E37",
+      "name": "多頭獣原画目",
+      "category": "eyes",
+      "file": "common/eyes/E37/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        46,
+        155,
+        474,
+        358
+      ],
+      "halves": [
+        [
+          46,
+          155,
+          210,
+          358
+        ],
+        [
+          294,
+          155,
+          474,
+          358
+        ]
+      ],
+      "sourceSpeciesId": "23"
+    },
+    {
+      "id": "E38",
+      "name": "プロト原画目",
+      "category": "eyes",
+      "file": "common/eyes/E38/pair_preview.png",
+      "layout": "pair",
+      "bounds": [
+        38,
+        152,
+        468,
+        361
+      ],
+      "halves": [
+        [
+          38,
+          152,
+          218,
+          361
+        ],
+        [
+          300,
+          155,
+          468,
+          358
+        ]
+      ],
+      "sourceSpeciesId": "24"
+    },
+    {
+      "id": "E39",
+      "name": "触手額単眼",
+      "category": "eyes",
+      "file": "common/eyes/E39/single.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        56,
+        88
+      ],
+      "halves": [],
+      "sourceSpeciesId": "16"
+    },
+    {
+      "id": "M16",
+      "name": "怪獣原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M16_怪獣原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        155,
+        75
+      ],
+      "halves": [],
+      "sourceSpeciesId": "00",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M17",
+      "name": "鳥原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M17_鳥原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        94,
+        89
+      ],
+      "halves": [],
+      "sourceSpeciesId": "01",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M18",
+      "name": "フェアリー原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M18_フェアリー原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        83,
+        56
+      ],
+      "halves": [],
+      "sourceSpeciesId": "02",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M19",
+      "name": "サル原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M19_サル原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        115,
+        55
+      ],
+      "halves": [],
+      "sourceSpeciesId": "03",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M20",
+      "name": "犬原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M20_犬原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        151,
+        88
+      ],
+      "halves": [],
+      "sourceSpeciesId": "04",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M21",
+      "name": "猫原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M21_猫原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        71,
+        20
+      ],
+      "halves": [],
+      "sourceSpeciesId": "05",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M23",
+      "name": "昆虫原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M23_昆虫原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        99,
+        56
+      ],
+      "halves": [],
+      "sourceSpeciesId": "07",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M24",
+      "name": "軟体原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M24_軟体原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        89,
+        61
+      ],
+      "halves": [],
+      "sourceSpeciesId": "08",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M25",
+      "name": "蛇原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M25_蛇原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        141,
+        96
+      ],
+      "halves": [],
+      "sourceSpeciesId": "09",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M26",
+      "name": "魚類原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M26_魚類原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        131,
+        71
+      ],
+      "halves": [],
+      "sourceSpeciesId": "10",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M27",
+      "name": "植物原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M27_植物原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        97,
+        52
+      ],
+      "halves": [],
+      "sourceSpeciesId": "11",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M28",
+      "name": "機械原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M28_機械原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        156,
+        88
+      ],
+      "halves": [],
+      "sourceSpeciesId": "12",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M29",
+      "name": "ゴースト原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M29_ゴースト原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        111,
+        61
+      ],
+      "halves": [],
+      "sourceSpeciesId": "13",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M30",
+      "name": "悪魔原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M30_悪魔原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        167,
+        75
+      ],
+      "halves": [],
+      "sourceSpeciesId": "14",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M31",
+      "name": "甲羅原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M31_甲羅原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        75,
+        45
+      ],
+      "halves": [],
+      "sourceSpeciesId": "15",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M33",
+      "name": "有蹄類原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M33_有蹄類原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        51,
+        50
+      ],
+      "halves": [],
+      "sourceSpeciesId": "17",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M34",
+      "name": "ドラゴン原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M34_ドラゴン原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        54,
+        40
+      ],
+      "halves": [],
+      "sourceSpeciesId": "18",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M35",
+      "name": "グリフォン原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M35_グリフォン原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        82,
+        70
+      ],
+      "halves": [],
+      "sourceSpeciesId": "19",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M36",
+      "name": "フェニックス原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M36_フェニックス原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        61,
+        74
+      ],
+      "halves": [],
+      "sourceSpeciesId": "20",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M37",
+      "name": "機獣原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M37_機獣原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        62,
+        17
+      ],
+      "halves": [],
+      "sourceSpeciesId": "21",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M38",
+      "name": "幻獣原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M38_幻獣原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        51,
+        44
+      ],
+      "halves": [],
+      "sourceSpeciesId": "22",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M39",
+      "name": "多頭獣原画口（旧抽出・参考）",
+      "category": "mouths",
+      "file": "common/mouths/M39_多頭獣原画口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        33,
+        12
+      ],
+      "halves": [],
+      "sourceSpeciesId": "23",
+      "status": "draft_manual_mask"
+    },
+    {
+      "id": "M40",
+      "name": "怪獣風牙口",
+      "category": "mouths",
+      "file": "common/mouths/M40_怪獣風牙口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        283,
+        191
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M41",
+      "name": "開きくちばし",
+      "category": "mouths",
+      "file": "common/mouths/M41_開きくちばし.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        206,
+        221
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M42",
+      "name": "小型笑顔口",
+      "category": "mouths",
+      "file": "common/mouths/M42_小型笑顔口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        201,
+        151
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M43",
+      "name": "サル風開き口",
+      "category": "mouths",
+      "file": "common/mouths/M43_サル風開き口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        238,
+        160
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M44",
+      "name": "犬風牙口",
+      "category": "mouths",
+      "file": "common/mouths/M44_犬風牙口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        259,
+        171
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M45",
+      "name": "緑縁牙口",
+      "category": "mouths",
+      "file": "common/mouths/M45_緑縁牙口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        257,
+        167
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M46",
+      "name": "黄縁牙口",
+      "category": "mouths",
+      "file": "common/mouths/M46_黄縁牙口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        259,
+        172
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M47",
+      "name": "クリーム縁開き口",
+      "category": "mouths",
+      "file": "common/mouths/M47_クリーム縁開き口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        233,
+        172
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M48",
+      "name": "蛇風開き口",
+      "category": "mouths",
+      "file": "common/mouths/M48_蛇風開き口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        262,
+        206
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M49",
+      "name": "赤縁牙口",
+      "category": "mouths",
+      "file": "common/mouths/M49_赤縁牙口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        277,
+        167
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M50",
+      "name": "銀縁牙口",
+      "category": "mouths",
+      "file": "common/mouths/M50_銀縁牙口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        292,
+        195
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M51",
+      "name": "ゴースト風牙口",
+      "category": "mouths",
+      "file": "common/mouths/M51_ゴースト風牙口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        215,
+        163
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M52",
+      "name": "紫発光口",
+      "category": "mouths",
+      "file": "common/mouths/M52_紫発光口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        247,
+        196
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M53",
+      "name": "波形開き口",
+      "category": "mouths",
+      "file": "common/mouths/M53_波形開き口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        259,
+        172
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M54",
+      "name": "大型獣口",
+      "category": "mouths",
+      "file": "common/mouths/M54_大型獣口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        262,
+        206
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口元アイコン集.png"
+    },
+    {
+      "id": "M55",
+      "name": "猫風閉じ口",
+      "category": "mouths",
+      "file": "common/mouths/M55_猫風閉じ口.png",
+      "layout": "single",
+      "bounds": [
+        0,
+        0,
+        237,
+        69
+      ],
+      "halves": [],
+      "status": "redrawn_reference",
+      "sourceSheet": "カラフルなモンスター口パーツ図鑑.png"
+    }
+  ],
+  "kaijuV5Ranges": {
+    "eyes": {
+      "w": [
+        150,
+        220
+      ],
+      "a": [
+        -30,
+        30
+      ],
+      "gap": [
+        0,
+        60
+      ],
+      "x": [
+        360,
+        440
+      ],
+      "y": [
+        190,
+        290
+      ]
+    },
+    "noses": {
+      "w": [
+        25,
+        90
+      ],
+      "a": [
+        -25,
+        25
+      ],
+      "x": [
+        350,
+        450
+      ],
+      "y": [
+        235,
+        345
+      ]
+    },
+    "mouths": {
+      "w": [
+        70,
+        150
+      ],
+      "a": [
+        -20,
+        20
+      ],
+      "x": [
+        340,
+        460
+      ],
+      "y": [
+        275,
+        395
+      ]
+    },
+    "ears": {
+      "w": [
+        180,
+        320
+      ],
+      "a": [
+        -25,
+        25
+      ],
+      "gap": [
+        0,
+        110
+      ],
+      "x": [
+        360,
+        440
+      ],
+      "y": [
+        150,
+        280
+      ]
+    },
+    "horns": {
+      "w": [
+        180,
+        320
+      ],
+      "a": [
+        -25,
+        25
+      ],
+      "gap": [
+        0,
+        110
+      ],
+      "x": [
+        360,
+        440
+      ],
+      "y": [
+        70,
+        220
+      ]
+    },
+    "crests": {
+      "w": [
+        100,
+        240
+      ],
+      "a": [
+        -20,
+        20
+      ],
+      "x": [
+        360,
+        440
+      ],
+      "y": [
+        50,
+        200
+      ]
+    }
+  },
+  "speciesLayoutFile": "face_layouts.json"
+}

@@ -1,0 +1,16 @@
+{
+  "ruleVersion": "v0.172",
+  "advantageMultiplier": 1.2,
+  "disadvantageMultiplier": 0.8,
+  "neutralMultiplier": 1.0,
+  "attributes": [
+    { "id": "fire", "numId": 0, "name": "炎", "strongAgainst": ["grass", "dark"] },
+    { "id": "water", "numId": 1, "name": "水", "strongAgainst": ["fire", "earth"] },
+    { "id": "grass", "numId": 2, "name": "草", "strongAgainst": ["water", "earth"] },
+    { "id": "lightning", "numId": 3, "name": "雷", "strongAgainst": ["water", "light"] },
+    { "id": "earth", "numId": 4, "name": "地", "strongAgainst": ["lightning", "light"] },
+    { "id": "light", "numId": 5, "name": "光", "strongAgainst": ["fire", "dark"] },
+    { "id": "dark", "numId": 6, "name": "闇", "strongAgainst": ["grass", "lightning"] },
+    { "id": "neutral", "numId": 7, "name": "無", "strongAgainst": [] }
+  ]
+}

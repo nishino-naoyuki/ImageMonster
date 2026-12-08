@@ -1,0 +1,28 @@
+# Dependencies & build
+node_modules/
+dist/
+.vite/
+
+# Environment & secrets (NEVER commit secrets)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local backups & OS/Editor files
+IMAMON_Antigravity_V19/_backup_pre_fix/
+.DS_Store
+Thumbs.db
+*.log
+
+# User photos (NEVER commit user photos)
+user_photos/
+
+# Large archive ZIPs in docs/image exceeding GitHub 50MB/100MB file limits
+docs/image/IMAMON_Antigravity_V19_full.zip
+docs/image/IMAMON_Antigravity_Bodies_00_13_V10.zip
+docs/image/IMAMON_Antigravity_Bodies_00_13_V8.zip
+docs/image/IMAMON_Antigravity_Bodies_00_13_V7.zip
+docs/image/IMAMON_Antigravity_Bodies_00_13_V6.zip
+docs/image/IMAMON_Antigravity_Bodies_00_08.zip

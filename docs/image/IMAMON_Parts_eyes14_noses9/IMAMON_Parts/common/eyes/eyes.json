@@ -1,0 +1,250 @@
+{
+  "schemaVersion": "0.1",
+  "category": "eyes",
+  "common": true,
+  "status": "design_reference_not_runtime_asset",
+  "parameterRangesStatus": "proposed",
+  "parameters": {
+    "size": {
+      "default": 1,
+      "min": 0.7,
+      "max": 1.3
+    },
+    "angle": {
+      "default": 0,
+      "min": -25,
+      "max": 25,
+      "unit": "degree"
+    },
+    "width": {
+      "default": 1,
+      "min": 0.7,
+      "max": 1.3
+    },
+    "height": {
+      "default": 1,
+      "min": 0.7,
+      "max": 1.3
+    },
+    "spacing": {
+      "default": 1,
+      "min": 0.85,
+      "max": 1.15
+    },
+    "irisColor": {
+      "default": "#079CAA",
+      "format": "#RRGGBB"
+    },
+    "pupilShape": {
+      "default": "round",
+      "values": [
+        "round",
+        "vertical",
+        "horizontal"
+      ]
+    },
+    "pupilSize": {
+      "default": 1,
+      "min": 0.7,
+      "max": 1.3
+    }
+  },
+  "parts": [
+    {
+      "id": "E00",
+      "name": "縦長丸目型",
+      "description": "縦長の丸い目",
+      "referenceImage": "E00_縦長丸目型.png",
+      "sourceSheet": "../../references/eyes_00_07.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "referenceEyeCount": 2,
+      "supportsPupil": true,
+      "supportsIrisColor": true,
+      "supportsEmissionColor": false,
+      "defaultPupilShape": "round"
+    },
+    {
+      "id": "E01",
+      "name": "大丸目型",
+      "description": "大きく丸い目",
+      "referenceImage": "E01_大丸目型.png",
+      "sourceSheet": "../../references/eyes_00_07.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "referenceEyeCount": 2,
+      "supportsPupil": true,
+      "supportsIrisColor": true,
+      "supportsEmissionColor": false,
+      "defaultPupilShape": "round"
+    },
+    {
+      "id": "E02",
+      "name": "アーモンド型",
+      "description": "両端が尖った目",
+      "referenceImage": "E02_アーモンド型.png",
+      "sourceSheet": "../../references/eyes_00_07.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "referenceEyeCount": 2,
+      "supportsPupil": true,
+      "supportsIrisColor": true,
+      "supportsEmissionColor": false,
+      "defaultPupilShape": "round"
+    },
+    {
+      "id": "E03",
+      "name": "鋭角型",
+      "description": "細く鋭い目",
+      "referenceImage": "E03_鋭角型.png",
+      "sourceSheet": "../../references/eyes_00_07.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "referenceEyeCount": 2,
+      "supportsPupil": true,
+      "supportsIrisColor": true,
+      "supportsEmissionColor": false,
+      "defaultPupilShape": "round"
+    },
+    {
+      "id": "E04",
+      "name": "発光型",
+      "description": "白目・瞳孔の区別がない発光目",
+      "referenceImage": "E04_発光型.png",
+      "sourceSheet": "../../references/eyes_00_07.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "referenceEyeCount": 2,
+      "supportsPupil": false,
+      "supportsIrisColor": false,
+      "supportsEmissionColor": true,
+      "defaultPupilShape": null
+    },
+    {
+      "id": "E05",
+      "name": "機械型",
+      "description": "装甲に合わせる角張った発光目",
+      "referenceImage": "E05_機械型.png",
+      "sourceSheet": "../../references/eyes_00_07.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "referenceEyeCount": 2,
+      "supportsPupil": false,
+      "supportsIrisColor": false,
+      "supportsEmissionColor": true,
+      "defaultPupilShape": null
+    },
+    {
+      "id": "E06",
+      "name": "精悍型",
+      "description": "力強い目",
+      "referenceImage": "E06_精悍型.png",
+      "sourceSheet": "../../references/eyes_00_07.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "referenceEyeCount": 2,
+      "supportsPupil": true,
+      "supportsIrisColor": true,
+      "supportsEmissionColor": false,
+      "defaultPupilShape": "round"
+    },
+    {
+      "id": "E07",
+      "name": "爬虫類型",
+      "description": "丸い輪郭と縦長の瞳孔",
+      "referenceImage": "E07_爬虫類型.png",
+      "sourceSheet": "../../references/eyes_00_07.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "referenceEyeCount": 2,
+      "supportsPupil": true,
+      "supportsIrisColor": true,
+      "supportsEmissionColor": false,
+      "defaultPupilShape": "vertical"
+    },
+    {
+      "id": "E08",
+      "name": "たれ目型",
+      "description": "外側が下がった優しい目",
+      "referenceImage": "E08_たれ目型.png",
+      "sourceSheet": "../../references/eyes_08_09.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "referenceEyeCount": 2,
+      "supportsPupil": true,
+      "supportsIrisColor": true,
+      "supportsEmissionColor": false,
+      "defaultPupilShape": "round"
+    },
+    {
+      "id": "E09",
+      "name": "半目型",
+      "description": "上まぶたが半分閉じた目",
+      "referenceImage": "E09_半目型.png",
+      "sourceSheet": "../../references/eyes_08_09.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "referenceEyeCount": 2,
+      "supportsPupil": true,
+      "supportsIrisColor": true,
+      "supportsEmissionColor": false,
+      "defaultPupilShape": "round"
+    },
+    {
+      "id": "E10",
+      "name": "蛇眼型",
+      "description": "鋭い目頭と丸い目尻、縦長瞳孔",
+      "referenceImage": "E10_蛇眼型.png",
+      "sourceSheet": "../../references/additional_eyes_nose.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "referenceEyeCount": 2,
+      "supportsPupil": true,
+      "supportsIrisColor": true,
+      "supportsEmissionColor": false,
+      "defaultPupilShape": "vertical"
+    },
+    {
+      "id": "E11",
+      "name": "竜眼型",
+      "description": "厚い上まぶたと横長の目",
+      "referenceImage": "E11_竜眼型.png",
+      "sourceSheet": "../../references/additional_eyes_nose.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "referenceEyeCount": 2,
+      "supportsPupil": true,
+      "supportsIrisColor": true,
+      "supportsEmissionColor": false,
+      "defaultPupilShape": "round"
+    },
+    {
+      "id": "E12",
+      "name": "単眼型",
+      "description": "縦長の単眼",
+      "referenceImage": "E12_単眼型.png",
+      "sourceSheet": "../../references/additional_eyes_nose.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "referenceEyeCount": 1,
+      "supportsPupil": true,
+      "supportsIrisColor": true,
+      "supportsEmissionColor": false,
+      "defaultPupilShape": "vertical"
+    },
+    {
+      "id": "E13",
+      "name": "黒目型",
+      "description": "白目のない黒い楕円",
+      "referenceImage": "E13_黒目型.png",
+      "sourceSheet": "../../references/additional_eyes_nose.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "referenceEyeCount": 2,
+      "supportsPupil": false,
+      "supportsIrisColor": false,
+      "supportsEmissionColor": false,
+      "defaultPupilShape": null
+    }
+  ]
+}

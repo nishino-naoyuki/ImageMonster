@@ -1,0 +1,27 @@
+{
+  "ruleVersion": "v0.172",
+  "weeksPerYear": 50,
+  "daysPerWeek": 7,
+  "daysPerYear": 350,
+  "monthWeeks": [4, 4, 4, 4, 4, 5, 4, 4, 4, 4, 4, 5],
+  "worldCupWeek": 28,
+  "worldCupIntervalYears": 2,
+  "eventsByWeek": {
+    "4": "monthly_district",
+    "8": "monthly_district",
+    "11": "spring_district_qualifier",
+    "12": "spring_regional",
+    "16": "monthly_district",
+    "20": "monthly_district",
+    "24": "summer_district_qualifier",
+    "25": "summer_national",
+    "29": "monthly_district",
+    "33": "monthly_district",
+    "36": "autumn_district_qualifier",
+    "37": "autumn_regional",
+    "41": "monthly_district",
+    "44": "winter_district_qualifier",
+    "45": "winter_regional_qualifier",
+    "50": "winter_national"
+  }
+}

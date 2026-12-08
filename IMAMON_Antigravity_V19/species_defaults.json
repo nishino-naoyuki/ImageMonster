@@ -1,0 +1,1406 @@
+{
+  "schemaVersion": 9,
+  "units": "percent of faceWidth; angle degrees; gap visible edge-to-edge; eyes/paired width is sum of both painted widths",
+  "speciesDefaults": {
+    "10": {
+      "eyes": {
+        "id": "E24",
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "a": 0,
+        "gap": 20,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 10,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M49",
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "11": {
+      "eyes": {
+        "id": "E25",
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N04",
+        "x": 0,
+        "y": 0,
+        "w": 10,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M45",
+        "x": 0,
+        "y": 0,
+        "w": 40,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "12": {
+      "eyes": {
+        "id": "E26",
+        "x": 0,
+        "y": 0,
+        "w": 62,
+        "a": 0,
+        "gap": 12,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N07",
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M50",
+        "x": 0,
+        "y": 0,
+        "w": 46,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "13": {
+      "eyes": {
+        "id": "E27",
+        "x": 0,
+        "y": 0,
+        "w": 62,
+        "a": 0,
+        "gap": 12,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N13",
+        "x": 0,
+        "y": 0,
+        "w": 9,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M51",
+        "x": 0,
+        "y": 0,
+        "w": 40,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "14": {
+      "eyes": {
+        "id": "E28",
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "a": 0,
+        "gap": 12,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N10",
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M49",
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "15": {
+      "eyes": {
+        "id": "E29",
+        "x": 0,
+        "y": 0,
+        "w": 50,
+        "a": 0,
+        "gap": 13,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N08",
+        "x": 0,
+        "y": 0,
+        "w": 10,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M40",
+        "x": 0,
+        "y": 0,
+        "w": 34,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "16": {
+      "eyes": {
+        "id": "E30",
+        "x": 0,
+        "y": 0,
+        "w": 56,
+        "a": 0,
+        "gap": 10,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 45,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "17": {
+      "eyes": {
+        "id": "E31",
+        "x": 0,
+        "y": 0,
+        "w": 60,
+        "a": 0,
+        "gap": 13,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N05",
+        "x": 0,
+        "y": 0,
+        "w": 17,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M44",
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "18": {
+      "eyes": {
+        "id": "E32",
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "a": -5,
+        "gap": 14,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N06",
+        "x": 0,
+        "y": 0,
+        "w": 17,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M40",
+        "x": 0,
+        "y": 0,
+        "w": 60,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "19": {
+      "eyes": {
+        "id": "E33",
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "a": 0,
+        "gap": 12,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M41",
+        "x": 0,
+        "y": 0,
+        "w": 45,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "20": {
+      "eyes": {
+        "id": "E34",
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "a": 0,
+        "gap": 12,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M41",
+        "x": 0,
+        "y": 0,
+        "w": 45,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "21": {
+      "eyes": {
+        "id": "E35",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 12,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M37",
+        "x": 0,
+        "y": 0,
+        "w": 34,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "22": {
+      "eyes": {
+        "id": "E36",
+        "x": 0,
+        "y": 0,
+        "w": 72,
+        "a": 0,
+        "gap": 16,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N02",
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M42",
+        "x": 0,
+        "y": 0,
+        "w": 38,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "23": {
+      "eyes": {
+        "id": "E37",
+        "x": 0,
+        "y": 0,
+        "w": 68,
+        "a": 0,
+        "gap": 12,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N01",
+        "x": 0,
+        "y": 0,
+        "w": 20,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M55",
+        "x": 0,
+        "y": 0,
+        "w": 30,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "24": {
+      "eyes": {
+        "id": "E38",
+        "x": 0,
+        "y": 0,
+        "w": 72,
+        "a": 0,
+        "gap": 12,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 15,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 23,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "00": {
+      "eyes": {
+        "id": "E14",
+        "x": 0,
+        "y": 0,
+        "w": 66,
+        "a": 0,
+        "gap": 14,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N09",
+        "x": 0,
+        "y": 0,
+        "w": 17,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M40",
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "H00",
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "a": 0,
+        "gap": 44,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      }
+    },
+    "01": {
+      "eyes": {
+        "id": "E15",
+        "x": 0,
+        "y": 0,
+        "w": 66,
+        "a": 0,
+        "gap": 14,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M41",
+        "x": 0,
+        "y": 0,
+        "w": 50,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "02": {
+      "eyes": {
+        "id": "E16",
+        "x": 0,
+        "y": 0,
+        "w": 76,
+        "a": 0,
+        "gap": 16,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N02",
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M42",
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "03": {
+      "eyes": {
+        "id": "E17",
+        "x": 0,
+        "y": 0,
+        "w": 62,
+        "a": 0,
+        "gap": 12,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N03",
+        "x": 0,
+        "y": 0,
+        "w": 14,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M43",
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "A00",
+        "x": 0,
+        "y": 0,
+        "w": 42,
+        "a": 0,
+        "gap": 75,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "C02",
+        "x": 0,
+        "y": 0,
+        "w": 75,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "04": {
+      "eyes": {
+        "id": "E18",
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "a": 0,
+        "gap": 14,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N01",
+        "x": 0,
+        "y": 0,
+        "w": 23,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M44",
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "05": {
+      "eyes": {
+        "id": "E19",
+        "x": 0,
+        "y": 0,
+        "w": 74,
+        "a": 0,
+        "gap": 14,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N02",
+        "x": 0,
+        "y": 0,
+        "w": 11,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M55",
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "06": {
+      "eyes": {
+        "id": "E20",
+        "x": 0,
+        "y": 0,
+        "w": 66,
+        "a": 0,
+        "gap": 14,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "07": {
+      "eyes": {
+        "id": "E21",
+        "x": 0,
+        "y": 0,
+        "w": 56,
+        "a": 0,
+        "gap": 16,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M46",
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "08": {
+      "eyes": {
+        "id": "E22",
+        "x": 0,
+        "y": 0,
+        "w": 62,
+        "a": 0,
+        "gap": 12,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N12",
+        "x": 0,
+        "y": 0,
+        "w": 11,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M47",
+        "x": 0,
+        "y": 0,
+        "w": 42,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    },
+    "09": {
+      "eyes": {
+        "id": "E23",
+        "x": 0,
+        "y": 0,
+        "w": 58,
+        "a": 0,
+        "gap": 14,
+        "layout": "auto"
+      },
+      "noses": {
+        "id": "N11",
+        "x": 0,
+        "y": 0,
+        "w": 14,
+        "a": 0,
+        "gap": 0,
+        "layout": "auto"
+      },
+      "mouths": {
+        "id": "M48",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "ears": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "horns": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      },
+      "crests": {
+        "id": "none",
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "a": 0,
+        "gap": 15,
+        "layout": "auto"
+      }
+    }
+  }
+}

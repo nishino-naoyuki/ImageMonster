@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "0.1",
+  "category": "noses",
+  "common": true,
+  "status": "design_reference_not_runtime_asset",
+  "parameterRangesStatus": "proposed",
+  "parameters": {
+    "size": {
+      "default": 1,
+      "min": 0.7,
+      "max": 1.3
+    },
+    "color": {
+      "format": "#RRGGBB",
+      "default": "speciesDefault"
+    },
+    "visible": {
+      "default": true
+    }
+  },
+  "parts": [
+    {
+      "id": "N00",
+      "name": "爬虫類型",
+      "description": "斜めの鼻穴を持つ爬虫類の鼻",
+      "referenceImage": "N00_爬虫類型.png",
+      "sourceSheet": "../../references/noses_00_07.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "geometryMode": "species_adapted_shape",
+      "colorMode": "species_or_part_color"
+    },
+    {
+      "id": "N01",
+      "name": "犬鼻型",
+      "description": "丸みのある逆三角形",
+      "referenceImage": "N01_犬鼻型.png",
+      "sourceSheet": "../../references/noses_00_07.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "geometryMode": "species_adapted_shape",
+      "colorMode": "species_or_part_color"
+    },
+    {
+      "id": "N02",
+      "name": "猫鼻型",
+      "description": "小さな逆三角形",
+      "referenceImage": "N02_猫鼻型.png",
+      "sourceSheet": "../../references/noses_00_07.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "geometryMode": "species_adapted_shape",
+      "colorMode": "species_or_part_color"
+    },
+    {
+      "id": "N03",
+      "name": "鼻梁型",
+      "description": "鼻筋・鼻穴のある鼻",
+      "referenceImage": "N03_鼻梁型.png",
+      "sourceSheet": "../../references/noses_00_07.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "geometryMode": "species_adapted_shape",
+      "colorMode": "species_or_part_color"
+    },
+    {
+      "id": "N04",
+      "name": "丸鼻型",
+      "description": "小さな丸い鼻",
+      "referenceImage": "N04_丸鼻型.png",
+      "sourceSheet": "../../references/noses_00_07.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "geometryMode": "species_adapted_shape",
+      "colorMode": "species_or_part_color"
+    },
+    {
+      "id": "N05",
+      "name": "馬鼻型",
+      "description": "幅広い馬の鼻",
+      "referenceImage": "N05_馬鼻型.png",
+      "sourceSheet": "../../references/noses_00_07.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "geometryMode": "species_adapted_shape",
+      "colorMode": "species_or_part_color"
+    },
+    {
+      "id": "N06",
+      "name": "竜鼻型",
+      "description": "角張った竜の鼻",
+      "referenceImage": "N06_竜鼻型.png",
+      "sourceSheet": "../../references/noses_00_07.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "geometryMode": "species_adapted_shape",
+      "colorMode": "species_or_part_color"
+    },
+    {
+      "id": "N07",
+      "name": "機械鼻型",
+      "description": "金属的な角張った鼻",
+      "referenceImage": "N07_機械鼻型.png",
+      "sourceSheet": "../../references/noses_00_07.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "geometryMode": "species_adapted_shape",
+      "colorMode": "species_or_part_color"
+    },
+    {
+      "id": "N08",
+      "name": "鼻穴のみ型",
+      "description": "輪郭や隆起を持たず鼻穴だけを表示",
+      "referenceImage": "N08_鼻穴のみ型.png",
+      "sourceSheet": "../../references/additional_eyes_nose.png",
+      "assetStatus": "concept_reference",
+      "view": "front",
+      "geometryMode": "surface_nostrils",
+      "colorMode": "dark_nostrils"
+    }
+  ]
+}

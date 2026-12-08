@@ -1,0 +1,30 @@
+{
+  "ruleVersion": "v0.172",
+  "species": [
+    { "id": "00", "numId": 0, "name": "怪獣", "isRare": false, "cuteness": 40, "tendency": [4, 5, 1, 4, 4, 2, 2, 2] },
+    { "id": "01", "numId": 1, "name": "鳥", "isRare": false, "cuteness": 80, "tendency": [2, 3, 2, 2, 3, 5, 4, 3] },
+    { "id": "02", "numId": 2, "name": "フェアリー", "isRare": false, "cuteness": 100, "tendency": [2, 1, 5, 2, 4, 3, 4, 3] },
+    { "id": "03", "numId": 3, "name": "サル", "isRare": false, "cuteness": 70, "tendency": [3, 3, 5, 2, 2, 3, 4, 2] },
+    { "id": "04", "numId": 4, "name": "犬", "isRare": false, "cuteness": 90, "tendency": [3, 3, 4, 3, 3, 3, 2, 3] },
+    { "id": "05", "numId": 5, "name": "猫", "isRare": false, "cuteness": 95, "tendency": [2, 3, 4, 2, 2, 5, 4, 2] },
+    { "id": "06", "numId": 6, "name": "ゴーレム", "isRare": false, "cuteness": 35, "tendency": [4, 4, 2, 5, 4, 1, 2, 2] },
+    { "id": "07", "numId": 7, "name": "昆虫", "isRare": false, "cuteness": 20, "tendency": [2, 2, 1, 3, 3, 4, 5, 4] },
+    { "id": "08", "numId": 8, "name": "軟体", "isRare": false, "cuteness": 80, "tendency": [5, 2, 2, 4, 3, 2, 2, 4] },
+    { "id": "09", "numId": 9, "name": "蛇", "isRare": false, "cuteness": 20, "tendency": [3, 4, 2, 2, 4, 3, 2, 4] },
+    { "id": "10", "numId": 10, "name": "魚類", "isRare": false, "cuteness": 60, "tendency": [3, 3, 2, 3, 3, 4, 2, 4] },
+    { "id": "11", "numId": 11, "name": "植物", "isRare": false, "cuteness": 60, "tendency": [5, 2, 2, 4, 4, 1, 2, 4] },
+    { "id": "12", "numId": 12, "name": "機械", "isRare": false, "cuteness": 30, "tendency": [3, 3, 4, 4, 2, 2, 5, 1] },
+    { "id": "13", "numId": 13, "name": "ゴースト", "isRare": false, "cuteness": 25, "tendency": [1, 2, 4, 1, 5, 4, 4, 3] },
+    { "id": "14", "numId": 14, "name": "悪魔", "isRare": false, "cuteness": 10, "tendency": [3, 4, 4, 3, 2, 3, 3, 2] },
+    { "id": "15", "numId": 15, "name": "甲羅", "isRare": false, "cuteness": 40, "tendency": [4, 3, 2, 5, 3, 1, 2, 4] },
+    { "id": "16", "numId": 16, "name": "触手", "isRare": false, "cuteness": 10, "tendency": [3, 4, 3, 3, 3, 2, 4, 2] },
+    { "id": "17", "numId": 17, "name": "有蹄類", "isRare": false, "cuteness": 55, "tendency": [3, 4, 3, 3, 2, 5, 1, 3] },
+    { "id": "18", "numId": 18, "name": "ドラゴン", "isRare": true, "cuteness": 45, "tendency": [4, 4, 4, 3, 4, 2, 1, 2] },
+    { "id": "19", "numId": 19, "name": "グリフォン", "isRare": true, "cuteness": 50, "tendency": [3, 4, 2, 2, 3, 5, 3, 2] },
+    { "id": "20", "numId": 20, "name": "フェニックス", "isRare": true, "cuteness": 65, "tendency": [2, 1, 4, 2, 5, 4, 3, 3] },
+    { "id": "21", "numId": 21, "name": "機獣", "isRare": true, "cuteness": 30, "tendency": [3, 4, 3, 5, 2, 3, 3, 1] },
+    { "id": "22", "numId": 22, "name": "幻獣", "isRare": true, "cuteness": 85, "tendency": [3, 2, 5, 2, 4, 3, 3, 2] },
+    { "id": "23", "numId": 23, "name": "多頭獣", "isRare": true, "cuteness": 15, "tendency": [4, 4, 2, 3, 2, 2, 5, 2] },
+    { "id": "24", "numId": 24, "name": "プロト", "isRare": true, "cuteness": 75, "tendency": [3, 3, 3, 3, 3, 3, 3, 3] }
+  ]
+}

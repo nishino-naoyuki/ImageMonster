@@ -1,0 +1,366 @@
+[
+  {
+    "id": "M16",
+    "name": "怪獣原画口",
+    "category": "mouths",
+    "file": "common/mouths/M16_怪獣原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      155,
+      75
+    ],
+    "halves": [],
+    "sourceSpeciesId": "00",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M17",
+    "name": "鳥原画口",
+    "category": "mouths",
+    "file": "common/mouths/M17_鳥原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      94,
+      89
+    ],
+    "halves": [],
+    "sourceSpeciesId": "01",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M18",
+    "name": "フェアリー原画口",
+    "category": "mouths",
+    "file": "common/mouths/M18_フェアリー原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      83,
+      56
+    ],
+    "halves": [],
+    "sourceSpeciesId": "02",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M19",
+    "name": "サル原画口",
+    "category": "mouths",
+    "file": "common/mouths/M19_サル原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      115,
+      55
+    ],
+    "halves": [],
+    "sourceSpeciesId": "03",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M20",
+    "name": "犬原画口",
+    "category": "mouths",
+    "file": "common/mouths/M20_犬原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      151,
+      88
+    ],
+    "halves": [],
+    "sourceSpeciesId": "04",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M21",
+    "name": "猫原画口",
+    "category": "mouths",
+    "file": "common/mouths/M21_猫原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      71,
+      20
+    ],
+    "halves": [],
+    "sourceSpeciesId": "05",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M23",
+    "name": "昆虫原画口",
+    "category": "mouths",
+    "file": "common/mouths/M23_昆虫原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      99,
+      56
+    ],
+    "halves": [],
+    "sourceSpeciesId": "07",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M24",
+    "name": "軟体原画口",
+    "category": "mouths",
+    "file": "common/mouths/M24_軟体原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      89,
+      61
+    ],
+    "halves": [],
+    "sourceSpeciesId": "08",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M25",
+    "name": "蛇原画口",
+    "category": "mouths",
+    "file": "common/mouths/M25_蛇原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      141,
+      96
+    ],
+    "halves": [],
+    "sourceSpeciesId": "09",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M26",
+    "name": "魚類原画口",
+    "category": "mouths",
+    "file": "common/mouths/M26_魚類原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      131,
+      71
+    ],
+    "halves": [],
+    "sourceSpeciesId": "10",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M27",
+    "name": "植物原画口",
+    "category": "mouths",
+    "file": "common/mouths/M27_植物原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      97,
+      52
+    ],
+    "halves": [],
+    "sourceSpeciesId": "11",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M28",
+    "name": "機械原画口",
+    "category": "mouths",
+    "file": "common/mouths/M28_機械原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      156,
+      88
+    ],
+    "halves": [],
+    "sourceSpeciesId": "12",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M29",
+    "name": "ゴースト原画口",
+    "category": "mouths",
+    "file": "common/mouths/M29_ゴースト原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      111,
+      61
+    ],
+    "halves": [],
+    "sourceSpeciesId": "13",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M30",
+    "name": "悪魔原画口",
+    "category": "mouths",
+    "file": "common/mouths/M30_悪魔原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      167,
+      75
+    ],
+    "halves": [],
+    "sourceSpeciesId": "14",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M31",
+    "name": "甲羅原画口",
+    "category": "mouths",
+    "file": "common/mouths/M31_甲羅原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      75,
+      45
+    ],
+    "halves": [],
+    "sourceSpeciesId": "15",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M33",
+    "name": "有蹄類原画口",
+    "category": "mouths",
+    "file": "common/mouths/M33_有蹄類原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      51,
+      50
+    ],
+    "halves": [],
+    "sourceSpeciesId": "17",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M34",
+    "name": "ドラゴン原画口",
+    "category": "mouths",
+    "file": "common/mouths/M34_ドラゴン原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      54,
+      40
+    ],
+    "halves": [],
+    "sourceSpeciesId": "18",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M35",
+    "name": "グリフォン原画口",
+    "category": "mouths",
+    "file": "common/mouths/M35_グリフォン原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      82,
+      70
+    ],
+    "halves": [],
+    "sourceSpeciesId": "19",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M36",
+    "name": "フェニックス原画口",
+    "category": "mouths",
+    "file": "common/mouths/M36_フェニックス原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      61,
+      74
+    ],
+    "halves": [],
+    "sourceSpeciesId": "20",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M37",
+    "name": "機獣原画口",
+    "category": "mouths",
+    "file": "common/mouths/M37_機獣原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      62,
+      17
+    ],
+    "halves": [],
+    "sourceSpeciesId": "21",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M38",
+    "name": "幻獣原画口",
+    "category": "mouths",
+    "file": "common/mouths/M38_幻獣原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      51,
+      44
+    ],
+    "halves": [],
+    "sourceSpeciesId": "22",
+    "status": "draft_manual_mask"
+  },
+  {
+    "id": "M39",
+    "name": "多頭獣原画口",
+    "category": "mouths",
+    "file": "common/mouths/M39_多頭獣原画口.png",
+    "layout": "single",
+    "bounds": [
+      0,
+      0,
+      33,
+      12
+    ],
+    "halves": [],
+    "sourceSpeciesId": "23",
+    "status": "draft_manual_mask"
+  },
+  {
+    "sourceSpeciesId": "06",
+    "status": "no_distinct_mouth"
+  },
+  {
+    "sourceSpeciesId": "16",
+    "status": "no_distinct_mouth"
+  },
+  {
+    "sourceSpeciesId": "24",
+    "status": "no_distinct_mouth"
+  }
+]

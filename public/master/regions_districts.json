@@ -1,0 +1,104 @@
+{
+  "ruleVersion": "v0.172",
+  "domesticBaselineActivePopulation": 2173,
+  "overseasCountryCount": 16,
+  "overseasPerCountryActivePopulation": 16,
+  "regions": [
+    {
+      "id": "normitia",
+      "name": "ノルミチア",
+      "baselineActivePop": 240,
+      "districts": [
+        { "id": "D01", "name": "エゾリア" },
+        { "id": "D02", "name": "ネブリア" },
+        { "id": "D03", "name": "サンサル" },
+        { "id": "D04", "name": "センダリス" },
+        { "id": "D05", "name": "ナマルガ" },
+        { "id": "D06", "name": "モガリア" },
+        { "id": "D07", "name": "アイギョル" }
+      ]
+    },
+    {
+      "id": "bandria",
+      "name": "バンドリア",
+      "baselineActivePop": 706,
+      "districts": [
+        { "id": "D08", "name": "ヒタナール" },
+        { "id": "D09", "name": "シモベリア" },
+        { "id": "D10", "name": "ジョーコン" },
+        { "id": "D11", "name": "サイムサ" },
+        { "id": "D12", "name": "フサーナ" },
+        { "id": "D13", "name": "エドキア" },
+        { "id": "D14", "name": "サガミナ" }
+      ]
+    },
+    {
+      "id": "alcent",
+      "name": "アルセント",
+      "baselineActivePop": 364,
+      "districts": [
+        { "id": "D15", "name": "エチライア" },
+        { "id": "D16", "name": "エチホルン" },
+        { "id": "D17", "name": "カガルド" },
+        { "id": "D18", "name": "エチザール" },
+        { "id": "D19", "name": "コーシュラ" },
+        { "id": "D20", "name": "シナアル" },
+        { "id": "D21", "name": "ヒダリア" },
+        { "id": "D22", "name": "スルティア" },
+        { "id": "D23", "name": "オワルク" }
+      ]
+    },
+    {
+      "id": "miyakol",
+      "name": "ミヤコル",
+      "baselineActivePop": 373,
+      "districts": [
+        { "id": "D24", "name": "イセリア" },
+        { "id": "D25", "name": "オーミレア" },
+        { "id": "D26", "name": "ギオルネ" },
+        { "id": "D27", "name": "ナニヴァ" },
+        { "id": "D28", "name": "ハリメア" },
+        { "id": "D29", "name": "ヤマディア" },
+        { "id": "D30", "name": "キシュメア" }
+      ]
+    },
+    {
+      "id": "sanyol",
+      "name": "サンヨル",
+      "baselineActivePop": 139,
+      "districts": [
+        { "id": "D31", "name": "イナサール" },
+        { "id": "D32", "name": "イズモア" },
+        { "id": "D33", "name": "キビモーラ" },
+        { "id": "D34", "name": "アキモリア" },
+        { "id": "D35", "name": "チョーファ" }
+      ]
+    },
+    {
+      "id": "shicorte",
+      "name": "シコルテ",
+      "baselineActivePop": 89,
+      "districts": [
+        { "id": "D36", "name": "アワリズ" },
+        { "id": "D37", "name": "サヌーデ" },
+        { "id": "D38", "name": "イヨマンダ" },
+        { "id": "D39", "name": "トサボニア" }
+      ]
+    },
+    {
+      "id": "tsukushion",
+      "name": "ツクシオン",
+      "baselineActivePop": 262,
+      "districts": [
+        { "id": "D40", "name": "ハカサール" },
+        { "id": "D41", "name": "ヒゼリア" },
+        { "id": "D42", "name": "デジステラ" },
+        { "id": "D43", "name": "ヒゴアス" },
+        { "id": "D44", "name": "ブンテルマ" },
+        { "id": "D45", "name": "ヒュガーナ" },
+        { "id": "D46", "name": "サツボルカ" },
+        { "id": "D47", "name": "リュシール" }
+      ]
+    }
+  ]
+}

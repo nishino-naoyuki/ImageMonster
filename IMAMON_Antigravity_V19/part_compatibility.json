@@ -1,0 +1,708 @@
+{
+  "schemaVersion": 7,
+  "species": {
+    "10": {
+      "eyes": [
+        "E24",
+        "E00",
+        "E01",
+        "E02",
+        "E06",
+        "E08",
+        "E09"
+      ],
+      "noses": [
+        "N08",
+        "N04",
+        "N01",
+        "N02"
+      ],
+      "mouths": [
+        "M49",
+        "M08",
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M09"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "11": {
+      "eyes": [
+        "E25",
+        "E00",
+        "E01",
+        "E02",
+        "E06",
+        "E08",
+        "E09"
+      ],
+      "noses": [
+        "N04",
+        "N08",
+        "none"
+      ],
+      "mouths": [
+        "M45",
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M09"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "12": {
+      "eyes": [
+        "E26",
+        "E00",
+        "E01",
+        "E02",
+        "E06",
+        "E08",
+        "E09"
+      ],
+      "noses": [
+        "N07",
+        "N08",
+        "none"
+      ],
+      "mouths": [
+        "M50",
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M09"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "13": {
+      "eyes": [
+        "E27",
+        "E01",
+        "E00",
+        "E02",
+        "E06",
+        "E08",
+        "E09"
+      ],
+      "noses": [
+        "N13",
+        "N20",
+        "N14",
+        "none"
+      ],
+      "mouths": [
+        "M51",
+        "M09",
+        "M01",
+        "M02",
+        "M03",
+        "M04"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "14": {
+      "eyes": [
+        "E28",
+        "E03",
+        "E06",
+        "E14"
+      ],
+      "noses": [
+        "N10",
+        "N19",
+        "N08",
+        "N18"
+      ],
+      "mouths": [
+        "M49",
+        "M40",
+        "M43"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "15": {
+      "eyes": [
+        "E29",
+        "E14",
+        "E03"
+      ],
+      "noses": [
+        "N08",
+        "N04"
+      ],
+      "mouths": [
+        "M40",
+        "M43",
+        "M49"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "16": {
+      "eyes": [
+        "E30"
+      ],
+      "noses": [
+        "none"
+      ],
+      "mouths": [
+        "none"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "17": {
+      "eyes": [
+        "E31"
+      ],
+      "noses": [
+        "N05"
+      ],
+      "mouths": [
+        "M44"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "18": {
+      "eyes": [
+        "E32"
+      ],
+      "noses": [
+        "N06",
+        "N09",
+        "N11",
+        "N19"
+      ],
+      "mouths": [
+        "M40"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "19": {
+      "eyes": [
+        "E33"
+      ],
+      "noses": [
+        "none"
+      ],
+      "mouths": [
+        "M41"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "20": {
+      "eyes": [
+        "E34"
+      ],
+      "noses": [
+        "none"
+      ],
+      "mouths": [
+        "M41"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "21": {
+      "eyes": [
+        "E35"
+      ],
+      "noses": [
+        "none"
+      ],
+      "mouths": [
+        "M37"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "22": {
+      "eyes": [
+        "E36"
+      ],
+      "noses": [
+        "N02",
+        "N15",
+        "N14",
+        "N05",
+        "none"
+      ],
+      "mouths": [
+        "M42",
+        "M55",
+        "none"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "23": {
+      "eyes": [
+        "E37"
+      ],
+      "noses": [
+        "N01"
+      ],
+      "mouths": [
+        "M55"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "24": {
+      "eyes": [
+        "E38"
+      ],
+      "noses": [
+        "none"
+      ],
+      "mouths": [
+        "none"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "00": {
+      "eyes": [
+        "E14",
+        "E00",
+        "E01",
+        "E02",
+        "E06",
+        "E08",
+        "E09"
+      ],
+      "noses": [
+        "N09",
+        "N08",
+        "N00",
+        "N18",
+        "N19",
+        "N20"
+      ],
+      "mouths": [
+        "M40",
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M09"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "H00",
+        "H01",
+        "H02",
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "01": {
+      "eyes": [
+        "E15",
+        "E00",
+        "E01",
+        "E02",
+        "E06",
+        "E08",
+        "E09"
+      ],
+      "noses": [
+        "none"
+      ],
+      "mouths": [
+        "M41",
+        "M10",
+        "M11"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "02": {
+      "eyes": [
+        "E16",
+        "E01",
+        "E00",
+        "E02",
+        "E06",
+        "E08",
+        "E09"
+      ],
+      "noses": [
+        "N02",
+        "N14",
+        "N04",
+        "N12",
+        "N20",
+        "none"
+      ],
+      "mouths": [
+        "M42",
+        "M09",
+        "M01",
+        "M02",
+        "M03",
+        "M04"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "03": {
+      "eyes": [
+        "E17",
+        "E00",
+        "E01",
+        "E02",
+        "E06",
+        "E08",
+        "E09"
+      ],
+      "noses": [
+        "N03",
+        "N08",
+        "N04",
+        "none"
+      ],
+      "mouths": [
+        "M43",
+        "M03",
+        "M01",
+        "M02",
+        "M04",
+        "M09"
+      ],
+      "ears": [
+        "A00",
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "C02",
+        "none"
+      ]
+    },
+    "04": {
+      "eyes": [
+        "E18",
+        "E00",
+        "E01",
+        "E02",
+        "E06",
+        "E08",
+        "E09"
+      ],
+      "noses": [
+        "N01",
+        "N17",
+        "N20",
+        "N19"
+      ],
+      "mouths": [
+        "M44",
+        "M04",
+        "M01",
+        "M02",
+        "M03",
+        "M09"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "05": {
+      "eyes": [
+        "E19",
+        "E02",
+        "E00",
+        "E01",
+        "E06",
+        "E08",
+        "E09"
+      ],
+      "noses": [
+        "N02",
+        "N14",
+        "N19",
+        "N20",
+        "none"
+      ],
+      "mouths": [
+        "M55",
+        "none"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "06": {
+      "eyes": [
+        "E20",
+        "E04",
+        "E05"
+      ],
+      "noses": [
+        "none"
+      ],
+      "mouths": [
+        "none"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "07": {
+      "eyes": [
+        "E21",
+        "E02",
+        "E00",
+        "E01",
+        "E06",
+        "E08",
+        "E09"
+      ],
+      "noses": [
+        "none",
+        "N08",
+        "N04",
+        "N01",
+        "N02"
+      ],
+      "mouths": [
+        "M46",
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M09"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "08": {
+      "eyes": [
+        "E22",
+        "E00",
+        "E01",
+        "E02",
+        "E06",
+        "E08",
+        "E09"
+      ],
+      "noses": [
+        "N12",
+        "N04",
+        "N14",
+        "N20",
+        "none"
+      ],
+      "mouths": [
+        "M47",
+        "M09",
+        "M01",
+        "M02",
+        "M03",
+        "M04"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    },
+    "09": {
+      "eyes": [
+        "E23",
+        "E10",
+        "E07",
+        "E11",
+        "E02"
+      ],
+      "noses": [
+        "N11",
+        "N00",
+        "N08",
+        "N19"
+      ],
+      "mouths": [
+        "M48",
+        "M07",
+        "M06",
+        "M01"
+      ],
+      "ears": [
+        "none"
+      ],
+      "horns": [
+        "none"
+      ],
+      "crests": [
+        "none"
+      ]
+    }
+  }
+}

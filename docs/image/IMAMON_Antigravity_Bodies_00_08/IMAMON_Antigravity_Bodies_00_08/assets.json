@@ -1,0 +1,2215 @@
+{
+  "schemaVersion": 1,
+  "bodies": [
+    {
+      "speciesId": "00",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/00/00_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          234
+        ],
+        "noses": [
+          400,
+          300
+        ],
+        "mouths": [
+          400,
+          334
+        ],
+        "ears": [
+          400,
+          220
+        ],
+        "horns": [
+          400,
+          145
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "V5 defaults"
+    },
+    {
+      "speciesId": "00",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/00/00_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          234
+        ],
+        "noses": [
+          400,
+          300
+        ],
+        "mouths": [
+          400,
+          334
+        ],
+        "ears": [
+          400,
+          220
+        ],
+        "horns": [
+          400,
+          145
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "V5 defaults"
+    },
+    {
+      "speciesId": "00",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/00/00_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          234
+        ],
+        "noses": [
+          400,
+          300
+        ],
+        "mouths": [
+          400,
+          334
+        ],
+        "ears": [
+          400,
+          220
+        ],
+        "horns": [
+          400,
+          145
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "V5 defaults"
+    },
+    {
+      "speciesId": "00",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/00/00_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          234
+        ],
+        "noses": [
+          400,
+          300
+        ],
+        "mouths": [
+          400,
+          334
+        ],
+        "ears": [
+          400,
+          220
+        ],
+        "horns": [
+          400,
+          145
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "V5 defaults"
+    },
+    {
+      "speciesId": "00",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/00/00_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          234
+        ],
+        "noses": [
+          400,
+          300
+        ],
+        "mouths": [
+          400,
+          334
+        ],
+        "ears": [
+          400,
+          220
+        ],
+        "horns": [
+          400,
+          145
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "V5 defaults"
+    },
+    {
+      "speciesId": "00",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/00/00_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          234
+        ],
+        "noses": [
+          400,
+          300
+        ],
+        "mouths": [
+          400,
+          334
+        ],
+        "ears": [
+          400,
+          220
+        ],
+        "horns": [
+          400,
+          145
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "V5 defaults"
+    },
+    {
+      "speciesId": "00",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/00/00_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          234
+        ],
+        "noses": [
+          400,
+          300
+        ],
+        "mouths": [
+          400,
+          334
+        ],
+        "ears": [
+          400,
+          220
+        ],
+        "horns": [
+          400,
+          145
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "V5 defaults"
+    },
+    {
+      "speciesId": "01",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/01/01_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          265
+        ],
+        "noses": [
+          400,
+          305
+        ],
+        "mouths": [
+          400,
+          330
+        ],
+        "ears": [
+          400,
+          260
+        ],
+        "horns": [
+          400,
+          190
+        ],
+        "crests": [
+          400,
+          170
+        ]
+      },
+      "anchorStatus": "provisional; needs visual calibration"
+    },
+    {
+      "speciesId": "01",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/01/01_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          265
+        ],
+        "noses": [
+          400,
+          305
+        ],
+        "mouths": [
+          400,
+          330
+        ],
+        "ears": [
+          400,
+          260
+        ],
+        "horns": [
+          400,
+          190
+        ],
+        "crests": [
+          400,
+          170
+        ]
+      },
+      "anchorStatus": "provisional; needs visual calibration"
+    },
+    {
+      "speciesId": "01",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/01/01_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          265
+        ],
+        "noses": [
+          400,
+          305
+        ],
+        "mouths": [
+          400,
+          330
+        ],
+        "ears": [
+          400,
+          260
+        ],
+        "horns": [
+          400,
+          190
+        ],
+        "crests": [
+          400,
+          170
+        ]
+      },
+      "anchorStatus": "provisional; needs visual calibration"
+    },
+    {
+      "speciesId": "01",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/01/01_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          265
+        ],
+        "noses": [
+          400,
+          305
+        ],
+        "mouths": [
+          400,
+          330
+        ],
+        "ears": [
+          400,
+          260
+        ],
+        "horns": [
+          400,
+          190
+        ],
+        "crests": [
+          400,
+          170
+        ]
+      },
+      "anchorStatus": "provisional; needs visual calibration"
+    },
+    {
+      "speciesId": "01",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/01/01_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          265
+        ],
+        "noses": [
+          400,
+          305
+        ],
+        "mouths": [
+          400,
+          330
+        ],
+        "ears": [
+          400,
+          260
+        ],
+        "horns": [
+          400,
+          190
+        ],
+        "crests": [
+          400,
+          170
+        ]
+      },
+      "anchorStatus": "provisional; needs visual calibration"
+    },
+    {
+      "speciesId": "01",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/01/01_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          265
+        ],
+        "noses": [
+          400,
+          305
+        ],
+        "mouths": [
+          400,
+          330
+        ],
+        "ears": [
+          400,
+          260
+        ],
+        "horns": [
+          400,
+          190
+        ],
+        "crests": [
+          400,
+          170
+        ]
+      },
+      "anchorStatus": "provisional; needs visual calibration"
+    },
+    {
+      "speciesId": "01",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/01/01_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          265
+        ],
+        "noses": [
+          400,
+          305
+        ],
+        "mouths": [
+          400,
+          330
+        ],
+        "ears": [
+          400,
+          260
+        ],
+        "horns": [
+          400,
+          190
+        ],
+        "crests": [
+          400,
+          170
+        ]
+      },
+      "anchorStatus": "provisional; needs visual calibration"
+    },
+    {
+      "speciesId": "02",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/02/02_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "a_clean_colorful_illustrated_reference_sheet_in_a.png"
+    },
+    {
+      "speciesId": "02",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/02/02_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "a_clean_colorful_illustrated_reference_sheet_in_a.png"
+    },
+    {
+      "speciesId": "02",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/02/02_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "a_clean_colorful_illustrated_reference_sheet_in_a.png"
+    },
+    {
+      "speciesId": "02",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/02/02_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "a_clean_colorful_illustrated_reference_sheet_in_a.png"
+    },
+    {
+      "speciesId": "02",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/02/02_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "a_clean_colorful_illustrated_reference_sheet_in_a.png"
+    },
+    {
+      "speciesId": "02",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/02/02_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "a_clean_colorful_illustrated_reference_sheet_in_a.png"
+    },
+    {
+      "speciesId": "02",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/02/02_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "a_clean_colorful_illustrated_reference_sheet_in_a.png"
+    },
+    {
+      "speciesId": "03",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/03/03_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "imamon紅炎のちびモンキー身体素材.png"
+    },
+    {
+      "speciesId": "03",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/03/03_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "水属性チビ猿の波紋デザイン.png"
+    },
+    {
+      "speciesId": "03",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/03/03_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "緑の葉模様チビ猿マスコット.png"
+    },
+    {
+      "speciesId": "03",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/03/03_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "雷光ゴールドモンキー戦士.png"
+    },
+    {
+      "speciesId": "03",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/03/03_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "地球の岩装備イマモン猿マスコット.png"
+    },
+    {
+      "speciesId": "03",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/03/03_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "光辉白金小猴角色立绘.png"
+    },
+    {
+      "speciesId": "03",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/03/03_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "ダーク属性チビモンキー.png"
+    },
+    {
+      "speciesId": "04",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/04/04_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "a_clean_transparent_background_illustration_sheet.png"
+    },
+    {
+      "speciesId": "04",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/04/04_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "a_clean_transparent_background_illustration_sheet.png"
+    },
+    {
+      "speciesId": "04",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/04/04_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "a_clean_transparent_background_illustration_sheet.png"
+    },
+    {
+      "speciesId": "04",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/04/04_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "a_clean_transparent_background_illustration_sheet.png"
+    },
+    {
+      "speciesId": "04",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/04/04_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "a_clean_transparent_background_illustration_sheet.png"
+    },
+    {
+      "speciesId": "04",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/04/04_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "a_clean_transparent_background_illustration_sheet.png"
+    },
+    {
+      "speciesId": "04",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/04/04_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整",
+      "assetStatus": "draft",
+      "source": "a_clean_transparent_background_illustration_sheet.png"
+    },
+    {
+      "speciesId": "05",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/05/05_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          230
+        ],
+        "noses": [
+          400,
+          300
+        ],
+        "mouths": [
+          400,
+          320
+        ],
+        "ears": [
+          400,
+          150
+        ],
+        "horns": [
+          400,
+          110
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "provisional; not compositing tested",
+      "notes": "approved cat illustration; fixed ears/nose/mouth remain; cleanup required"
+    },
+    {
+      "speciesId": "05",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/05/05_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          230
+        ],
+        "noses": [
+          400,
+          300
+        ],
+        "mouths": [
+          400,
+          320
+        ],
+        "ears": [
+          400,
+          150
+        ],
+        "horns": [
+          400,
+          110
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "provisional; not compositing tested",
+      "notes": "approved cat illustration; fixed ears/nose/mouth remain; cleanup required"
+    },
+    {
+      "speciesId": "05",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/05/05_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          230
+        ],
+        "noses": [
+          400,
+          300
+        ],
+        "mouths": [
+          400,
+          320
+        ],
+        "ears": [
+          400,
+          150
+        ],
+        "horns": [
+          400,
+          110
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "provisional; not compositing tested",
+      "notes": "approved cat illustration; fixed ears/nose/mouth remain; cleanup required"
+    },
+    {
+      "speciesId": "05",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/05/05_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          230
+        ],
+        "noses": [
+          400,
+          300
+        ],
+        "mouths": [
+          400,
+          320
+        ],
+        "ears": [
+          400,
+          150
+        ],
+        "horns": [
+          400,
+          110
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "provisional; not compositing tested",
+      "notes": "approved cat illustration; fixed ears/nose/mouth remain; cleanup required"
+    },
+    {
+      "speciesId": "05",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/05/05_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          230
+        ],
+        "noses": [
+          400,
+          300
+        ],
+        "mouths": [
+          400,
+          320
+        ],
+        "ears": [
+          400,
+          150
+        ],
+        "horns": [
+          400,
+          110
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "provisional; not compositing tested",
+      "notes": "approved cat illustration; fixed ears/nose/mouth remain; cleanup required"
+    },
+    {
+      "speciesId": "05",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/05/05_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          230
+        ],
+        "noses": [
+          400,
+          300
+        ],
+        "mouths": [
+          400,
+          320
+        ],
+        "ears": [
+          400,
+          150
+        ],
+        "horns": [
+          400,
+          110
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "provisional; not compositing tested",
+      "notes": "approved cat illustration; fixed ears/nose/mouth remain; cleanup required"
+    },
+    {
+      "speciesId": "05",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/05/05_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          230
+        ],
+        "noses": [
+          400,
+          300
+        ],
+        "mouths": [
+          400,
+          320
+        ],
+        "ears": [
+          400,
+          150
+        ],
+        "horns": [
+          400,
+          110
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "provisional; not compositing tested",
+      "notes": "approved cat illustration; fixed ears/nose/mouth remain; cleanup required"
+    },
+    {
+      "speciesId": "06",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/06/06_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          210
+        ],
+        "noses": [
+          400,
+          225
+        ],
+        "mouths": [
+          400,
+          240
+        ],
+        "ears": [
+          400,
+          175
+        ],
+        "horns": [
+          400,
+          125
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "provisional; not compositing tested",
+      "notes": "blank visor; eye placement must be calibrated; other facial slots optional"
+    },
+    {
+      "speciesId": "06",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/06/06_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          210
+        ],
+        "noses": [
+          400,
+          225
+        ],
+        "mouths": [
+          400,
+          240
+        ],
+        "ears": [
+          400,
+          175
+        ],
+        "horns": [
+          400,
+          125
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "provisional; not compositing tested",
+      "notes": "blank visor; eye placement must be calibrated; other facial slots optional"
+    },
+    {
+      "speciesId": "06",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/06/06_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          210
+        ],
+        "noses": [
+          400,
+          225
+        ],
+        "mouths": [
+          400,
+          240
+        ],
+        "ears": [
+          400,
+          175
+        ],
+        "horns": [
+          400,
+          125
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "provisional; not compositing tested",
+      "notes": "blank visor; eye placement must be calibrated; other facial slots optional"
+    },
+    {
+      "speciesId": "06",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/06/06_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          210
+        ],
+        "noses": [
+          400,
+          225
+        ],
+        "mouths": [
+          400,
+          240
+        ],
+        "ears": [
+          400,
+          175
+        ],
+        "horns": [
+          400,
+          125
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "provisional; not compositing tested",
+      "notes": "blank visor; eye placement must be calibrated; other facial slots optional"
+    },
+    {
+      "speciesId": "06",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/06/06_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          210
+        ],
+        "noses": [
+          400,
+          225
+        ],
+        "mouths": [
+          400,
+          240
+        ],
+        "ears": [
+          400,
+          175
+        ],
+        "horns": [
+          400,
+          125
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "provisional; not compositing tested",
+      "notes": "blank visor; eye placement must be calibrated; other facial slots optional"
+    },
+    {
+      "speciesId": "06",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/06/06_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          210
+        ],
+        "noses": [
+          400,
+          225
+        ],
+        "mouths": [
+          400,
+          240
+        ],
+        "ears": [
+          400,
+          175
+        ],
+        "horns": [
+          400,
+          125
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "provisional; not compositing tested",
+      "notes": "blank visor; eye placement must be calibrated; other facial slots optional"
+    },
+    {
+      "speciesId": "06",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/06/06_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": {
+        "eyes": [
+          400,
+          210
+        ],
+        "noses": [
+          400,
+          225
+        ],
+        "mouths": [
+          400,
+          240
+        ],
+        "ears": [
+          400,
+          175
+        ],
+        "horns": [
+          400,
+          125
+        ],
+        "crests": [
+          400,
+          100
+        ]
+      },
+      "anchorStatus": "provisional; not compositing tested",
+      "notes": "blank visor; eye placement must be calibrated; other facial slots optional"
+    },
+    {
+      "speciesId": "07",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/07/07_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整・合成未検証"
+    },
+    {
+      "speciesId": "07",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/07/07_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整・合成未検証"
+    },
+    {
+      "speciesId": "07",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/07/07_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整・合成未検証"
+    },
+    {
+      "speciesId": "07",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/07/07_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整・合成未検証"
+    },
+    {
+      "speciesId": "07",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/07/07_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整・合成未検証"
+    },
+    {
+      "speciesId": "07",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/07/07_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整・合成未検証"
+    },
+    {
+      "speciesId": "07",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/07/07_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整・合成未検証"
+    },
+    {
+      "speciesId": "08",
+      "element": "fire",
+      "elementName": "炎",
+      "file": "bodies/08/08_fire.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整・合成未検証"
+    },
+    {
+      "speciesId": "08",
+      "element": "water",
+      "elementName": "水",
+      "file": "bodies/08/08_water.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整・合成未検証"
+    },
+    {
+      "speciesId": "08",
+      "element": "grass",
+      "elementName": "草",
+      "file": "bodies/08/08_grass.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整・合成未検証"
+    },
+    {
+      "speciesId": "08",
+      "element": "lightning",
+      "elementName": "雷",
+      "file": "bodies/08/08_lightning.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整・合成未検証"
+    },
+    {
+      "speciesId": "08",
+      "element": "earth",
+      "elementName": "地",
+      "file": "bodies/08/08_earth.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整・合成未検証"
+    },
+    {
+      "speciesId": "08",
+      "element": "light",
+      "elementName": "光",
+      "file": "bodies/08/08_light.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整・合成未検証"
+    },
+    {
+      "speciesId": "08",
+      "element": "dark",
+      "elementName": "闇",
+      "file": "bodies/08/08_dark.png",
+      "canvas": [
+        800,
+        800
+      ],
+      "anchors": null,
+      "anchorStatus": "未調整・合成未検証"
+    }
+  ],
+  "commonParts": [
+    {
+      "id": "C00",
+      "name": "結晶冠型",
+      "category": "crests",
+      "file": "common/crests/C00_結晶冠型.png",
+      "layout": "single"
+    },
+    {
+      "id": "C01",
+      "name": "冠羽型",
+      "category": "crests",
+      "file": "common/crests/C01_冠羽型.png",
+      "layout": "single"
+    },
+    {
+      "id": "C02",
+      "name": "炎髪型",
+      "category": "crests",
+      "file": "common/crests/C02_炎髪型.png",
+      "layout": "single"
+    },
+    {
+      "id": "C03",
+      "name": "獣毛冠型",
+      "category": "crests",
+      "file": "common/crests/C03_獣毛冠型.png",
+      "layout": "single"
+    },
+    {
+      "id": "C04",
+      "name": "頭頂ヒレ型",
+      "category": "crests",
+      "file": "common/crests/C04_頭頂ヒレ型.png",
+      "layout": "single"
+    },
+    {
+      "id": "C05",
+      "name": "花冠型",
+      "category": "crests",
+      "file": "common/crests/C05_花冠型.png",
+      "layout": "single"
+    },
+    {
+      "id": "C06",
+      "name": "魔法帽型",
+      "category": "crests",
+      "file": "common/crests/C06_魔法帽型.png",
+      "layout": "single"
+    },
+    {
+      "id": "C07",
+      "name": "尖髪型",
+      "category": "crests",
+      "file": "common/crests/C07_尖髪型.png",
+      "layout": "single"
+    },
+    {
+      "id": "C08",
+      "name": "羽毛冠型",
+      "category": "crests",
+      "file": "common/crests/C08_羽毛冠型.png",
+      "layout": "single"
+    },
+    {
+      "id": "C09",
+      "name": "炎羽冠型",
+      "category": "crests",
+      "file": "common/crests/C09_炎羽冠型.png",
+      "layout": "single"
+    },
+    {
+      "id": "C10",
+      "name": "たてがみ型",
+      "category": "crests",
+      "file": "common/crests/C10_たてがみ型.png",
+      "layout": "single"
+    },
+    {
+      "id": "C11",
+      "name": "装甲冠型",
+      "category": "crests",
+      "file": "common/crests/C11_装甲冠型.png",
+      "layout": "single"
+    },
+    {
+      "id": "A00",
+      "name": "丸耳型",
+      "category": "ears",
+      "file": "common/ears/A00_丸耳型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "A01",
+      "name": "三角耳型",
+      "category": "ears",
+      "file": "common/ears/A01_三角耳型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "A02",
+      "name": "垂れ耳型",
+      "category": "ears",
+      "file": "common/ears/A02_垂れ耳型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "A03",
+      "name": "縦長耳型",
+      "category": "ears",
+      "file": "common/ears/A03_縦長耳型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "A04",
+      "name": "三連突起型",
+      "category": "ears",
+      "file": "common/ears/A04_三連突起型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "A05",
+      "name": "魚ヒレ型",
+      "category": "ears",
+      "file": "common/ears/A05_魚ヒレ型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "A06",
+      "name": "葉型",
+      "category": "ears",
+      "file": "common/ears/A06_葉型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "A07",
+      "name": "尖り耳型",
+      "category": "ears",
+      "file": "common/ears/A07_尖り耳型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "A08",
+      "name": "円形機械型",
+      "category": "ears",
+      "file": "common/ears/A08_円形機械型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "A09",
+      "name": "装甲耳型",
+      "category": "ears",
+      "file": "common/ears/A09_装甲耳型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "A10",
+      "name": "獣毛耳型",
+      "category": "ears",
+      "file": "common/ears/A10_獣毛耳型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "A11",
+      "name": "竜ヒレ型",
+      "category": "ears",
+      "file": "common/ears/A11_竜ヒレ型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "A12",
+      "name": "有蹄類型",
+      "category": "ears",
+      "file": "common/ears/A12_有蹄類型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "A13",
+      "name": "馬型耳",
+      "category": "ears",
+      "file": "common/ears/A13_馬型耳.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "A14",
+      "name": "竜角耳型",
+      "category": "ears",
+      "file": "common/ears/A14_竜角耳型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "A15",
+      "name": "犬型耳",
+      "category": "ears",
+      "file": "common/ears/A15_犬型耳.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "E00",
+      "name": "縦長丸目型",
+      "category": "eyes",
+      "file": "common/eyes/E00_縦長丸目型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "E01",
+      "name": "大丸目型",
+      "category": "eyes",
+      "file": "common/eyes/E01_大丸目型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "E02",
+      "name": "アーモンド型",
+      "category": "eyes",
+      "file": "common/eyes/E02_アーモンド型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "E03",
+      "name": "鋭角型",
+      "category": "eyes",
+      "file": "common/eyes/E03_鋭角型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "E04",
+      "name": "発光型",
+      "category": "eyes",
+      "file": "common/eyes/E04_発光型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "E05",
+      "name": "機械型",
+      "category": "eyes",
+      "file": "common/eyes/E05_機械型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "E06",
+      "name": "精悍型",
+      "category": "eyes",
+      "file": "common/eyes/E06_精悍型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "E07",
+      "name": "爬虫類型",
+      "category": "eyes",
+      "file": "common/eyes/E07_爬虫類型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "E08",
+      "name": "たれ目型",
+      "category": "eyes",
+      "file": "common/eyes/E08_たれ目型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "E09",
+      "name": "半目型",
+      "category": "eyes",
+      "file": "common/eyes/E09_半目型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "E10",
+      "name": "蛇眼型",
+      "category": "eyes",
+      "file": "common/eyes/E10_蛇眼型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "E11",
+      "name": "竜眼型",
+      "category": "eyes",
+      "file": "common/eyes/E11_竜眼型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "E12",
+      "name": "単眼型",
+      "category": "eyes",
+      "file": "common/eyes/E12_単眼型.png",
+      "layout": "single"
+    },
+    {
+      "id": "E13",
+      "name": "黒目型",
+      "category": "eyes",
+      "file": "common/eyes/E13_黒目型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "H00",
+      "name": "ショートツノ型",
+      "category": "horns",
+      "file": "common/horns/H00_ショートツノ型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "H01",
+      "name": "ロングツノ型",
+      "category": "horns",
+      "file": "common/horns/H01_ロングツノ型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "H02",
+      "name": "ドラゴンホーン型",
+      "category": "horns",
+      "file": "common/horns/H02_ドラゴンホーン型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "H03",
+      "name": "ラムホーン型",
+      "category": "horns",
+      "file": "common/horns/H03_ラムホーン型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "H04",
+      "name": "アントラーホーン型",
+      "category": "horns",
+      "file": "common/horns/H04_アントラーホーン型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "H05",
+      "name": "ビートルホーン型",
+      "category": "horns",
+      "file": "common/horns/H05_ビートルホーン型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "H06",
+      "name": "ユニコーンホーン型",
+      "category": "horns",
+      "file": "common/horns/H06_ユニコーンホーン型.png",
+      "layout": "single"
+    },
+    {
+      "id": "H07",
+      "name": "クリスタルホーン型",
+      "category": "horns",
+      "file": "common/horns/H07_クリスタルホーン型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "H08",
+      "name": "リーフホーン型",
+      "category": "horns",
+      "file": "common/horns/H08_リーフホーン型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "H09",
+      "name": "フィンホーン型",
+      "category": "horns",
+      "file": "common/horns/H09_フィンホーン型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "H10",
+      "name": "デビルホーン型",
+      "category": "horns",
+      "file": "common/horns/H10_デビルホーン型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "H11",
+      "name": "トリケラホーン型",
+      "category": "horns",
+      "file": "common/horns/H11_トリケラホーン型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "H12",
+      "name": "メカホーン型",
+      "category": "horns",
+      "file": "common/horns/H12_メカホーン型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "H13",
+      "name": "クラウンホーン型",
+      "category": "horns",
+      "file": "common/horns/H13_クラウンホーン型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "H14",
+      "name": "ブランチホーン型",
+      "category": "horns",
+      "file": "common/horns/H14_ブランチホーン型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "H15",
+      "name": "ロックホーン型",
+      "category": "horns",
+      "file": "common/horns/H15_ロックホーン型.png",
+      "layout": "review_pair_or_connected"
+    },
+    {
+      "id": "M01",
+      "name": "にっこり開き口型",
+      "category": "mouths",
+      "file": "common/mouths/M01_にっこり開き口型.png",
+      "layout": "single"
+    },
+    {
+      "id": "M02",
+      "name": "小さな閉じ口型",
+      "category": "mouths",
+      "file": "common/mouths/M02_小さな閉じ口型.png",
+      "layout": "single"
+    },
+    {
+      "id": "M03",
+      "name": "サル風開き口型",
+      "category": "mouths",
+      "file": "common/mouths/M03_サル風開き口型.png",
+      "layout": "single"
+    },
+    {
+      "id": "M04",
+      "name": "獣口型",
+      "category": "mouths",
+      "file": "common/mouths/M04_獣口型.png",
+      "layout": "single"
+    },
+    {
+      "id": "M05",
+      "name": "怪獣口型",
+      "category": "mouths",
+      "file": "common/mouths/M05_怪獣口型.png",
+      "layout": "single"
+    },
+    {
+      "id": "M06",
+      "name": "竜口型",
+      "category": "mouths",
+      "file": "common/mouths/M06_竜口型.png",
+      "layout": "single"
+    },
+    {
+      "id": "M07",
+      "name": "蛇口型",
+      "category": "mouths",
+      "file": "common/mouths/M07_蛇口型.png",
+      "layout": "single"
+    },
+    {
+      "id": "M08",
+      "name": "魚口型",
+      "category": "mouths",
+      "file": "common/mouths/M08_魚口型.png",
+      "layout": "single"
+    },
+    {
+      "id": "M09",
+      "name": "フェアリー・ゴースト口型",
+      "category": "mouths",
+      "file": "common/mouths/M09_フェアリー・ゴースト口型.png",
+      "layout": "single"
+    },
+    {
+      "id": "M10",
+      "name": "基本嘴型",
+      "category": "mouths",
+      "file": "common/mouths/M10_基本嘴型.png",
+      "layout": "single"
+    },
+    {
+      "id": "M11",
+      "name": "猛禽嘴型",
+      "category": "mouths",
+      "file": "common/mouths/M11_猛禽嘴型.png",
+      "layout": "single"
+    },
+    {
+      "id": "M12",
+      "name": "馬口型",
+      "category": "mouths",
+      "file": "common/mouths/M12_馬口型.png",
+      "layout": "single"
+    },
+    {
+      "id": "M13",
+      "name": "甲羅嘴型",
+      "category": "mouths",
+      "file": "common/mouths/M13_甲羅嘴型.png",
+      "layout": "single"
+    },
+    {
+      "id": "M14",
+      "name": "装甲顎型",
+      "category": "mouths",
+      "file": "common/mouths/M14_装甲顎型.png",
+      "layout": "single"
+    },
+    {
+      "id": "M15",
+      "name": "昆虫大顎型",
+      "category": "mouths",
+      "file": "common/mouths/M15_昆虫大顎型.png",
+      "layout": "single"
+    },
+    {
+      "id": "N00",
+      "name": "爬虫類型",
+      "category": "noses",
+      "file": "common/noses/N00_爬虫類型.png",
+      "layout": "single"
+    },
+    {
+      "id": "N01",
+      "name": "犬鼻型",
+      "category": "noses",
+      "file": "common/noses/N01_犬鼻型.png",
+      "layout": "single"
+    },
+    {
+      "id": "N02",
+      "name": "猫鼻型",
+      "category": "noses",
+      "file": "common/noses/N02_猫鼻型.png",
+      "layout": "single"
+    },
+    {
+      "id": "N03",
+      "name": "鼻梁型",
+      "category": "noses",
+      "file": "common/noses/N03_鼻梁型.png",
+      "layout": "single"
+    },
+    {
+      "id": "N04",
+      "name": "丸鼻型",
+      "category": "noses",
+      "file": "common/noses/N04_丸鼻型.png",
+      "layout": "single"
+    },
+    {
+      "id": "N05",
+      "name": "馬鼻型",
+      "category": "noses",
+      "file": "common/noses/N05_馬鼻型.png",
+      "layout": "single"
+    },
+    {
+      "id": "N06",
+      "name": "竜鼻型",
+      "category": "noses",
+      "file": "common/noses/N06_竜鼻型.png",
+      "layout": "single"
+    },
+    {
+      "id": "N07",
+      "name": "機械鼻型",
+      "category": "noses",
+      "file": "common/noses/N07_機械鼻型.png",
+      "layout": "single"
+    },
+    {
+      "id": "N08",
+      "name": "鼻穴のみ型",
+      "category": "noses",
+      "file": "common/noses/N08_鼻穴のみ型.png",
+      "layout": "single"
+    }
+  ],
+  "kaijuV5Ranges": {
+    "eyes": {
+      "w": [
+        150,
+        220
+      ],
+      "a": [
+        -30,
+        30
+      ],
+      "gap": [
+        0,
+        60
+      ],
+      "x": [
+        360,
+        440
+      ],
+      "y": [
+        190,
+        290
+      ]
+    },
+    "noses": {
+      "w": [
+        25,
+        90
+      ],
+      "a": [
+        -25,
+        25
+      ],
+      "x": [
+        350,
+        450
+      ],
+      "y": [
+        235,
+        345
+      ]
+    },
+    "mouths": {
+      "w": [
+        70,
+        150
+      ],
+      "a": [
+        -20,
+        20
+      ],
+      "x": [
+        340,
+        460
+      ],
+      "y": [
+        275,
+        395
+      ]
+    },
+    "ears": {
+      "w": [
+        180,
+        320
+      ],
+      "a": [
+        -25,
+        25
+      ],
+      "gap": [
+        0,
+        110
+      ],
+      "x": [
+        360,
+        440
+      ],
+      "y": [
+        150,
+        280
+      ]
+    },
+    "horns": {
+      "w": [
+        180,
+        320
+      ],
+      "a": [
+        -25,
+        25
+      ],
+      "gap": [
+        0,
+        110
+      ],
+      "x": [
+        360,
+        440
+      ],
+      "y": [
+        70,
+        220
+      ]
+    },
+    "crests": {
+      "w": [
+        100,
+        240
+      ],
+      "a": [
+        -20,
+        20
+      ],
+      "x": [
+        360,
+        440
+      ],
+      "y": [
+        50,
+        200
+      ]
+    }
+  }
+}
