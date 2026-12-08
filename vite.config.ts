@@ -43,6 +43,14 @@ function serveV19AppearancePlugin(): Plugin {
 
 export default defineConfig({
   plugins: [preact(), serveV19AppearancePlugin()],
+  build: {
+    rollupOptions: {
+      input: {
+        main: path.resolve('index.html'),
+        debug: path.resolve('debug.html')
+      }
+    }
+  },
   server: {
     host: '127.0.0.1',
     port: 5173,

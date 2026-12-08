@@ -20,6 +20,7 @@ export interface AttributeDef {
 export interface DistrictDef {
   id: string;
   name: string;
+  baselineActivePop: number;
 }
 
 export interface RegionDef {

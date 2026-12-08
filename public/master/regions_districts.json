@@ -9,13 +9,13 @@
       "name": "ノルミチア",
       "baselineActivePop": 240,
       "districts": [
-        { "id": "D01", "name": "エゾリア" },
-        { "id": "D02", "name": "ネブリア" },
-        { "id": "D03", "name": "サンサル" },
-        { "id": "D04", "name": "センダリス" },
-        { "id": "D05", "name": "ナマルガ" },
-        { "id": "D06", "name": "モガリア" },
-        { "id": "D07", "name": "アイギョル" }
+        { "id": "D01", "name": "エゾリア", "baselineActivePop": 76 },
+        { "id": "D02", "name": "ネブリア", "baselineActivePop": 25 },
+        { "id": "D03", "name": "サンサル", "baselineActivePop": 24 },
+        { "id": "D04", "name": "センダリス", "baselineActivePop": 39 },
+        { "id": "D05", "name": "ナマルガ", "baselineActivePop": 21 },
+        { "id": "D06", "name": "モガリア", "baselineActivePop": 22 },
+        { "id": "D07", "name": "アイギョル", "baselineActivePop": 33 }
       ]
     },
     {
@@ -23,13 +23,13 @@
       "name": "バンドリア",
       "baselineActivePop": 706,
       "districts": [
-        { "id": "D08", "name": "ヒタナール" },
-        { "id": "D09", "name": "シモベリア" },
-        { "id": "D10", "name": "ジョーコン" },
-        { "id": "D11", "name": "サイムサ" },
-        { "id": "D12", "name": "フサーナ" },
-        { "id": "D13", "name": "エドキア" },
-        { "id": "D14", "name": "サガミナ" }
+        { "id": "D08", "name": "ヒタナール", "baselineActivePop": 45 },
+        { "id": "D09", "name": "シモベリア", "baselineActivePop": 33 },
+        { "id": "D10", "name": "ジョーコン", "baselineActivePop": 34 },
+        { "id": "D11", "name": "サイムサ", "baselineActivePop": 115 },
+        { "id": "D12", "name": "フサーナ", "baselineActivePop": 98 },
+        { "id": "D13", "name": "エドキア", "baselineActivePop": 232 },
+        { "id": "D14", "name": "サガミナ", "baselineActivePop": 149 }
       ]
     },
     {
@@ -37,15 +37,15 @@
       "name": "アルセント",
       "baselineActivePop": 364,
       "districts": [
-        { "id": "D15", "name": "エチライア" },
-        { "id": "D16", "name": "エチホルン" },
-        { "id": "D17", "name": "カガルド" },
-        { "id": "D18", "name": "エチザール" },
-        { "id": "D19", "name": "コーシュラ" },
-        { "id": "D20", "name": "シナアル" },
-        { "id": "D21", "name": "ヒダリア" },
-        { "id": "D22", "name": "スルティア" },
-        { "id": "D23", "name": "オワルク" }
+        { "id": "D15", "name": "エチライア", "baselineActivePop": 36 },
+        { "id": "D16", "name": "エチホルン", "baselineActivePop": 22 },
+        { "id": "D17", "name": "カガルド", "baselineActivePop": 23 },
+        { "id": "D18", "name": "エチザール", "baselineActivePop": 20 },
+        { "id": "D19", "name": "コーシュラ", "baselineActivePop": 19 },
+        { "id": "D20", "name": "シナアル", "baselineActivePop": 34 },
+        { "id": "D21", "name": "ヒダリア", "baselineActivePop": 33 },
+        { "id": "D22", "name": "スルティア", "baselineActivePop": 58 },
+        { "id": "D23", "name": "オワルク", "baselineActivePop": 119 }
       ]
     },
     {
@@ -53,13 +53,13 @@
       "name": "ミヤコル",
       "baselineActivePop": 373,
       "districts": [
-        { "id": "D24", "name": "イセリア" },
-        { "id": "D25", "name": "オーミレア" },
-        { "id": "D26", "name": "ギオルネ" },
-        { "id": "D27", "name": "ナニヴァ" },
-        { "id": "D28", "name": "ハリメア" },
-        { "id": "D29", "name": "ヤマディア" },
-        { "id": "D30", "name": "キシュメア" }
+        { "id": "D24", "name": "イセリア", "baselineActivePop": 31 },
+        { "id": "D25", "name": "オーミレア", "baselineActivePop": 27 },
+        { "id": "D26", "name": "ギオルネ", "baselineActivePop": 43 },
+        { "id": "D27", "name": "ナニヴァ", "baselineActivePop": 142 },
+        { "id": "D28", "name": "ハリメア", "baselineActivePop": 86 },
+        { "id": "D29", "name": "ヤマディア", "baselineActivePop": 25 },
+        { "id": "D30", "name": "キシュメア", "baselineActivePop": 19 }
       ]
     },
     {
@@ -67,11 +67,11 @@
       "name": "サンヨル",
       "baselineActivePop": 139,
       "districts": [
-        { "id": "D31", "name": "イナサール" },
-        { "id": "D32", "name": "イズモア" },
-        { "id": "D33", "name": "キビモーラ" },
-        { "id": "D34", "name": "アキモリア" },
-        { "id": "D35", "name": "チョーファ" }
+        { "id": "D31", "name": "イナサール", "baselineActivePop": 19 },
+        { "id": "D32", "name": "イズモア", "baselineActivePop": 20 },
+        { "id": "D33", "name": "キビモーラ", "baselineActivePop": 32 },
+        { "id": "D34", "name": "アキモリア", "baselineActivePop": 45 },
+        { "id": "D35", "name": "チョーファ", "baselineActivePop": 23 }
       ]
     },
     {
@@ -79,10 +79,10 @@
       "name": "シコルテ",
       "baselineActivePop": 89,
       "districts": [
-        { "id": "D36", "name": "アワリズ" },
-        { "id": "D37", "name": "サヌーデ" },
-        { "id": "D38", "name": "イヨマンダ" },
-        { "id": "D39", "name": "トサボニア" }
+        { "id": "D36", "name": "アワリズ", "baselineActivePop": 20 },
+        { "id": "D37", "name": "サヌーデ", "baselineActivePop": 22 },
+        { "id": "D38", "name": "イヨマンダ", "baselineActivePop": 28 },
+        { "id": "D39", "name": "トサボニア", "baselineActivePop": 19 }
       ]
     },
     {
@@ -90,14 +90,14 @@
       "name": "ツクシオン",
       "baselineActivePop": 262,
       "districts": [
-        { "id": "D40", "name": "ハカサール" },
-        { "id": "D41", "name": "ヒゼリア" },
-        { "id": "D42", "name": "デジステラ" },
-        { "id": "D43", "name": "ヒゴアス" },
-        { "id": "D44", "name": "ブンテルマ" },
-        { "id": "D45", "name": "ヒュガーナ" },
-        { "id": "D46", "name": "サツボルカ" },
-        { "id": "D47", "name": "リュシール" }
+        { "id": "D40", "name": "ハカサール", "baselineActivePop": 83 },
+        { "id": "D41", "name": "ヒゼリア", "baselineActivePop": 20 },
+        { "id": "D42", "name": "デジステラ", "baselineActivePop": 24 },
+        { "id": "D43", "name": "ヒゴアス", "baselineActivePop": 31 },
+        { "id": "D44", "name": "ブンテルマ", "baselineActivePop": 23 },
+        { "id": "D45", "name": "ヒュガーナ", "baselineActivePop": 22 },
+        { "id": "D46", "name": "サツボルカ", "baselineActivePop": 30 },
+        { "id": "D47", "name": "リュシール", "baselineActivePop": 29 }
       ]
     }
   ]

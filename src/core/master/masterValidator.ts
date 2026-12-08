@@ -99,6 +99,12 @@ export function validateCoreMasters(params: {
   if (totalPop !== params.regions.domesticBaselineActivePopulation) {
     errors.push(`Region pop sum=${totalPop} != baseline=${params.regions.domesticBaselineActivePopulation}`);
   }
+  for (const r of params.regions.regions) {
+    const distPopSum = r.districts.reduce((s, d) => s + d.baselineActivePop, 0);
+    if (distPopSum !== r.baselineActivePop) {
+      errors.push(`Region ${r.id} districts pop sum=${distPopSum} != region=${r.baselineActivePop}`);
+    }
+  }
   const weekSum = params.calendar.monthWeeks.reduce((a, b) => a + b, 0);
   if (weekSum !== 50 || params.calendar.daysPerYear !== 350) {
     errors.push(`Invalid calendar: weeks=${weekSum}, days=${params.calendar.daysPerYear}`);
