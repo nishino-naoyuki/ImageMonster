@@ -26,3 +26,7 @@ docs/image/IMAMON_Antigravity_Bodies_00_13_V8.zip
 docs/image/IMAMON_Antigravity_Bodies_00_13_V7.zip
 docs/image/IMAMON_Antigravity_Bodies_00_13_V6.zip
 docs/image/IMAMON_Antigravity_Bodies_00_08.zip
+
+# Claude handoff package (local reference only; zip exceeds GitHub 100MB limit)
+IMAMON_Claude_handoff/
+IMAMON_Claude_handoff.zip
