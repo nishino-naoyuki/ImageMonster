@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 
+const LOGO_URL = '/assets/logo.png';
+
 export interface DrawerAction {
   id: string;
   label: string;
@@ -114,13 +116,11 @@ export function NavDrawer(props: {
     >
       <div ref={scrollerRef} class="Drawer-scroller">
         <nav ref={sheetRef} class="Drawer-sheet" aria-label="メニュー項目">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
             <div>
-              <div class="hud-brand" style={{ fontSize: '1.25rem' }}>
-                IMAMON
-              </div>
+              <img src={LOGO_URL} alt="IMAMON" class="drawer-logo-img" />
               {worldLabel && (
-                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--ink-muted)' }}>
+                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--ink-muted)', marginTop: '4px' }}>
                   {worldLabel}
                 </div>
               )}

@@ -16,6 +16,7 @@ import {
   saveWorldSnapshot
 } from '../infra/db/worldRepository.ts';
 import { NavDrawer, type DrawerAction } from './components/NavDrawer.tsx';
+import { TitleScenicBackdrop } from './components/TitleScenicBackdrop.tsx';
 import { loadAppMasters, type AppMasters } from './masterLoader.ts';
 import { HomeScreen } from './screens/HomeScreen.tsx';
 import { MonsterDetailScreen } from './screens/MonsterDetailScreen.tsx';
@@ -24,6 +25,17 @@ import { PhotoBirthScreen } from './screens/PhotoBirthScreen.tsx';
 import { TitleScreen } from './screens/TitleScreen.tsx';
 
 type ScreenId = 'title' | 'new_game' | 'home' | 'photo_birth' | 'detail';
+
+const STAGE_WIDTH = 1280;
+const STAGE_HEIGHT = 720;
+const LOGO_URL = '/assets/logo.png';
+
+function computeViewportScale(): number {
+  if (typeof window === 'undefined') return 1;
+  const w = Math.max(1, window.innerWidth);
+  const h = Math.max(1, window.innerHeight);
+  return Math.min(w / STAGE_WIDTH, h / STAGE_HEIGHT);
+}
 
 export function App() {
   const [masters, setMasters] = useState<AppMasters | null>(null);
@@ -35,9 +47,27 @@ export function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isAdvancing, setIsAdvancing] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [viewportScale, setViewportScale] = useState<number>(() => computeViewportScale());
 
   const dayAuthRef = useRef(new LocalDayAdvanceAuthority());
   const hamburgerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    const onResize = () => setViewportScale(computeViewportScale());
+    onResize();
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
 
   const refreshWorldList = async () => {
     const list = await listWorldSummaries(imamonDb);
@@ -200,19 +230,42 @@ export function App() {
 
   if (loadError) {
     return (
-      <main class="game-viewport">
-        <div class="pop-panel" style={{ color: '#b91c1c' }}>
-          起動エラー: {loadError}
+      <div class="game-stage-shell">
+        <div
+          class="game-viewport-scaler"
+          style={{
+            width: `${STAGE_WIDTH * viewportScale}px`,
+            height: `${STAGE_HEIGHT * viewportScale}px`
+          }}
+        >
+          <main class="game-viewport" style={{ transform: `scale(${viewportScale})` }}>
+            <div class="pop-panel" style={{ color: '#b91c1c', margin: 'auto', maxWidth: '560px' }}>
+              起動エラー: {loadError}
+            </div>
+          </main>
         </div>
-      </main>
+      </div>
     );
   }
 
   if (!masters) {
     return (
-      <main class="game-viewport">
-        <div class="pop-panel">マスターデータ読み込み中…</div>
-      </main>
+      <div class="game-stage-shell">
+        <div
+          class="game-viewport-scaler"
+          style={{
+            width: `${STAGE_WIDTH * viewportScale}px`,
+            height: `${STAGE_HEIGHT * viewportScale}px`
+          }}
+        >
+          <main class="game-viewport" style={{ transform: `scale(${viewportScale})` }}>
+            <div class="pop-panel" style={{ margin: 'auto', alignItems: 'center', padding: '1.5rem 2.2rem' }}>
+              <img src={LOGO_URL} alt="IMAMON" style={{ height: '96px', width: 'auto' }} />
+              <div style={{ fontWeight: 900 }}>マスターデータ読み込み中…</div>
+            </div>
+          </main>
+        </div>
+      </div>
     );
   }
 
@@ -221,6 +274,7 @@ export function App() {
     currentWorld?.monsters.find((m) => m.monsterId === selectedMonsterId) ?? null;
 
   const inWorldView = Boolean(currentWorld && screen !== 'title' && screen !== 'new_game');
+  const isTitleScreen = screen === 'title';
   const dateInfo = currentWorld ? dayToCalendarDate(currentWorld.meta.currentDay) : null;
 
   const drawerActions: DrawerAction[] = inWorldView && currentWorld
@@ -276,105 +330,132 @@ export function App() {
       ];
 
   return (
-    <main class="game-viewport">
-      <header class="game-hud">
-        <div class="hud-left">
-          <span class="hud-brand">IMAMON</span>
-          {inWorldView && currentWorld && dateInfo && (
-            <>
-              <span class="hud-pill">
-                {currentWorld.playerCenter.name}（{currentWorld.playerCenter.districtName}）
-              </span>
-              <span class="hud-pill is-sky">
-                第{dateInfo.year}年 {dateInfo.month}月 第{dateInfo.weekInMonth}週 {dateInfo.dayOfWeek}日目
-              </span>
-            </>
+    <div class="game-stage-shell">
+      <div
+        class="game-viewport-scaler"
+        style={{
+          width: `${STAGE_WIDTH * viewportScale}px`,
+          height: `${STAGE_HEIGHT * viewportScale}px`
+        }}
+      >
+        <main
+          class={`game-viewport${isTitleScreen ? ' is-title-screen' : ''}`}
+          style={{ transform: `scale(${viewportScale})` }}
+        >
+          {isTitleScreen && <TitleScenicBackdrop />}
+
+          {!isTitleScreen && (
+            <header class="game-hud">
+              <div class="hud-left">
+                <div class="hud-logo-slot">
+                  <img src={LOGO_URL} alt="IMAMON" class="hud-logo-img" />
+                </div>
+                {inWorldView && currentWorld && dateInfo && (
+                  <>
+                    <span class="hud-pill">
+                      {currentWorld.playerCenter.name}（{currentWorld.playerCenter.districtName}）
+                    </span>
+                    <span class="hud-pill is-sky">
+                      第{dateInfo.year}年 {dateInfo.month}月 第{dateInfo.weekInMonth}週 {dateInfo.dayOfWeek}日目
+                    </span>
+                  </>
+                )}
+              </div>
+
+              <div class="hud-right">
+                {inWorldView && currentWorld && (
+                  <span class="hud-pill is-sun">
+                    💰 {currentWorld.meta.playerMil.toLocaleString()} MIL
+                  </span>
+                )}
+                <button
+                  ref={hamburgerRef}
+                  type="button"
+                  class="hamburger-btn"
+                  aria-expanded={drawerOpen}
+                  onClick={() => setDrawerOpen(true)}
+                >
+                  ☰ メニュー
+                </button>
+              </div>
+            </header>
           )}
-        </div>
 
-        <div class="hud-right">
-          {inWorldView && currentWorld && (
-            <span class="hud-pill is-sun">
-              💰 {currentWorld.meta.playerMil.toLocaleString()} MIL
-            </span>
+          {toast && (
+            <button
+              type="button"
+              class="toast-banner"
+              role="status"
+              aria-live="polite"
+              title="クリックして閉じる"
+              onClick={() => setToast(null)}
+            >
+              <span>{toast}</span>
+              <span class="toast-close" aria-hidden="true">✕</span>
+            </button>
           )}
-          <button
-            ref={hamburgerRef}
-            type="button"
-            class="hamburger-btn"
-            aria-expanded={drawerOpen}
-            onClick={() => setDrawerOpen(true)}
-          >
-            ☰ メニュー
-          </button>
-        </div>
-      </header>
 
-      {toast && (
-        <div class="toast-banner" role="status" aria-live="polite">
-          {toast}
-        </div>
-      )}
+          {screen === 'title' && (
+            <TitleScreen
+              masters={masters}
+              worlds={worlds}
+              onStartNew={() => setScreen('new_game')}
+              onLoadWorld={(id) => void handleLoadWorld(id)}
+              onDeleteWorld={(id) => void handleDeleteWorld(id)}
+              onExportWorld={(id) => void handleExportWorld(id)}
+              onImportWorld={(txt) => void handleImportWorld(txt)}
+            />
+          )}
 
-      {screen === 'title' && (
-        <TitleScreen
-          masters={masters}
-          worlds={worlds}
-          onStartNew={() => setScreen('new_game')}
-          onLoadWorld={(id) => void handleLoadWorld(id)}
-          onDeleteWorld={(id) => void handleDeleteWorld(id)}
-          onExportWorld={(id) => void handleExportWorld(id)}
-          onImportWorld={(txt) => void handleImportWorld(txt)}
-        />
-      )}
+          {screen === 'new_game' && (
+            <NewGameScreen
+              regionsMaster={masters.regions}
+              onCancel={() => setScreen('title')}
+              onCreate={(p) => void handleCreateWorld(p)}
+            />
+          )}
 
-      {screen === 'new_game' && (
-        <NewGameScreen
-          regionsMaster={masters.regions}
-          onCancel={() => setScreen('title')}
-          onCreate={(p) => void handleCreateWorld(p)}
-        />
-      )}
+          {screen === 'home' && currentWorld && (
+            <HomeScreen
+              world={currentWorld}
+              publicMonsters={publicMonsters}
+              masters={masters}
+              isAdvancing={isAdvancing}
+              onAdvanceDay={() => void handleAdvanceDay()}
+              onGoPhotoBirth={() => setScreen('photo_birth')}
+              onOpenMonsterDetail={(id) => {
+                setSelectedMonsterId(id);
+                setScreen('detail');
+              }}
+              onBackToTitle={() => {
+                void refreshWorldList();
+                setScreen('title');
+              }}
+            />
+          )}
 
-      {screen === 'home' && currentWorld && (
-        <HomeScreen
-          world={currentWorld}
-          publicMonsters={publicMonsters}
-          masters={masters}
-          isAdvancing={isAdvancing}
-          onAdvanceDay={() => void handleAdvanceDay()}
-          onGoPhotoBirth={() => setScreen('photo_birth')}
-          onOpenMonsterDetail={(id) => {
-            setSelectedMonsterId(id);
-            setScreen('detail');
-          }}
-          onBackToTitle={() => {
-            void refreshWorldList();
-            setScreen('title');
-          }}
-        />
-      )}
+          {screen === 'photo_birth' && currentWorld && (
+            <PhotoBirthScreen
+              world={currentWorld}
+              masters={masters}
+              onCancel={() => setScreen('home')}
+              onRegisterBirth={handleRegisterBirth}
+            />
+          )}
 
-      {screen === 'photo_birth' && currentWorld && (
-        <PhotoBirthScreen
-          world={currentWorld}
-          masters={masters}
-          onCancel={() => setScreen('home')}
-          onRegisterBirth={handleRegisterBirth}
-        />
-      )}
-
-      {screen === 'detail' && currentWorld && selectedEntity && (
-        <MonsterDetailScreen
-          worldId={currentWorld.meta.worldId}
-          currentDay={currentWorld.meta.currentDay}
-          monster={toMonsterPublicView(selectedEntity)}
-          sireId={selectedEntity.sireId}
-          damId={selectedEntity.damId}
-          masters={masters}
-          onBack={() => setScreen('home')}
-        />
-      )}
+          {screen === 'detail' && currentWorld && selectedEntity && (
+            <MonsterDetailScreen
+              worldId={currentWorld.meta.worldId}
+              currentDay={currentWorld.meta.currentDay}
+              monster={toMonsterPublicView(selectedEntity)}
+              sireId={selectedEntity.sireId}
+              damId={selectedEntity.damId}
+              masters={masters}
+              onBack={() => setScreen('home')}
+            />
+          )}
+        </main>
+      </div>
 
       <NavDrawer
         open={drawerOpen}
@@ -387,6 +468,6 @@ export function App() {
         }
         actions={drawerActions}
       />
-    </main>
+    </div>
   );
 }
