@@ -59,7 +59,6 @@ export async function advanceOneDay(params: {
 
   const events: string[] = [];
   const nextMonsters = monsters.map((m) => {
-    const ageDays = nextDay - m.birthDay;
     let nextStage = m.lifeStage;
     let nextInjurySeverity = m.injurySeverity;
     let nextInjuryDaysLeft = m.injuryDaysLeft;
@@ -72,10 +71,7 @@ export async function advanceOneDay(params: {
       }
     }
 
-    // 満1歳（350日）到達通知（Phase 3で選抜モーダルへ接続）
-    if (m.lifeStage === 0 && ageDays === 350) {
-      events.push(`${m.name} が満1歳を迎えました！（現役選抜可能）`);
-    }
+    // 1歳（数え年）の知らせは dayProcessor の現役入りの処理で出す（DEC-20261213-01）
 
     return {
       ...m,

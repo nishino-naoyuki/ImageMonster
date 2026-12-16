@@ -1,0 +1,169 @@
+/* ホームのイベント画面（GameEventModal、DEC-20261213-07）。スマホで押しやすい大きさにする */
+.ge-backdrop {
+  align-items: center;
+  padding: 12px;
+  box-sizing: border-box;
+}
+.ge-sheet {
+  width: min(560px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 0 16px;
+  background: #16264a;
+  border: 4px solid #ffd426;
+  border-radius: 20px;
+  box-shadow: 0 8px 0 #0f1b33;
+  color: #fff;
+}
+.ge-pic {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  flex: none;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ge-pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ge-emoji {
+  font-size: 96px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+}
+.ge-monster {
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.35));
+}
+.ge-goods {
+  position: absolute;
+  right: 6%;
+  bottom: 8%;
+  padding: 6px;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 16px;
+  border: 3px solid #0f1b33;
+}
+.ge-title {
+  margin: 4px 16px 0;
+  text-align: center;
+  color: #ffe066;
+  font-size: 24px;
+}
+.ge-text {
+  margin: 0 18px;
+  font-size: 17px;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+.ge-mil {
+  margin: 0 18px;
+  font-size: 14px;
+  opacity: 0.75;
+}
+.ge-error {
+  margin: 0 18px;
+  color: #ff9a8a;
+  font-weight: 900;
+}
+.ge-note {
+  font-size: 14px;
+  opacity: 0.85;
+}
+.ge-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 4px 16px 0;
+}
+.ge-choice {
+  min-height: 56px;
+  width: 100%;
+  padding: 8px 16px;
+  border-radius: 14px;
+  border: 3px solid #0f1b33;
+  background: #ffffff;
+  color: #0f1b33;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 900;
+  box-shadow: 0 4px 0 #0f1b33;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.ge-choice small {
+  font-size: 12px;
+  font-weight: 700;
+  color: #b0302a;
+}
+.ge-choice.is-primary {
+  background: linear-gradient(180deg, #ffe066 0%, #ffc21a 100%);
+}
+.ge-choice:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #0f1b33;
+}
+.ge-choice:disabled {
+  opacity: 0.55;
+}
+.ge-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 16px;
+}
+.ge-pick-label {
+  font-weight: 900;
+  color: #ffe066;
+}
+.ge-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ge-chips.is-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.ge-chip {
+  min-height: 48px;
+  min-width: 96px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 3px solid #0f1b33;
+  background: #e9eefb;
+  color: #0f1b33;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.ge-chip small {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.75;
+}
+.ge-chip.is-on {
+  background: #ffd426;
+}
+.ge-chip:disabled {
+  opacity: 0.45;
+}

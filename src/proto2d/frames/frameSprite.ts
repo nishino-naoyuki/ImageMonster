@@ -1,0 +1,82 @@
+/**
+ * コマ割りアニメの素材（横一列のスプライトシート、1コマ 512×512）を読む部品。
+ * 形式は docs/design/16_コマ割りアニメ素材仕様（Gemini）.md の 3 章。顔を重ねて描くのは frameAnim.ts。
+ */
+
+export type FrameAction = 'walk' | 'punch' | 'shoot' | 'special';
+
+export interface FrameActionDef {
+  frames: number;
+  durations: number[];
+  loop?: boolean;
+  hitFrame?: number;
+  fireFrame?: number;
+  hand?: [number, number][];
+}
+
+export interface FrameSheetDef {
+  speciesId: string;
+  cell: number;
+  footY: number;
+  centerX: number;
+  actions: Partial<Record<FrameAction, FrameActionDef>>;
+  face: Partial<Record<FrameAction, [number, number, number][]>>;
+}
+
+export interface FrameSet {
+  def: FrameSheetDef;
+  sheets: Partial<Record<FrameAction, HTMLImageElement>>;
+}
+
+const imageCache = new Map<string, Promise<HTMLImageElement>>();
+
+export function loadImage(src: string): Promise<HTMLImageElement> {
+  const cached = imageCache.get(src);
+  if (cached) return cached;
+  const p = new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`画像を読み込めません: ${src}`));
+    img.src = src;
+  });
+  imageCache.set(src, p);
+  return p;
+}
+
+/** /sprites/{dir}/{sp}/ の JSON とシートを読む。無い動きは飛ばす */
+export async function loadFrameSet(dir: string, speciesId: string, element: string): Promise<FrameSet> {
+  const base = `/sprites/${dir}/${speciesId}/`;
+  const url = `${base}${speciesId}.json`;
+  const res = await fetch(url);
+  // PowerShell で書いた JSON は先頭に BOM が付くので外す
+  const text = (await res.text()).replace(/^\uFEFF/, '');
+  // 無いファイルを開くと Vite は index.html を返す。vite.config.ts で public を監視から外しているので、
+  // 開発サーバーを起動したあとに public へ足したファイルは、起動し直すまで見えない
+  if (!res.ok || text.trimStart().startsWith('<')) {
+    throw new Error(
+      `${url} が読めません。開発サーバーを起動したあとに素材を置いた場合は、start-dev.bat を閉じて起動し直してください。`
+    );
+  }
+  const def = JSON.parse(text) as FrameSheetDef;
+  const sheets: FrameSet['sheets'] = {};
+  for (const action of Object.keys(def.actions) as FrameAction[]) {
+    try {
+      sheets[action] = await loadImage(`${base}${speciesId}_${element}_${action}.png`);
+    } catch {
+      // シートが無い動きは表示しない
+    }
+  }
+  return { def, sheets };
+}
+
+/** 再生時刻 t（秒）でのコマ番号。ループしない動きは最後のコマのあと hold 秒止めてから頭に戻す */
+export function frameAt(def: FrameActionDef, t: number, hold = 0.5): number {
+  const total = def.durations.reduce((a, b) => a + b, 0) + (def.loop ? 0 : hold);
+  let v = ((t % total) + total) % total;
+  let i = 0;
+  while (i < def.durations.length - 1 && v >= (def.durations[i] ?? 0)) {
+    v -= def.durations[i] ?? 0;
+    i++;
+  }
+  return i;
+}

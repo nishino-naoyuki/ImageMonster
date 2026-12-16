@@ -1,0 +1,14 @@
+body { margin: 0; background: #182439; color: #fff; font: 15px/1.5 sans-serif; }
+.fr-page { padding: 12px 20px 40px; }
+.fr-page h1 { font-size: 20px; margin: 4px 0 10px; }
+.fr-page h2 { font-size: 16px; margin: 18px 0 6px; }
+.fr-bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 8px; }
+.fr-bar button, .fr-bar select { padding: 6px 12px; font-size: 14px; border-radius: 6px; border: 1px solid #6b86a3; background: #26384f; color: #fff; cursor: pointer; }
+.fr-slider { display: inline-flex; align-items: center; gap: 6px; }
+.fr-slider b { display: inline-block; min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.fr-stage { display: flex; flex-wrap: wrap; gap: 14px; }
+.fr-stage figure { margin: 0; text-align: center; }
+.fr-stage canvas { width: min(30vw, 400px); aspect-ratio: 1; background: #44627b; border-radius: 12px; display: block; }
+.fr-stage figcaption { margin-top: 4px; font-weight: bold; }
+.fr-strip { max-width: 100%; border-radius: 8px; }
+.fr-err { color: #ff9a9a; margin: 8px 0; }

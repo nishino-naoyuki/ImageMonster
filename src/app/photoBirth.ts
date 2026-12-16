@@ -1,0 +1,188 @@
+import { generateSyntheticPedigree } from '../core/genetics/syntheticPedigree.ts';
+import type { PedigreeEntry } from '../core/genetics/pedigreeService.ts';
+import { digestToSeed32, hexToBytes } from '../core/photo/hashUtils.ts';
+import type { PhotoAnalysisResult } from '../core/photo/photoAnalyzerCore.ts';
+import {
+  generateMonsterFromPhoto,
+  type PhotoGenerationOptions,
+  type PhotoMonsterMasters
+} from '../core/photo/photoMonsterGenerator.ts';
+import type { Constitution, MonsterEntity } from '../core/types/monster.ts';
+import type { WorldSnapshot } from '../core/types/world.ts';
+import type { ImamonDatabase } from '../infra/db/imamonDb.ts';
+import { saveWorldSnapshot } from '../infra/db/worldRepository.ts';
+
+/**
+ * S04 写真誕生のアプリ層（2026-12-12）。
+ * 既存の生成ロジック（generateMonsterFromPhoto / generateSyntheticPedigree）を本編の設定で組み合わせ、
+ * 幼年枠への登録・保存を行う。ゲームルールの数値は追加しない。
+ *
+ * 本編の写真誕生ルール（docs/HANDOVER_2026-12-09.md §3、DEC-20261211-04 / -18）
+ * - 7属性のみ（無属性は出ない）
+ * - 1/256 でプロト
+ * - 顔パーツのずれ幅は standard、パーツ選出は種族適合（compatible）
+ * - 擬似5代血統を自動で付ける
+ */
+
+export const MAIN_PHOTO_BIRTH_OPTIONS: Readonly<PhotoGenerationOptions> = Object.freeze({
+  allowNeutralAttribute: false,
+  enableProto1In256: true,
+  partSelectionMode: 'compatible',
+  enableAppearanceJitter: true,
+  deviationPreset: 'standard'
+});
+
+/** 幼年（1歳未満）の同時育成は最大3体（正本 v0.172 §1.48 確定） */
+export const JUVENILE_SLOT_MAX = 3;
+
+/**
+ * レア誕生か。写真誕生で出る希少種はプロトだけ（1/256、DEC-20261211-18）。
+ * ほかの希少種（ドラゴン・グリフォン等6種）は特殊配合限定で写真誕生では出ない（06 §1.1 ⑤）。
+ * 種族マスターの isRare も見ておくので、将来写真誕生で出る希少種が増えても派手な演出になる。
+ */
+export function isRareBirth(candidate: PhotoBirthCandidate, species: { id: string; isRare: boolean }[]): boolean {
+  return candidate.isProto || (species.find((x) => x.id === candidate.monster.speciesId)?.isRare ?? false);
+}
+
+/** 名前の最大文字数【仮決め】（仕様未決。モック S04 の注記「文字数・使える文字は未決」） */
+export const MONSTER_NAME_MAX = 10;
+
+/** 体質の表示名（0:非常虚弱〜4:非常健康、正本 §1.13） */
+export const CONSTITUTION_LABEL: Record<Constitution, string> = {
+  0: '非常虚弱',
+  1: '虚弱',
+  2: '普通',
+  3: '健康',
+  4: '非常健康'
+};
+
+export function countJuveniles(snapshot: WorldSnapshot): number {
+  return snapshot.monsters.filter(
+    (m) => m.lifeStage === 0 && m.centerId === snapshot.playerCenter.centerId
+  ).length;
+}
+
+export function hasFreeJuvenileSlot(snapshot: WorldSnapshot): boolean {
+  return countJuveniles(snapshot) < JUVENILE_SLOT_MAX;
+}
+
+/** 名前の検証。問題なければ null、あればメッセージ */
+export function validateMonsterName(raw: string): string | null {
+  const name = raw.trim();
+  if (!name) return '名前を入れてください';
+  if ([...name].length > MONSTER_NAME_MAX) return `名前は${MONSTER_NAME_MAX}文字までです`;
+  return null;
+}
+
+export interface PhotoBirthCandidate {
+  /** 登録前の個体（name は仮。登録時に確定名へ差し替える） */
+  monster: MonsterEntity;
+  /** 擬似5代血統（プレビュー用。登録時に確定名で作り直す） */
+  ancestors: PedigreeEntry[];
+  /** 擬似血統の乱数シード（登録時に同じ血統を作り直すため） */
+  pedigreeSeed: number;
+  /** 1/256 プロトが出たか（演出用） */
+  isProto: boolean;
+}
+
+function makeMonsterId(worldId: string, birthUtcMs: number): string {
+  const rand = Math.floor(Math.random() * 0x7fffffff).toString(36);
+  return `m-${worldId}-${Math.trunc(birthUtcMs).toString(36)}-${rand}`;
+}
+
+function buildPedigree(founder: MonsterEntity, masters: PhotoMonsterMasters, seed: number) {
+  return generateSyntheticPedigree({
+    founder,
+    speciesList: masters.species,
+    seed,
+    inbreeding: 'none'
+  });
+}
+
+/**
+ * 写真の解析結果から、登録前の誕生候補を作る（保存はしない）。
+ * 同じ写真なら外見・種族・属性は同じになり、能力などの個体差は誕生時刻と個体IDで変わる（正本 §3）。
+ */
+export function createPhotoBirthCandidate(params: {
+  analysis: PhotoAnalysisResult;
+  snapshot: WorldSnapshot;
+  masters: PhotoMonsterMasters;
+  /** 仮の名前（省略時は種族名） */
+  provisionalName?: string;
+  birthUtcMs?: number;
+  monsterId?: string;
+  /** 開発確認用：プロト（レア）誕生を強制する。本編では使わない */
+  forceProto?: boolean;
+}): PhotoBirthCandidate {
+  const { analysis, snapshot, masters } = params;
+  const birthUtcMs = params.birthUtcMs ?? Date.now();
+  const monsterId = params.monsterId ?? makeMonsterId(snapshot.meta.worldId, birthUtcMs);
+
+  const { monster, trace } = generateMonsterFromPhoto({
+    analysis,
+    context: {
+      worldId: snapshot.meta.worldId,
+      centerId: snapshot.playerCenter.centerId,
+      monsterId,
+      name: params.provisionalName ?? '',
+      birthDay: snapshot.meta.currentDay,
+      birthUtcMs
+    },
+    masters,
+    options: { ...MAIN_PHOTO_BIRTH_OPTIONS, ...(params.forceProto ? { forceProto: true } : {}) }
+  });
+
+  const named: MonsterEntity = {
+    ...monster,
+    name:
+      params.provisionalName ??
+      masters.species.find((s) => s.id === monster.speciesId)?.name ??
+      monster.speciesId
+  };
+
+  const pedigreeSeed =
+    (digestToSeed32(hexToBytes(analysis.photoHashHex), 0) ^ (Math.trunc(birthUtcMs) >>> 0)) >>> 0;
+  const syn = buildPedigree(named, masters, pedigreeSeed);
+
+  return {
+    monster: syn.founder,
+    ancestors: syn.ancestors,
+    pedigreeSeed,
+    isProto: trace.isProtoTriggered
+  };
+}
+
+/**
+ * 誕生候補に名前を付けて幼年枠に登録し、保存する。日付は進めない・費用はかからない【仮決め】。
+ */
+export async function registerPhotoBirth(params: {
+  db: ImamonDatabase;
+  snapshot: WorldSnapshot;
+  candidate: PhotoBirthCandidate;
+  name: string;
+  masters: PhotoMonsterMasters;
+}): Promise<WorldSnapshot> {
+  const { db, snapshot, candidate, masters } = params;
+  const err = validateMonsterName(params.name);
+  if (err) throw new Error(err);
+  if (!hasFreeJuvenileSlot(snapshot)) {
+    throw new Error(`幼年枠がいっぱいです（${JUVENILE_SLOT_MAX}体まで）`);
+  }
+  if (snapshot.monsters.some((m) => m.monsterId === candidate.monster.monsterId)) {
+    throw new Error('このモンスターはすでに登録されています');
+  }
+
+  const name = params.name.trim();
+  // 確定名で擬似血統を作り直す（同じシードなので血統の中身は同じで、祖先の呼び名だけが変わる）
+  const syn = buildPedigree({ ...candidate.monster, name }, masters, candidate.pedigreeSeed);
+  const monster: MonsterEntity = { ...syn.founder, name, lifeStage: 0 };
+
+  const next: WorldSnapshot = {
+    ...snapshot,
+    monsters: [...snapshot.monsters, monster],
+    pedigreeAncestors: [...(snapshot.pedigreeAncestors ?? []), ...syn.ancestors]
+  };
+  return saveWorldSnapshot(db, next, false);
+}
+
+export { suggestMonsterName } from '../core/game/names.ts';

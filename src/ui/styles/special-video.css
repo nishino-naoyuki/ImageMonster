@@ -1,0 +1,347 @@
+/* 特殊演出動画（docs/design/24）。縦長の動画を横長のゲーム画面の中央に出し、左右はぼかして埋める */
+.sv-root {
+  position: absolute;
+  inset: 0;
+  z-index: 3000;
+  overflow: hidden;
+  background: #000;
+  cursor: pointer;
+  user-select: none;
+  animation: sv-in 0.25s ease-out both;
+}
+@keyframes sv-in { from { opacity: 0; } to { opacity: 1; } }
+
+.sv-blur {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  filter: blur(28px) brightness(0.55) saturate(1.2);
+}
+
+.sv-video {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 100%;
+  aspect-ratio: 9 / 16;
+  transform: translateX(-50%);
+  object-fit: cover;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+
+.sv-skip {
+  position: absolute;
+  right: 28px;
+  bottom: 22px;
+  padding: 8px 18px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  opacity: 0;
+  animation: sv-in 0.4s 0.8s ease-out forwards;
+}
+
+/* ===== 動画の上の文字（2026-12-14）。毛筆の字は玉ねぎ楷書「激」無料版（玉点堂）、世界大会（開幕・優勝）はスピード感のある極太ゴシック Dela Gothic One（SIL OFL）。どちらも必要な字だけに絞ったフォント ===== */
+@font-face {
+  font-family: 'ImamonBrush';
+  src: url('/fonts/tamanegi-special.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'ImamonSpeed';
+  src: url('/fonts/dela-gothic-special.woff2') format('woff2');
+  font-display: block;
+}
+
+.sv-cap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  --cap-glow: #ffd426;
+}
+.sv-cap.is-district { --cap-glow: #6fd3ff; }
+.sv-cap.is-regional { --cap-glow: #ff9a3c; }
+.sv-cap.is-national { --cap-glow: #ffd426; }
+.sv-cap.is-world { --cap-glow: #c58bff; }
+.sv-ch { display: inline-block; }
+
+/* --- 開会式：全国（力強い筆） --- */
+.sv-opening-text { position: relative; white-space: nowrap; isolation: isolate; }
+.sv-opening.is-brush .sv-opening-text::before {
+  /* 文字の後ろに、筆でさっと引いた墨の帯 */
+  content: '';
+  position: absolute;
+  left: -60px;
+  right: -60px;
+  top: 8%;
+  bottom: 2%;
+  z-index: -1;
+  background: radial-gradient(ellipse 50% 46% at 50% 50%, rgba(10, 6, 4, 0.82) 0%, rgba(10, 6, 4, 0.7) 60%, transparent 100%);
+  filter: blur(3px);
+  transform-origin: left center;
+  animation: sv-ink-band 0.5s 0.7s cubic-bezier(.3, .9, .3, 1) both;
+}
+@keyframes sv-ink-band { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+.sv-opening.is-brush .sv-ch {
+  font-family: 'ImamonBrush', serif;
+  font-size: 124px;
+  line-height: 1.25;
+  color: #fff;
+  text-shadow: 0 0 2px #000, 3px 3px 0 #7a0a0a, 0 0 26px rgba(255, 60, 40, 0.75);
+  animation: sv-brush-in 0.42s calc(1s + var(--i) * 0.17s) cubic-bezier(.2, .9, .3, 1) both, sv-brush-glow 1.6s calc(2.4s + var(--i) * 0.05s) ease-in-out infinite alternate;
+}
+@keyframes sv-brush-in {
+  0% { opacity: 0; clip-path: inset(0 0 100% 0); transform: scale(1.35) rotate(-6deg); filter: blur(6px); }
+  60% { opacity: 1; clip-path: inset(0 0 0 0); filter: blur(0); }
+  100% { opacity: 1; clip-path: inset(0 0 0 0); transform: scale(1) rotate(0); }
+}
+@keyframes sv-brush-glow {
+  from { text-shadow: 0 0 2px #000, 3px 3px 0 #7a0a0a, 0 0 18px rgba(255, 60, 40, 0.6); }
+  to { text-shadow: 0 0 2px #000, 3px 3px 0 #7a0a0a, 0 0 40px rgba(255, 200, 80, 0.95); }
+}
+
+/* --- 開会式：世界（極太ゴシックを斜めにして、右から一字ずつ高速で飛び込む。後ろにスピード線、文字の上を光が走る） --- */
+.sv-opening.is-speed .sv-opening-text { transform: skewX(-14deg); }
+.sv-opening.is-speed .sv-opening-text::before {
+  content: '';
+  position: absolute;
+  left: -220px;
+  right: -220px;
+  top: 16%;
+  bottom: 16%;
+  z-index: -1;
+  background: repeating-linear-gradient(180deg, transparent 0 9px, rgba(197, 139, 255, 0.6) 9px 12px, transparent 12px 20px, rgba(255, 255, 255, 0.4) 20px 22px),
+    linear-gradient(90deg, transparent, rgba(20, 8, 40, 0.7) 20%, rgba(20, 8, 40, 0.7) 80%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  transform-origin: right center;
+  animation: sv-speed-lines 0.45s 0.6s cubic-bezier(.2, .9, .3, 1) both;
+}
+@keyframes sv-speed-lines { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+.sv-opening.is-speed .sv-ch {
+  font-family: 'ImamonSpeed', sans-serif;
+  font-size: 118px;
+  line-height: 1.3;
+  margin: 0 2px;
+  color: #fff;
+  background: linear-gradient(100deg, transparent 40%, rgba(255, 255, 255, 0.95) 50%, transparent 60%) -200% 0 / 300% 100% no-repeat,
+    linear-gradient(180deg, #ffffff 0%, #ece2ff 42%, #9b63ff 56%, #ffffff 64%, #ffd56a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 2px #000) drop-shadow(5px 5px 0 #2a0f5c) drop-shadow(0 0 18px rgba(197, 139, 255, 0.9));
+  animation: sv-speed-in 0.32s calc(0.85s + var(--i) * 0.07s) cubic-bezier(.1, .9, .2, 1) both, sv-speed-glint 2.2s 2s ease-in-out infinite;
+}
+@keyframes sv-speed-in {
+  0% { opacity: 0; transform: translateX(520px) scaleX(2.4); }
+  70% { opacity: 1; transform: translateX(-14px) scaleX(0.92); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes sv-speed-glint { 0% { background-position: -200% 0, 0 0; } 60%, 100% { background-position: 200% 0, 0 0; } }
+
+/* --- 決勝前：「〇〇大会」＋「決勝戦」 --- */
+.sv-final { justify-content: center; gap: 6px; padding-bottom: 60px; }
+.sv-final-title {
+  position: relative;
+  overflow: hidden;
+  padding: 6px 40px;
+  font-size: 46px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.12em;
+  color: #fff;
+  text-shadow: 0 3px 0 #0f1b33, 0 0 16px var(--cap-glow);
+  background: linear-gradient(90deg, transparent, rgba(8, 14, 30, 0.75) 15%, rgba(8, 14, 30, 0.75) 85%, transparent);
+  animation: sv-slide-in 0.5s 0.4s cubic-bezier(.2, 1.2, .4, 1) both;
+}
+.sv-final-title::after {
+  /* 光の筋が横切る */
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 80px;
+  left: -120px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  transform: skewX(-20deg);
+  animation: sv-streak 0.6s 0.8s ease-out both;
+}
+@keyframes sv-slide-in { from { opacity: 0; transform: translateX(-260px) skewX(-15deg); } to { opacity: 1; transform: none; } }
+@keyframes sv-streak { from { left: -120px; } to { left: 110%; } }
+.sv-final-main { position: relative; white-space: nowrap; }
+.sv-final-main .sv-ch {
+  font-family: 'ImamonBrush', serif;
+  font-size: 168px;
+  line-height: 1.1;
+  margin: 0 6px;
+  color: #fff;
+  text-shadow: 0 0 3px #000, 4px 5px 0 #8a1010, 0 0 30px var(--cap-glow), 0 0 60px var(--cap-glow);
+  animation: sv-slam 0.38s calc(0.95s + var(--i) * 0.14s) cubic-bezier(.2, 1.6, .4, 1) both, sv-shake 0.25s calc(1.3s + var(--i) * 0.14s) ease-out;
+}
+@keyframes sv-slam { from { opacity: 0; transform: scale(3.2); filter: blur(8px); } to { opacity: 1; transform: scale(1); filter: blur(0); } }
+@keyframes sv-shake { 0%, 100% { translate: 0 0; } 25% { translate: -6px 3px; } 50% { translate: 5px -4px; } 75% { translate: -3px 2px; } }
+.sv-final-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  margin: -60px;
+  border-radius: 50%;
+  border: 10px solid var(--cap-glow);
+  box-shadow: 0 0 40px var(--cap-glow), inset 0 0 30px var(--cap-glow);
+  opacity: 0;
+  animation: sv-ring 0.9s 1.35s ease-out both;
+}
+@keyframes sv-ring { 0% { opacity: 0.95; transform: scale(0.4); } 100% { opacity: 0; transform: scale(9); } }
+
+/* 文字の上を光がなでる（決勝戦・優勝） */
+.sv-shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.75) 50%, transparent 65%) -200% 0 / 200% 100% no-repeat;
+  mix-blend-mode: overlay;
+  animation: sv-shine 2.2s 1.8s ease-in-out infinite;
+}
+@keyframes sv-shine { 0% { background-position: -200% 0; } 60%, 100% { background-position: 200% 0; } }
+
+/* --- 優勝：「祝 優勝」→「おめでとう！」→ 大会名と名前 --- */
+.sv-victory { justify-content: flex-start; padding-top: 36px; }
+.sv-victory-main { position: relative; display: flex; align-items: center; gap: 18px; white-space: nowrap; }
+.sv-victory-main .sv-ch {
+  font-family: 'ImamonBrush', serif;
+  font-size: 150px;
+  line-height: 1.1;
+  color: #ffe066;
+  background: linear-gradient(#fff9d6 10%, #ffd426 45%, #e09a00 75%, #fff3a0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 0 #5a2c00) drop-shadow(0 0 20px var(--cap-glow));
+  animation: sv-stamp 0.5s calc(1.25s + var(--i) * 0.16s) cubic-bezier(.2, 1.5, .4, 1) both;
+}
+.sv-victory-iwai .sv-ch {
+  /* 「祝」は朱色の丸い判子に */
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  font-size: 84px;
+  line-height: 120px;
+  text-align: center;
+  background: radial-gradient(circle at 35% 30%, #ff6a5a, #c4141c 70%);
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: #fff;
+  color: #fff;
+  box-shadow: 0 0 0 5px #fff3e0, 0 0 30px rgba(255, 80, 60, 0.9);
+  filter: none;
+  animation: sv-stamp 0.45s 1s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+@keyframes sv-stamp {
+  0% { opacity: 0; transform: scale(2.6) rotate(-14deg); }
+  70% { opacity: 1; transform: scale(0.92) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+.sv-victory-congrats { margin-top: 2px; white-space: nowrap; }
+.sv-victory-congrats .sv-ch {
+  font-family: 'ImamonBrush', serif;
+  font-size: 72px;
+  color: #fff;
+  text-shadow: 0 0 4px #000, 0 0 18px rgba(255, 220, 120, 0.95), 0 0 36px var(--cap-glow);
+  animation: sv-float-in 0.7s calc(2s + var(--i) * 0.12s) cubic-bezier(.2, .9, .3, 1) both;
+}
+@keyframes sv-float-in { from { opacity: 0; transform: translateY(24px) scale(0.7); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+/* 大会名と名前：金の縁どりの帯に明朝で大会名＋朱の「制覇」、その下に名前を大きく */
+.sv-victory-sub {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif;
+  font-weight: 800;
+  color: #fff;
+  white-space: nowrap;
+}
+.sv-victory-plate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 56px;
+  background: linear-gradient(90deg, transparent, rgba(30, 14, 0, 0.82) 14%, rgba(30, 14, 0, 0.82) 86%, transparent);
+  border-top: 2px solid #e8b84a;
+  border-bottom: 2px solid #e8b84a;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  animation: sv-plate-open 0.6s 2.7s cubic-bezier(.2, .9, .3, 1) both;
+}
+@keyframes sv-plate-open { from { opacity: 0; clip-path: inset(0 50% 0 50%); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+.sv-victory-tname {
+  font-size: 32px;
+  letter-spacing: 0.2em;
+  background: linear-gradient(#fffbe6, #f3d27a 60%, #c98f1c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.8));
+}
+.sv-victory-seal {
+  padding: 2px 10px 4px;
+  font-size: 26px;
+  letter-spacing: 0.1em;
+  color: #fff;
+  background: #b8141c;
+  border: 2px solid #ffd9a0;
+  border-radius: 4px;
+  box-shadow: 0 0 14px rgba(255, 80, 60, 0.7);
+}
+.sv-victory-name {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  text-shadow: 0 0 3px #000, 0 3px 0 rgba(0, 0, 0, 0.6), 0 0 18px rgba(0, 0, 0, 0.8);
+  animation: sv-float-in 0.7s 3.2s ease-out both;
+}
+.sv-victory-name b {
+  font-size: 50px;
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-shadow: 0 0 3px #000, 0 0 16px var(--cap-glow), 0 0 32px var(--cap-glow);
+}
+.sv-victory-name span { font-size: 30px; letter-spacing: 0.1em; color: #ffe9b0; }
+
+/* 世界大会の優勝は、開幕と同じスピード感のある極太ゴシックで */
+.sv-victory.is-world .sv-victory-main { transform: skewX(-12deg); }
+.sv-victory.is-world .sv-victory-main .sv-ch,
+.sv-victory.is-world .sv-victory-congrats .sv-ch { font-family: 'ImamonSpeed', sans-serif; }
+.sv-victory.is-world .sv-victory-main > :not(.sv-victory-iwai) .sv-ch { font-size: 136px; background: linear-gradient(#ffffff 8%, #ece2ff 40%, #ffd426 58%, #e09a00 80%, #fff3a0 100%); -webkit-background-clip: text; background-clip: text; }
+.sv-victory.is-world .sv-victory-iwai .sv-ch { font-size: 72px; }
+.sv-victory.is-world .sv-victory-congrats { transform: skewX(-12deg); }
+.sv-victory.is-world .sv-victory-congrats .sv-ch { font-size: 60px; letter-spacing: 0.04em; }
+.sv-victory.is-world .sv-victory-sub { font-family: 'Yu Gothic', 'YuGothic', 'Hiragino Sans', 'Noto Sans JP', sans-serif; font-weight: 900; font-style: italic; }
+.sv-victory-sparkles i {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  background: radial-gradient(circle, #fff 0 18%, transparent 20%), conic-gradient(from 45deg, transparent 0 20deg, #fff8c0 20deg 25deg, transparent 25deg 110deg, #fff8c0 110deg 115deg, transparent 115deg 200deg, #fff8c0 200deg 205deg, transparent 205deg 290deg, #fff8c0 290deg 295deg, transparent 295deg);
+  opacity: 0;
+  animation: sv-twinkle 1.4s ease-in-out infinite;
+}
+@keyframes sv-twinkle { 0%, 100% { opacity: 0; transform: scale(0.3) rotate(0); } 50% { opacity: 1; transform: scale(1.2) rotate(45deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-cap *, .sv-cap *::before, .sv-cap *::after { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; }
+}

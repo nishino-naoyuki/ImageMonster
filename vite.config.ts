@@ -47,7 +47,11 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: path.resolve('index.html'),
-        debug: path.resolve('debug.html')
+        debug: path.resolve('debug.html'),
+        proto3d: path.resolve('proto3d.html'),
+        battle2d: path.resolve('battle2d.html'),
+        cutout: path.resolve('cutout.html'),
+        frames: path.resolve('frames.html')
       }
     }
   },

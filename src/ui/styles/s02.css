@@ -1,0 +1,549 @@
+/* S02 新規箱庭作成（1280×720 固定座標）。アメリカンポップ・セルルック：濃紺 #0f1b33 の太い輪郭＋ハードシャドウ＋白グロス */
+
+.game-viewport.is-scene {
+  padding: 0;
+  gap: 0;
+  display: block;
+  background: #0b162c;
+}
+
+.s02-root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.s02-root button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.s02-bg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 720px;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ロゴ（S01 の正式ロゴ。画面イメージの仮ロゴを覆う） */
+.s02-logo-plate {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #1d3566 0%, #16264a 100%);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 4px 0 rgba(15, 27, 51, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.2);
+}
+
+.s02-logo-plate img {
+  max-width: 94%;
+  max-height: 96%;
+  display: block;
+}
+
+/* 上部2タブ（選択中は黄色、非選択は濃紺） */
+.s02-tabs {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  background: #0f1b33;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 rgba(15, 27, 51, 0.55);
+}
+
+.s02-tab {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  border: 3px solid #0f1b33;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #2a4278 0%, #1b2d55 100%);
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18);
+}
+
+.s02-tab.is-active {
+  background: linear-gradient(180deg, #fff27a 0%, #ffd426 60%, #f5b400 100%);
+  color: #0f1b33;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), inset 0 -4px 0 rgba(0, 0, 0, 0.1);
+}
+
+.s02-tab-num {
+  font-size: 26px;
+}
+
+/* ボタン共通 */
+.s02-btn-back,
+.s02-btn-decide {
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 4px solid #0f1b33;
+  border-radius: 20px;
+  font-weight: 900;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+}
+
+.s02-btn-back {
+  position: absolute;
+  background: linear-gradient(180deg, #5fb6ff 0%, #2f80ed 55%, #1d5fc4 100%);
+  color: #ffffff;
+  font-size: 26px;
+  box-shadow: 0 6px 0 #0f1b33, inset 0 3px 0 rgba(255, 255, 255, 0.45);
+  text-shadow: 0 2px 0 #0f1b33;
+}
+
+/*
+ * 「これで決定！」の台座。画面イメージに焼き込まれたボタン・集中線・影を覆い隠し、
+ * 上段にヒント文（未入力の項目／準備OK）、下段にボタンを置く。タブ・ロゴと同じ濃紺プレート。
+ */
+.s02-decide-dock {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px 16px;
+  background: linear-gradient(180deg, #1d3566 0%, #13234a 100%);
+  border: 4px solid var(--ink, #0f1b33);
+  border-radius: 22px;
+  box-shadow: 0 6px 0 rgba(15, 27, 51, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 3px #4aa3ff;
+}
+
+.s02-decide-status {
+  flex: none;
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  line-height: 1.2;
+  color: #ffe45c;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 0 #0f1b33;
+}
+
+.s02-decide-dock.is-ready .s02-decide-status {
+  color: #7dffb0;
+}
+
+.s02-btn-decide {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  background: linear-gradient(180deg, #ffb347 0%, #ff8a1f 55%, #f06a00 100%);
+  color: #ffffff;
+  font-size: 44px;
+  box-shadow: 0 7px 0 #0f1b33, inset 0 4px 0 rgba(255, 255, 255, 0.45), inset 0 -6px 0 rgba(0, 0, 0, 0.12);
+  -webkit-text-stroke: 2px #0f1b33;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #0f1b33;
+}
+
+.s02-btn-decide-arrow {
+  font-size: 34px;
+  color: #0f1b33;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+
+.s02-btn-back:hover,
+.s02-btn-decide:not(:disabled):hover {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+}
+
+.s02-btn-back:active,
+.s02-btn-decide:not(:disabled):active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #0f1b33;
+}
+
+/* 無効状態（S02-A 仕様：見た目で明確に区別） */
+.s02-btn-decide:disabled {
+  cursor: not-allowed;
+  background: linear-gradient(180deg, #d9dee7 0%, #b7bfcc 100%);
+  color: #eef1f6;
+  -webkit-text-stroke: 2px #7b8597;
+  text-shadow: none;
+  box-shadow: 0 7px 0 #59647a, inset 0 4px 0 rgba(255, 255, 255, 0.5);
+  border-color: #59647a;
+}
+
+.s02-btn-decide:disabled .s02-btn-decide-arrow {
+  color: #7b8597;
+}
+
+
+.s02-error {
+  position: absolute;
+  z-index: 30;
+  left: 50%;
+  top: 92px;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 3px solid #0f1b33;
+  border-radius: 999px;
+  font-size: 16px;
+}
+
+/* S02-A 入力欄（画面イメージの入力欄の位置に重ねる） */
+.s02a-field {
+  position: absolute;
+  z-index: 10;
+  display: block;
+}
+
+.s02a-field input {
+  width: 100%;
+  height: 100%;
+  padding: 0 22px;
+  border: 3.5px solid #0f1b33;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 4px 0 #0f1b33, inset 0 3px 0 rgba(15, 27, 51, 0.08);
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f1b33;
+  outline: none;
+}
+
+.s02a-field input::placeholder {
+  color: #8a93a6;
+  font-weight: 700;
+}
+
+.s02a-field input:focus {
+  border-color: #f06a00;
+  box-shadow: 0 4px 0 #0f1b33, 0 0 0 4px rgba(255, 212, 38, 0.8);
+}
+
+.s02a-chosen {
+  position: absolute;
+  z-index: 10;
+  left: 60px;
+  top: 520px;
+  width: 560px;
+  text-align: center;
+  font-size: 18px;
+  color: #0f1b33;
+  background: rgba(255, 244, 214, 0.95);
+  border: 3px solid #0f1b33;
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+
+/* S02-B 全国マップ */
+.s02b-island {
+  position: absolute;
+  z-index: 5;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  transition: box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.s02b-island:hover,
+.s02b-island:focus-visible {
+  background: rgba(255, 228, 92, 0.18);
+  box-shadow: 0 0 0 4px rgba(255, 212, 38, 0.95), 0 0 24px 8px rgba(255, 212, 38, 0.55);
+}
+
+.s02b-island.is-chosen {
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.9), 0 0 0 8px rgba(255, 138, 31, 0.9);
+}
+
+.s02b-panel {
+  position: absolute;
+  z-index: 10;
+  left: 4px;
+  top: 94px;
+  width: 272px;
+  height: 512px;
+  padding: 58px 14px 12px;
+  background: linear-gradient(180deg, #fff8e6 0%, #f6e7c4 100%);
+  border: 4px solid #0f1b33;
+  border-radius: 18px;
+  box-shadow: 0 6px 0 rgba(15, 27, 51, 0.6), inset 0 3px 0 rgba(255, 255, 255, 0.7);
+}
+
+.s02-ribbon {
+  position: absolute;
+  left: 18px;
+  right: -14px;
+  top: 10px;
+  padding: 6px 10px;
+  background: linear-gradient(180deg, #ef4444 0%, #c81e1e 100%);
+  border: 3px solid #0f1b33;
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 18px;
+  line-height: 1.25;
+  text-align: center;
+  box-shadow: 0 4px 0 rgba(15, 27, 51, 0.5);
+}
+
+.s02b-lead {
+  margin: 26px 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #3b4660;
+}
+
+.s02b-region-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.s02b-region-btn {
+  width: 100%;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px 0 6px;
+  border: 3px solid #0f1b33;
+  border-radius: 999px 14px 14px 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #e8eef8 100%);
+  color: #0f1b33;
+  font-size: 20px;
+  font-weight: 900;
+  box-shadow: 0 3px 0 #0f1b33;
+}
+
+.s02b-region-btn:hover {
+  background: linear-gradient(180deg, #fff27a 0%, #ffd426 100%);
+}
+
+.s02b-region-btn.is-chosen {
+  background: linear-gradient(180deg, #fff27a 0%, #ffd426 60%, #f5b400 100%);
+}
+
+.s02b-region-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2.5px solid #0f1b33;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: #ffffff;
+}
+
+.s02b-info {
+  position: absolute;
+  z-index: 10;
+  left: 268px;
+  top: 518px;
+  width: 476px;
+  height: 182px;
+  padding: 18px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(180deg, #ffffff 0%, #eef2f8 100%);
+  border: 4px solid #0f1b33;
+  border-radius: 18px;
+  box-shadow: 0 6px 0 rgba(15, 27, 51, 0.6), inset 0 0 0 4px #ff9a2e;
+}
+
+.s02b-info-title {
+  font-size: 18px;
+  color: #c2410c;
+}
+
+.s02b-info-main {
+  font-size: 34px;
+}
+
+.s02b-info-sep {
+  color: #8a93a6;
+  margin: 0 6px;
+}
+
+.s02b-info-sub {
+  font-size: 16px;
+  font-weight: 700;
+  color: #3b4660;
+}
+
+/* S02-C 地域マップ（地区選択） */
+.s02c-spot {
+  position: absolute;
+  z-index: 6;
+  transform: translate(-50%, -50%);
+  padding: 4px 14px;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  min-width: 120px;
+  min-height: 46px;
+}
+
+.s02c-spot-label {
+  visibility: hidden;
+  font-size: 22px;
+  white-space: nowrap;
+}
+
+.s02c-spot:hover,
+.s02c-spot:focus-visible {
+  border-color: #ffd426;
+  background: rgba(255, 228, 92, 0.25);
+  box-shadow: 0 0 18px 4px rgba(255, 212, 38, 0.6);
+}
+
+.s02c-spot.is-selected {
+  border-color: #0f1b33;
+  background: linear-gradient(180deg, #fff27a 0%, #ffd426 60%, #f5b400 100%);
+  box-shadow: 0 4px 0 #0f1b33, 0 0 0 4px #ffffff;
+}
+
+.s02c-spot.is-selected .s02c-spot-label {
+  visibility: visible;
+  color: #0f1b33;
+}
+
+.s02c-flag {
+  position: absolute;
+  left: 50%;
+  top: -40px;
+  transform: translateX(-30%);
+  font-size: 36px;
+  filter: drop-shadow(0 2px 0 #0f1b33);
+  animation: s02c-flag-bob 1.2s ease-in-out infinite;
+}
+
+@keyframes s02c-flag-bob {
+  0%,
+  100% {
+    transform: translate(-30%, 0);
+  }
+  50% {
+    transform: translate(-30%, -5px);
+  }
+}
+
+.s02c-panel {
+  position: absolute;
+  z-index: 10;
+  left: 10px;
+  top: 94px;
+  width: 372px;
+  height: 504px;
+  padding: 12px;
+  background: linear-gradient(180deg, #1d3566 0%, #13234a 100%);
+  border: 4px solid #0f1b33;
+  border-radius: 20px;
+  box-shadow: 0 6px 0 rgba(15, 27, 51, 0.6), inset 0 0 0 3px #4aa3ff;
+}
+
+.s02c-title {
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 62px;
+  padding: 0 10px;
+  color: #ffffff;
+  font-size: 40px;
+  font-weight: 900;
+  text-shadow: 0 3px 0 #0f1b33;
+}
+
+.s02c-pin {
+  font-size: 34px;
+}
+
+.s02c-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.s02c-list.is-dense {
+  gap: 4px;
+}
+
+.s02c-row {
+  width: 100%;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  border: 3px solid #0f1b33;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffffff 0%, #e8eef8 100%);
+  color: #0f1b33;
+  font-size: 24px;
+  font-weight: 900;
+  box-shadow: 0 3px 0 #0f1b33;
+}
+
+.s02c-list.is-dense .s02c-row {
+  height: 40px;
+  font-size: 22px;
+}
+
+.s02c-row:hover {
+  background: linear-gradient(180deg, #fffbe0 0%, #fff0a0 100%);
+}
+
+.s02c-row.is-selected {
+  background: linear-gradient(180deg, #fff27a 0%, #ffd426 60%, #f5b400 100%);
+  box-shadow: 0 3px 0 #0f1b33, inset 0 3px 0 rgba(255, 255, 255, 0.55);
+}
+
+.s02c-row.is-selected .s02c-row-name::before {
+  content: '▶ ';
+  font-size: 0.8em;
+}
+
+.s02c-row-pop {
+  font-size: 19px;
+}

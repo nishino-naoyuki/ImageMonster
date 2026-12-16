@@ -1,21 +1,56 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { advanceWeekAndSave, findDistrict, formatHudWeek, startNewGame, type NewGameInput, type WeekAdvanceOutcome } from '../app/gameSession.ts';
+import { enteredIds, ensureProgress, withEntry, type GameMasters, type Snap } from '../core/game/dayProcessor.ts';
+import { needsEntry } from '../app/tournamentEntry.ts';
+import type { DailyPlan } from '../core/game/state.ts';
+import { weekInfo, type Bracket } from '../core/game/tournament.ts';
+import { grantStarterGift } from '../app/starterGift.ts';
+import { needsDamOffer } from '../app/damOffer.ts';
+import { DamOfferModal } from './components/DamOfferModal.tsx';
+import { needsYearEndReview } from '../app/yearEndReview.ts';
+import { YearEndReviewModal } from './components/YearEndReviewModal.tsx';
+import { nextGameEvent } from '../app/gameEvents.ts';
+import { GameEventModal } from './components/GameEventModal.tsx';
+import { isDebugMode } from '../app/debugEdit.ts';
+import { DebugPanel } from './components/DebugPanel.tsx';
+import { BirthScene } from './components/BirthScene.tsx';
+import { JUVENILE_SLOT_MAX, countJuveniles, registerPhotoBirth, type PhotoBirthCandidate } from '../app/photoBirth.ts';
 import type { WorldMetaRecord } from '../core/ports/authorities.ts';
+import type { WorldSnapshot } from '../core/types/world.ts';
+import { LocalDayAdvanceAuthority } from '../infra/authorities/localAuthorities.ts';
 import { imamonDb } from '../infra/db/imamonDb.ts';
 import {
   deleteWorld,
   exportWorldBackupJson,
   importWorldBackupJson,
-  listWorldSummaries
+  listWorldSummaries,
+  loadWorldSnapshot,
+  saveWorldSnapshot
 } from '../infra/db/worldRepository.ts';
 import { TitleScenicBackdrop } from './components/TitleScenicBackdrop.tsx';
 import { loadAppMasters, type AppMasters } from './masterLoader.ts';
+import { BattleScreen } from './screens/BattleScreen.tsx';
+import { BreedingScreen } from './screens/BreedingScreen.tsx';
+import { DetailScreen } from './screens/DetailScreen.tsx';
+import { HomeScreen, type HomeTarget } from './screens/HomeScreen.tsx';
+import { ManagementScreen } from './screens/ManagementScreen.tsx';
+import { RecordsScreen } from './screens/RecordsScreen.tsx';
+import { MonstersScreen } from './screens/MonstersScreen.tsx';
+import { ShopScreen } from './screens/ShopScreen.tsx';
+import { TournamentScreen } from './screens/TournamentScreen.tsx';
+import { TrainingScreen } from './screens/TrainingScreen.tsx';
+import { NewGameScreen } from './screens/NewGameScreen.tsx';
+import { PhotoBirthScreen } from './screens/PhotoBirthScreen.tsx';
 import { TitleScreen } from './screens/TitleScreen.tsx';
 
 /**
- * 2026-12-11：S01（タイトル）以外の画面UIは、設計からやり直すため破棄した（DOC-15 DEC-20261211-10）。
- * S02 以降の画面は未実装のため、「はじめる」「つづきから」は案内メッセージだけを表示する。
+ * 画面の切り替え：S01 タイトル → S02 新規箱庭作成 → S03 ホーム（2026-12-11、DEC-20261212-17）。
+ * S01 の「つづきから」はセーブスロットを読み込んで S03 へ進む。
+ * S03 の「誕生」→「写真から誕生」で S04 写真誕生へ進み、登録すると S03 へ戻る（2026-12-12）。
+ * S05〜S11・SHOP（2026-12-12）：育成・詳細・大会・バトル・交配・経営・記録室・SHOP。
+ * 進行データ（CPU箱庭など）は箱庭を開いたときに用意する（旧セーブにも後から付く）。
  */
-const SCREEN_REBUILD_NOTICE = 'この先の画面は設計からやり直し中です（S01 タイトル以外は未実装）。';
+type Screen = 'title' | 'newGame' | 'home' | 'photoBirth' | 'training' | 'detail' | 'tournament' | 'battle' | 'breeding' | 'management' | 'records' | 'shop' | 'monsters';
 
 const STAGE_WIDTH = 1280;
 const STAGE_HEIGHT = 720;
@@ -34,6 +69,43 @@ export function App() {
   const [toast, setToast] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [viewportScale, setViewportScale] = useState<number>(() => computeViewportScale());
+  const [screen, setScreen] = useState<Screen>('title');
+  const [world, setWorldRaw] = useState<Snap | null>(null);
+  const [focusId, setFocusId] = useState<string | null>(null);
+  /** 詳細（S06）から戻る先（モンスター一覧から開いたときは一覧へ戻す） */
+  const [detailBack, setDetailBack] = useState<'home' | 'monsters'>('home');
+  /** 大会（S07）から戻る先：大会への入り口はホーム・詳細・育成の3つ（2026-12-14） */
+  const [tournamentBack, setTournamentBack] = useState<'home' | 'detail' | 'training'>('home');
+  /** 記録室（S11）から戻る先（大会画面の「ランキング・成績」から来たときは大会へ戻す） */
+  const [recordsBack, setRecordsBack] = useState<'home' | 'tournament'>('home');
+  const openTournament = (from: 'home' | 'detail' | 'training', monsterId: string | null) => {
+    setFocusId(monsterId);
+    setTournamentBack(from);
+    setScreen('tournament');
+  };
+  const [battleBracket, setBattleBracket] = useState<Bracket | null>(null);
+  const [homeEvents, setHomeEvents] = useState<{ date: string; lines: string[] } | null>(null);
+  const dayAuthorityRef = useRef(new LocalDayAdvanceAuthority());
+  /** デバッグモード（?debug=1、DEC-20261212-43） */
+  const [debugMode] = useState(() => isDebugMode());
+  const [debugOpen, setDebugOpen] = useState(false);
+  const gameMasters = (m: AppMasters): GameMasters => ({ calendar: m.calendar, regions: m.regions, species: m.species, attributes: m.attributes });
+  /** 進行データ付きにしてから持つ（旧セーブ・新規箱庭にはここで付く） */
+  const setWorld = (w: WorldSnapshot | null) => {
+    if (!w) {
+      setWorldRaw(null);
+      return;
+    }
+    if (!masters) return;
+    const had = Boolean(w.progress);
+    const ensured = ensureProgress(w, gameMasters(masters));
+    // ゲーム開始イベント：現役モンスターを譲ってもらう（DEC-20261212-19）
+    const gift = grantStarterGift(ensured, masters);
+    const snap = gift.snapshot;
+    setWorldRaw(snap);
+    // 譲ってもらったことは、ホームのイベント画面（EV-G01・挿絵つき）で見せる（2026-12-13）
+    if (!had || snap !== ensured) void saveWorldSnapshot(imamonDb, snap).then((saved) => setWorldRaw(saved as Snap));
+  };
 
   useEffect(() => {
     const onResize = () => setViewportScale(computeViewportScale());
@@ -97,6 +169,117 @@ export function App() {
     }
   };
 
+  const handleLoadWorld = async (worldId: string) => {
+    try {
+      const loaded = await loadWorldSnapshot(imamonDb, worldId);
+      if (!loaded) {
+        setToast('セーブデータが見つかりませんでした。');
+        await refreshWorldList();
+        return;
+      }
+      setWorld(loaded.snapshot);
+      setScreen('home');
+      if (loaded.recoveredFromBackup) setToast('セーブデータが壊れていたため、バックアップから復旧しました。');
+    } catch (e) {
+      setToast(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const handleDecideNewGame = async (input: NewGameInput) => {
+    if (!masters) return;
+    const created = await startNewGame({ db: imamonDb, regions: masters.regions, input });
+    setWorld(created);
+    setScreen('home');
+    await refreshWorldList();
+  };
+
+  /** 保存を1つずつ順番に行う（行動の自動保存と週送りが前後しないように） */
+  const saveChain = useRef<Promise<unknown>>(Promise.resolve());
+  const serial = <T,>(fn: () => Promise<T>): Promise<T> => {
+    const p = saveChain.current.then(fn, fn);
+    saveChain.current = p.catch(() => undefined);
+    return p;
+  };
+
+  /** 大会の前までに起きたできごと（バトル後にまとめて見せる） */
+  const preBattleEvents = useRef<string[]>([]);
+
+  /** 1週進める（DEC-20261212-18）。大会の日にプレイヤーが出る大会があれば、その日で止めてバトル画面へ（null を返す） */
+  const handleAdvanceWeek = async (base?: Snap): Promise<WeekAdvanceOutcome | null> => {
+    const w = base ?? world;
+    if (!w || !masters) throw new Error('箱庭が読み込まれていません');
+    const gm = gameMasters(masters);
+    const out = await serial(() => advanceWeekAndSave({ db: imamonDb, snapshot: w, dayAuthority: dayAuthorityRef.current, calendar: masters.calendar, masters: gm }));
+    if (out.applied) setWorldRaw(out.snapshot as Snap);
+    if (out.battle) {
+      preBattleEvents.current = out.events;
+      finishedBrackets.current = [];
+      nextBattle.current = null;
+      setBattleBracket(out.battle);
+      setScreen('battle');
+      return null;
+    }
+    return out;
+  };
+
+  /** 同じ大会の日に、自牧場の別の個体が出る大会がまだ残っているとき（DEC-20261212-50） */
+  const finishedBrackets = useRef<Bracket[]>([]);
+  const nextBattle = useRef<Bracket | null>(null);
+
+  const handleFinishBattle = async (bracket: Bracket): Promise<WeekAdvanceOutcome> => {
+    if (!world || !masters) throw new Error('箱庭が読み込まれていません');
+    const gm = gameMasters(masters);
+    const w = world;
+    const finished = [...finishedBrackets.current.filter((b) => b.key !== bracket.key), bracket];
+    const out = await serial(() => advanceWeekAndSave({ db: imamonDb, snapshot: w, dayAuthority: dayAuthorityRef.current, calendar: masters.calendar, masters: gm, playerBracket: finished }));
+    if (out.applied) setWorldRaw(out.snapshot as Snap);
+    if (out.battle) {
+      finishedBrackets.current = finished;
+      nextBattle.current = out.battle;
+    } else {
+      finishedBrackets.current = [];
+      nextBattle.current = null;
+    }
+    return out;
+  };
+
+  /** 画面での変更（装備・売却・施設強化など）を保存する */
+  const handleUpdate = async (next: Snap, message: string) => {
+    const saved = (await serial(() => saveWorldSnapshot(imamonDb, next))) as Snap;
+    setWorldRaw(saved);
+    if (message) setToast(message);
+  };
+
+  const withPlan = (w: Snap, monsterId: string, plan: DailyPlan): Snap => ({ ...w, progress: { ...w.progress, plans: { ...w.progress.plans, [monsterId]: plan } } });
+
+  const handleTrainingDecide = async (monsterId: string, plan: DailyPlan) => {
+    if (!world) return null;
+    const next = withPlan(world, monsterId, plan);
+    return handleAdvanceWeek(next);
+  };
+
+  const openFromHome = (t: HomeTarget) => {
+    setFocusId(null);
+    setDetailBack('home');
+    setTournamentBack('home');
+    setRecordsBack('home');
+    setScreen(t);
+  };
+
+  const handleRegisterPhotoBirth = async (candidate: PhotoBirthCandidate, name: string) => {
+    if (!world || !masters) throw new Error('箱庭が読み込まれていません');
+    const saved = await registerPhotoBirth({ db: imamonDb, snapshot: world, candidate, name, masters });
+    setWorldRaw({ ...(saved as Snap), progress: world.progress });
+    setScreen('home');
+    setToast(`「${name.trim()}」が幼年枠に入りました（幼年枠 ${countJuveniles(saved)} / ${JUVENILE_SLOT_MAX}）`);
+  };
+
+  const backToTitle = () => {
+    setScreen('title');
+    setWorld(null);
+    void refreshWorldList();
+  };
+
   if (loadError) {
     return (
       <div class="game-stage-shell">
@@ -147,8 +330,190 @@ export function App() {
           height: `${STAGE_HEIGHT * viewportScale}px`
         }}
       >
-        <main class="game-viewport is-title-screen" style={{ transform: `scale(${viewportScale})` }}>
-          <TitleScenicBackdrop />
+        <main
+          class={`game-viewport ${screen === 'title' ? 'is-title-screen' : 'is-scene'}`}
+          style={{ transform: `scale(${viewportScale})` }}
+        >
+          {screen === 'title' && (
+            <>
+              <TitleScenicBackdrop />
+              <TitleScreen
+                masters={masters}
+                worlds={worlds}
+                onStartNew={() => setScreen('newGame')}
+                onLoadWorld={(id) => void handleLoadWorld(id)}
+                onDeleteWorld={(id) => void handleDeleteWorld(id)}
+                onExportWorld={(id) => void handleExportWorld(id)}
+                onImportWorld={(txt) => void handleImportWorld(txt)}
+              />
+            </>
+          )}
+
+          {screen === 'newGame' && (
+            <NewGameScreen
+              regions={masters.regions}
+              onBackToTitle={backToTitle}
+              onDecide={handleDecideNewGame}
+            />
+          )}
+
+          {screen === 'home' && world && (
+            <HomeScreen
+              snapshot={world}
+              regionId={masters ? findDistrict(masters.regions, world.playerCenter.areaId)?.region.id ?? null : null}
+              onAdvanceDay={() => handleAdvanceWeek()}
+              onBackToTitle={backToTitle}
+              onOpenPhotoBirth={() => setScreen('photoBirth')}
+              onOpen={openFromHome}
+              pendingEvents={homeEvents}
+              onPendingShown={() => setHomeEvents(null)}
+              tournamentAlert={(() => {
+                const w = weekInfo(masters.calendar, world.meta.currentDay);
+                const hasActive = world.monsters.some((m) => m.lifeStage === 1);
+                return hasActive && needsEntry(w) && enteredIds(world.progress, w.absWeek).length === 0 ? '今週 未登録' : null;
+              })()}
+              overlay={
+                needsDamOffer(world) ? (
+                  <DamOfferModal snapshot={world} masters={masters} onDone={handleUpdate} />
+                ) : needsYearEndReview(world) ? (
+                  <YearEndReviewModal snapshot={world} masters={masters} onDone={handleUpdate} />
+                ) : (() => {
+                    const ev = nextGameEvent(world, masters);
+                    return ev ? <GameEventModal key={ev.key} snapshot={world} masters={masters} event={ev} onDone={handleUpdate} /> : null;
+                  })()
+              }
+            />
+          )}
+
+          {screen === 'training' && world && (
+            <TrainingScreen
+              snapshot={world}
+              masters={masters}
+              initialMonsterId={focusId}
+              onBack={() => setScreen('home')}
+              onDecide={handleTrainingDecide}
+              onSavePlan={(id, plan) => void handleUpdate(withPlan(world, id, plan), '')}
+              onOpenDetail={(id) => {
+                setFocusId(id);
+                setScreen('detail');
+              }}
+              onOpenTournament={(id) => openTournament('training', id)}
+            />
+          )}
+
+          {screen === 'detail' && world && (
+            <DetailScreen
+              snapshot={world}
+              masters={masters}
+              initialMonsterId={focusId}
+              onBack={() => setScreen(detailBack)}
+              onUpdate={handleUpdate}
+              onOpenTraining={(id) => {
+                setFocusId(id);
+                setScreen('training');
+              }}
+              onOpenTournament={(id) => openTournament('detail', id)}
+            />
+          )}
+
+          {screen === 'tournament' && world && (
+            <TournamentScreen
+              snapshot={world}
+              masters={masters}
+              initialMonsterId={tournamentBack === 'home' ? null : focusId}
+              backLabel={tournamentBack === 'detail' ? '詳細' : tournamentBack === 'training' ? '育成' : 'ホーム'}
+              onBack={() => setScreen(tournamentBack)}
+              onOpenRecords={() => {
+                setRecordsBack('tournament');
+                setScreen('records');
+              }}
+              onSetEntry={async (absWeek, monsterId, on) => {
+                const entries = withEntry(world.progress, absWeek, monsterId, on);
+                await handleUpdate({ ...world, progress: { ...world.progress, entries } }, on ? 'エントリーしました' : 'エントリーを取り消しました');
+              }}
+            />
+          )}
+
+          {screen === 'battle' && world && battleBracket && (
+            <BattleScreen
+              key={battleBracket.key}
+              snapshot={world}
+              masters={masters}
+              bracket={battleBracket}
+              onFinish={handleFinishBattle}
+              onExit={(after) => {
+                if (nextBattle.current) {
+                  // 次の個体の大会へ続ける
+                  const nb = nextBattle.current;
+                  nextBattle.current = null;
+                  setBattleBracket(nb);
+                  return;
+                }
+                setBattleBracket(null);
+                const lines = [...preBattleEvents.current, ...after];
+                preBattleEvents.current = [];
+                setHomeEvents(lines.length > 0 && world ? { date: formatHudWeek(world.meta.currentDay), lines } : null);
+                setScreen('home');
+              }}
+            />
+          )}
+
+          {screen === 'breeding' && world && <BreedingScreen snapshot={world} masters={masters} onBack={() => setScreen('home')} onUpdate={handleUpdate} />}
+
+          {screen === 'management' && world && <ManagementScreen snapshot={world} masters={masters} onBack={() => setScreen('home')} onUpdate={handleUpdate} />}
+
+          {screen === 'records' && world && (
+            <RecordsScreen
+              snapshot={world}
+              masters={masters}
+              onBack={() => setScreen(recordsBack)}
+              {...(recordsBack === 'tournament' ? { backLabel: '大会' } : {})}
+              onOpenDetail={(id) => {
+                setFocusId(id);
+                setScreen('detail');
+              }}
+            />
+          )}
+
+          {screen === 'monsters' && world && (
+            <MonstersScreen
+              snapshot={world}
+              masters={masters}
+              onBack={() => setScreen('home')}
+              onOpenDetail={(id) => {
+                setFocusId(id);
+                setDetailBack('monsters');
+                setScreen('detail');
+              }}
+            />
+          )}
+
+          {screen === 'shop' && world && <ShopScreen snapshot={world} masters={masters} onBack={() => setScreen('home')} onUpdate={handleUpdate} />}
+
+          {screen === 'photoBirth' && world && (
+            <PhotoBirthScreen
+              snapshot={world}
+              masters={masters}
+              onBack={() => setScreen('home')}
+              onRegister={handleRegisterPhotoBirth}
+            />
+          )}
+
+          {screen === 'home' && world && (world.progress.birthScenes?.length ?? 0) > 0 && (
+            <BirthScene key={world.progress.birthScenes!.join(',')} snapshot={world} masters={masters} onDone={(next) => handleUpdate(next, '')} />
+          )}
+
+          {debugMode && world && screen !== 'title' && screen !== 'newGame' && screen !== 'battle' && (
+            <button
+              type="button"
+              class="g-btn is-small"
+              style={{ position: 'absolute', left: '8px', bottom: '8px', zIndex: 900, background: '#b91c1c', color: '#fff' }}
+              onClick={() => setDebugOpen(true)}
+            >
+              DEBUG
+            </button>
+          )}
+          {debugMode && debugOpen && world && <DebugPanel key={world.meta.currentDay} snapshot={world} masters={masters} onApply={handleUpdate} onClose={() => setDebugOpen(false)} />}
 
           {toast && (
             <button
@@ -163,16 +528,6 @@ export function App() {
               <span class="toast-close" aria-hidden="true">✕</span>
             </button>
           )}
-
-          <TitleScreen
-            masters={masters}
-            worlds={worlds}
-            onStartNew={() => setToast(SCREEN_REBUILD_NOTICE)}
-            onLoadWorld={() => setToast(SCREEN_REBUILD_NOTICE)}
-            onDeleteWorld={(id) => void handleDeleteWorld(id)}
-            onExportWorld={(id) => void handleExportWorld(id)}
-            onImportWorld={(txt) => void handleImportWorld(txt)}
-          />
         </main>
       </div>
     </div>

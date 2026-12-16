@@ -23,6 +23,11 @@ import {
 } from './hashUtils.ts';
 import { attrIdToAppearanceElement, type PhotoAnalysisResult } from './photoAnalyzerCore.ts';
 
+/** 写真から作る個体の潜在能力：能力ごとの上限（B+）・A水準の個体の出る割合と倍率【仮決め 2026-12-16】 */
+export const PHOTO_POT_CAP = 700;
+export const PHOTO_RARE_RATE = 0.05;
+export const PHOTO_RARE_MULT = 1.4;
+
 export type PhotoPartSelectionMode = 'compatible' | 'species_default' | 'all_parts';
 export type PhotoDeviationPreset = 'none' | 'mild' | 'standard' | 'wide';
 
@@ -346,10 +351,12 @@ export function generateMonsterFromPhoto(params: {
   const currentStats = [0, 0, 0, 0, 0, 0, 0, 0] as StatTuple8;
   let factorMask32 = 0;
 
+  // 写真の個体の潜在能力は原則 B+ まで（能力ごとに PHOTO_POT_CAP）。約5%だけ A 水準まで出る【仮決め 2026-12-16：高性能な個体は配合で出す】
+  const rarePhoto = potRng.nextFloat() < PHOTO_RARE_RATE;
   for (let i = 0; i < 8; i++) {
     const baseB = speciesBaseStats[i]!;
     const ratio = clamp(1 + nextStandardNormal(potRng) * 0.05, 0.7, 1.3);
-    const pot = round2(baseB * ratio);
+    const pot = round2(rarePhoto ? baseB * ratio * PHOTO_RARE_MULT : Math.min(PHOTO_POT_CAP, baseB * ratio));
     potentialStats[i] = pot;
     currentStats[i] = round2(pot * 0.2);
 

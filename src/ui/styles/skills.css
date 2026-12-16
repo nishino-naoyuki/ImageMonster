@@ -1,0 +1,501 @@
+/*
+ * 技の一覧・レーダーチャート・所持モンスター一覧・技の札（2026-12-13 DEC-20261213-12）。
+ * スマホ前提：1280×720 が約0.6倍に縮むので、本文は 20px 以上。
+ */
+
+/* ---- 技の一覧（SkillListModal） ---- */
+.sk-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sk-label {
+  font-size: 20px;
+  font-weight: 900;
+  color: #ffe066;
+  min-width: 92px;
+}
+.sk-sep {
+  width: 14px;
+}
+.sk-count {
+  margin-left: auto;
+  font-size: 20px;
+  color: #c9d6f2;
+}
+.g-btn.sk-chip {
+  font-size: 21px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-width: 3px;
+}
+.sk-table {
+  height: 400px;
+  overflow-y: auto;
+  border: 3px solid #0f1b33;
+  border-radius: 14px;
+  background: rgba(15, 27, 51, 0.6);
+}
+.sk-row {
+  display: grid;
+  align-items: center;
+  column-gap: 10px;
+  padding: 8px 12px;
+  font-size: 21px;
+  border-bottom: 2px solid rgba(201, 214, 242, 0.15);
+}
+.sk-row.is-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #0f1b33;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.sk-head {
+  font: inherit;
+  font-size: 20px;
+  text-decoration: underline dotted;
+  font-weight: 900;
+  color: #c9d6f2;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.sk-head.is-on {
+  color: #ffd426;
+}
+.sk-row.is-ult {
+  background: linear-gradient(90deg, rgba(255, 90, 138, 0.18), transparent 60%);
+}
+.sk-row.is-has .sk-name {
+  color: #7ed957;
+}
+.sk-attr {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 52px;
+  height: 36px;
+  border-radius: 999px;
+  border: 2px solid #0f1b33;
+  color: #0f1b33;
+  font-weight: 900;
+  font-size: 21px;
+}
+.sk-name {
+  font-size: 23px;
+  font-weight: 900;
+  color: #ffe066;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.sk-name em {
+  font-style: normal;
+  font-size: 16px;
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+.sk-ult {
+  background: #ff5a8a;
+  color: #ffffff;
+}
+.sk-has {
+  background: #7ed957;
+  color: #0f1b33;
+}
+.sk-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sk-stars {
+  color: #ffd426;
+  font-size: 20px;
+  letter-spacing: -1px;
+  white-space: nowrap;
+}
+.sk-effect {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.25;
+}
+.sk-effect b {
+  font-size: 20px;
+}
+.sk-effect small {
+  font-size: 18px;
+  color: #c9d6f2;
+}
+.sk-muted {
+  font-size: 19px;
+  color: #c9d6f2;
+  line-height: 1.4;
+}
+.sk-status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  max-height: 480px;
+  overflow-y: auto;
+}
+.sk-status {
+  border: 3px solid;
+  border-radius: 14px;
+  padding: 10px 14px;
+  background: rgba(15, 27, 51, 0.85);
+  font-size: 21px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sk-status-name {
+  align-self: flex-start;
+  border-radius: 999px;
+  padding: 2px 14px;
+  font-weight: 900;
+  font-size: 24px;
+  color: #0f1b33;
+}
+
+/* ---- 技の札（MonsterSkills） ---- */
+.sk-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 4px;
+  border-radius: 999px;
+  border: 3px solid #0f1b33;
+  background: #ffffff;
+  color: #0f1b33;
+  font-size: 20px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.sk-badge i {
+  font-style: normal;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 30px;
+  height: 28px;
+  border-radius: 999px;
+  border: 2px solid #0f1b33;
+  font-size: 17px;
+}
+.sk-badge.is-ult {
+  background: linear-gradient(180deg, #ffe066, #ff9f40);
+}
+.sk-badge.is-off {
+  opacity: 0.55;
+}
+.sk-badge small {
+  font-size: 16px;
+  color: #3d5077;
+}
+
+/* ---- レーダーチャート ---- */
+.g-radar {
+  display: block;
+  overflow: visible;
+}
+
+/* ---- 所持モンスター一覧（MonstersScreen） ---- */
+.ml-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ml-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-content: start;
+  overflow-y: auto;
+  padding: 2px 4px 8px 2px;
+}
+.ml-card {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 4px 12px;
+  padding: 10px 12px;
+  border: 4px solid #0f1b33;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #23396b, #16264a);
+  color: #ffffff;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #0f1b33;
+}
+.ml-card:active {
+  transform: translateY(2px);
+  box-shadow: 0 3px 0 #0f1b33;
+}
+.ml-card-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.ml-name {
+  font-size: 26px;
+  font-weight: 900;
+  color: #ffe066;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ml-line {
+  font-size: 20px;
+  line-height: 1.35;
+}
+.ml-line.is-muted {
+  color: #c9d6f2;
+}
+.ml-warn {
+  color: #ff9a9a;
+  font-weight: 900;
+}
+.ml-total {
+  font-size: 20px;
+  font-weight: 900;
+  text-align: center;
+}
+.ml-total b {
+  font-size: 26px;
+  color: #ffd426;
+}
+.ml-fatigue {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 20px;
+}
+.ml-fatigue .g-bar {
+  flex: 1;
+  height: 14px;
+}
+.ml-skills {
+  grid-column: 1 / -1;
+}
+
+/* ---- 対戦前（VS 画面）の能力と技 ---- */
+.vs-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 2px auto 0;
+  width: 560px;
+}
+.vs-info .sk-badges {
+  justify-content: center;
+}
+.vs-skills {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+}
+.g-vs-side.has-info {
+  top: 62px;
+  height: auto;
+}
+.g-vs-side .vs-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.g-vs-side.is-right .vs-top {
+  flex-direction: row-reverse;
+}
+.g-vs-side .vs-top img,
+.g-vs-side .vs-top .vs-img-space {
+  width: 190px;
+  height: 190px;
+  margin: 0;
+  flex: none;
+}
+.g-vs-side.has-info .g-vs-plate {
+  margin-top: 0;
+}
+.vs-skill-row {
+  margin: 8px auto 0;
+  width: 540px;
+}
+.vs-skill-row .sk-badges {
+  justify-content: center;
+}
+/* 能力・技を出すと左右の幅が広がるので、VS の文字を小さくして真ん中へ */
+.g-vs:has(.has-info) .g-vs-mark {
+  font-size: 96px;
+  top: 34%;
+}
+
+/*
+ * 対戦前（VS 画面）の配置（2026-12-14 DEC-20261214-03）。
+ * 「A 対 B！」を下に置くと技の札（CPU は最大6つ）と重なっていたので、上から順に
+ * 大会名 → 「A 対 B！」 → 絵とレーダー → 名札 → 技（2列・最大3段）と積み、下にはほかのものを置かない。
+ * 1280×720 の画面で、技の札の下端はおよそ 680px（6つのとき）。名前は10文字どうしでも「A 対 B！」はレーダーにかからない。
+ */
+.g-vs:has(.has-info) .g-vs-title {
+  top: 10px;
+  font-size: 22px;
+}
+.g-vs:has(.has-info) .g-vs-main {
+  top: 36px;
+  bottom: auto;
+  gap: 12px;
+  text-shadow:
+    3px 0 0 #0f1b33, -3px 0 0 #0f1b33, 0 3px 0 #0f1b33, 0 -3px 0 #0f1b33,
+    2px 2px 0 #0f1b33, -2px 2px 0 #0f1b33, 2px -2px 0 #0f1b33, -2px -2px 0 #0f1b33,
+    0 6px 0 #0f1b33;
+}
+.g-vs:has(.has-info) .g-vs-main span {
+  font-size: 36px;
+  white-space: nowrap;
+}
+.g-vs:has(.has-info) .g-vs-main b {
+  font-size: 46px;
+}
+.g-vs-side.has-info {
+  top: 112px;
+}
+.g-vs-side.has-info .g-vs-plate {
+  padding: 4px 0 6px;
+}
+.g-vs-side.has-info .g-vs-name {
+  font-size: 30px;
+  line-height: 1.2;
+}
+/* 属性・自牧場と出身を1行に */
+.g-vs-side.has-info .g-vs-meta,
+.g-vs-side.has-info .g-vs-district {
+  display: inline-block;
+  margin: 0 8px;
+  font-size: 18px;
+}
+.g-vs-side.has-info .g-vs-rec {
+  margin-top: 4px;
+  padding-top: 4px;
+}
+.g-vs-side.has-info .g-vs-rank b {
+  font-size: 40px;
+}
+/* 技は2列にそろえる（長い技名でも1枚が1列に収まる）。6つでも3段まで */
+.g-vs-side.has-info .vs-skill-row .sk-badges {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  justify-content: center;
+  gap: 6px 8px;
+}
+/* 「タップで試合開始」は左右の名札のあいだ（画面の真ん中）に出す */
+.g-vs:has(.has-info) .g-vs-hint {
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  top: 448px;
+  width: 170px;
+  transform: translateX(-50%);
+  font-size: 18px;
+  font-weight: 800;
+  text-shadow: 0 2px 0 #0f1b33;
+}
+
+/* ---- 記録室：全国のトレーナー一覧（CpuTrainerList、DEC-20261213-17） ---- */
+.tr-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-content: start;
+  overflow-y: auto;
+  padding: 2px 4px 8px 2px;
+}
+.tr-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 110px;
+  padding: 8px 12px;
+  border: 4px solid #0f1b33;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #23396b, #16264a);
+  color: #ffffff;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #0f1b33;
+}
+.tr-card:active,
+.tr-mon:active {
+  transform: translateY(2px);
+  box-shadow: 0 3px 0 #0f1b33;
+}
+.tr-more {
+  grid-column: 1 / -1;
+}
+.tr-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 3px solid #0f1b33;
+  color: #0f1b33;
+  font-size: 22px;
+  font-weight: 900;
+  background: #8a94a6;
+}
+.tr-rank.is-1 { background: #4caf6a; }
+.tr-rank.is-2 { background: #3d8bfd; }
+.tr-rank.is-3 { background: #9b5de5; }
+.tr-rank.is-4 { background: #ef476f; }
+.tr-rank.is-5 { background: #ffc21a; }
+.tr-mon-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tr-mon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 96px;
+  padding: 6px 10px;
+  border: 4px solid #0f1b33;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #23396b, #16264a);
+  color: #ffffff;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #0f1b33;
+}
+/* 地方・地区・並べ替えのチップは1行にして横にスワイプ（縦の場所を一覧に回す） */
+.ml-toolbar.tr-row {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  flex: none;
+  padding-bottom: 2px;
+}
+.ml-toolbar.tr-row > *,
+.ml-toolbar.tr-row .g-btn {
+  flex: none;
+  white-space: nowrap;
+}

@@ -1,0 +1,214 @@
+/**
+ * S09 交配（誕生メニューから入る）。既存の配合ロジック（previewBreedingPair / breedMonsters）を本編の箱庭につなぐ。
+ * - 自牧場のオス × 自牧場のメス：無料（§1.78）
+ * - 他牧場（CPU）の繁殖オス × 自牧場のメス：配合料を払う（§1.78・§1.79 の価格帯、評価式は【仮決め】）
+ * - 外部からの配合依頼（自牧場のオス × 他牧場のメス、§1.80）は未実装
+ * 繁殖条件：引退済み・満2歳以上・前回の配合から12か月（§1.16）。幼年枠に空きが必要（出産待ちの子も数える）。
+ * 種付け期間（4月第1週〜5月最終週）だけ配合でき、子は翌年3月最終週に生まれる（DEC-20261212-36・37）。
+ */
+import { birthDateLabel, breedingSeasonNote, dueDayFor } from '../core/game/breedingCycle.ts';
+import { createAppearanceSnapshot } from '../core/appearance/appearanceGenetics.ts';
+import { breedMonsters, previewBreedingPair, type BreedingMasters, type BreedingPairPreview } from '../core/genetics/breedingService.ts';
+import { monsterToPedigreeEntry, type PedigreeEntry, type PedigreeLookup } from '../core/genetics/pedigreeService.ts';
+import { cpuGrowthParams } from '../core/game/cpuWorld.ts';
+import type { Snap } from '../core/game/dayProcessor.ts';
+import { applyMoney } from '../core/game/economy.ts';
+import { BREEDING_INTERVAL_DAYS, BREEDING_MIN_AGE_DAYS, JUVENILE_MAX } from '../core/game/rules.ts';
+import { autoEquip, INITIAL_SKILL_IDS } from '../core/game/skills.ts';
+import type { CpuMonster } from '../core/game/state.ts';
+import { hashSeed } from '../core/game/tournament.ts';
+import { Mulberry32Rng } from '../core/rng/seededRng.ts';
+import type { AppearanceElementId } from '../core/types/appearance.ts';
+import type { MonsterEntity } from '../core/types/monster.ts';
+
+const ELEMENTS: AppearanceElementId[] = ['fire', 'water', 'grass', 'lightning', 'earth', 'light', 'dark'];
+
+export function isBreedable(m: { birthDay: number; lastBredDay?: number | null | undefined }, day: number): boolean {
+  if (day - m.birthDay < BREEDING_MIN_AGE_DAYS) return false;
+  return m.lastBredDay === null || m.lastBredDay === undefined || day - m.lastBredDay >= BREEDING_INTERVAL_DAYS;
+}
+
+export function breedableReason(m: { birthDay: number; lastBredDay?: number | null | undefined }, day: number): string | null {
+  if (day - m.birthDay < BREEDING_MIN_AGE_DAYS) return '満2歳から配合できます';
+  if (m.lastBredDay !== null && m.lastBredDay !== undefined && day - m.lastBredDay < BREEDING_INTERVAL_DAYS) {
+    return `次の配合まであと${BREEDING_INTERVAL_DAYS - (day - m.lastBredDay)}日`;
+  }
+  return null;
+}
+
+/** CPU の繁殖オスを配合計算用の個体にする（外見は種族の標準顔【仮決め】） */
+export function cpuToMonster(c: CpuMonster, s: Snap, masters: Pick<BreedingMasters, 'speciesDefaults' | 'speciesLayouts'>): MonsterEntity {
+  const baseline = masters.speciesDefaults[c.speciesId]!;
+  const layout = masters.speciesLayouts[c.speciesId]!;
+  const element = ELEMENTS[c.attrId] ?? 'fire';
+  return {
+    monsterId: c.id,
+    worldId: s.meta.worldId,
+    centerId: `cpu-${c.district}`,
+    originCenterId: `cpu-${c.district}`,
+    name: c.name,
+    sex: c.sex,
+    lifeStage: 2,
+    speciesId: c.speciesId,
+    attrId: c.attrId,
+    lineageId: c.lineageId,
+    sireId: null,
+    damId: null,
+    generation: 1,
+    birthDay: c.birthDay,
+    birthUtcMs: 0,
+    appearance: createAppearanceSnapshot(c.speciesId, element, baseline, baseline, layout),
+    potentialStats: c.pot,
+    currentStats: c.cur,
+    growthType: c.growthType,
+    growthParams: cpuGrowthParams(c.growthType),
+    stability: 3,
+    constitution: c.constitution,
+    lifespanDays: c.lifespanDays,
+    fatigue: 0,
+    injurySeverity: 0,
+    injuryDaysLeft: 0,
+    untrainedStreak: 0,
+    factorMask32: 0,
+    skillIds: c.skillIds,
+    equippedSkillIds: [],
+    lastBredDay: c.lastBredDay ?? null,
+    bestStrengthPt: 0,
+    offspringPtSum: 0,
+    offspringRacedCnt: 0,
+    totalPrizeMil: 0
+  } as MonsterEntity;
+}
+
+/** 他牧場の繁殖オスの配合料（§1.79 の価格帯。評価は現役時代の実績から【仮決め】） */
+export function studFee(c: CpuMonster): { rank: string; fee: number } {
+  const winRate = c.matches > 0 ? c.wins / c.matches : 0;
+  const score = Math.min(100, c.titles.length * 18 + winRate * 40 + Math.min(20, c.wins * 0.5));
+  const bands: [number, string, number, number][] = [
+    [90, 'S', 70000, 100000],
+    [75, 'A', 40000, 70000],
+    [55, 'B', 15000, 40000],
+    [35, 'C', 5000, 15000],
+    [15, 'D', 2000, 5000],
+    [0, 'E', 500, 2000]
+  ];
+  const [lo, rank, plo, phi] = bands.find(([min]) => score >= min)!;
+  const nextMin = bands[bands.findIndex((b) => b[1] === rank) - 1]?.[0] ?? 100;
+  const t = Math.max(0, Math.min(1, (score - lo) / Math.max(1, nextMin - lo)));
+  return { rank, fee: Math.round((plo + (phi - plo) * t) / 100) * 100 };
+}
+
+export interface SireOption {
+  key: string;
+  monster: MonsterEntity;
+  external: boolean;
+  fee: number;
+  feeRank: string | null;
+  location: string;
+  note: string | null;
+}
+
+export function sireOptions(s: Snap, masters: BreedingMasters, districtName: (id: string) => string): SireOption[] {
+  const day = s.meta.currentDay;
+  const own: SireOption[] = s.monsters
+    .filter((m) => m.lifeStage === 2 && m.sex === 0)
+    .map((m) => ({ key: m.monsterId, monster: m, external: false, fee: 0, feeRank: null, location: '自牧場', note: breedableReason(m, day) }));
+  const ext: SireOption[] = s.progress.cpu
+    .filter((c) => c.retired && c.sex === 0 && isBreedable(c, day) && masters.speciesDefaults[c.speciesId] && masters.speciesLayouts[c.speciesId])
+    .map((c) => {
+      const f = studFee(c);
+      return { key: c.id, monster: cpuToMonster(c, s, masters), external: true, fee: f.fee, feeRank: f.rank, location: districtName(c.district), note: null };
+    })
+    .sort((a, b) => b.fee - a.fee)
+    .slice(0, 30);
+  return [...own, ...ext];
+}
+
+export function damOptions(s: Snap): { monster: MonsterEntity; note: string | null }[] {
+  const day = s.meta.currentDay;
+  return s.monsters
+    .filter((m) => m.lifeStage === 2 && m.sex === 1)
+    .map((m) => {
+      const p = pregnancyOf(s, m.monsterId);
+      return { monster: m, note: p ? `出産待ち（${birthDateLabel(p.dueDay)}）` : breedableReason(m, day) };
+    });
+}
+
+export function pregnancyOf(s: Snap, damId: string) {
+  return (s.progress.pregnancies ?? []).find((p) => p.damId === damId) ?? null;
+}
+
+/** 幼年枠の使用数（出産待ちの子も数える） */
+export function juvenileSlotsUsed(s: Snap): number {
+  return s.monsters.filter((m) => m.lifeStage === 0).length + (s.progress.pregnancies ?? []).length;
+}
+
+export function pedigreeLookup(s: Snap, extra: MonsterEntity[] = []): PedigreeLookup {
+  const map = new Map<string, PedigreeEntry>();
+  for (const a of s.pedigreeAncestors ?? []) map.set(a.monsterId, a);
+  for (const m of [...s.monsters, ...extra]) map.set(m.monsterId, monsterToPedigreeEntry(m));
+  return (id) => map.get(id);
+}
+
+export function previewPair(s: Snap, sire: SireOption, dam: MonsterEntity, masters: BreedingMasters): BreedingPairPreview {
+  return previewBreedingPair({ father: sire.monster, mother: dam, lookup: pedigreeLookup(s, [sire.monster]), masters });
+}
+
+export type BreedResult = { ok: true; snapshot: Snap; child: MonsterEntity; dueDay: number; message: string } | { ok: false; error: string };
+
+export function executeBreeding(s: Snap, sire: SireOption, dam: MonsterEntity, masters: BreedingMasters, childName: string, nowUtcMs: number): BreedResult {
+  const day = s.meta.currentDay;
+  const season = breedingSeasonNote(day);
+  if (season) return { ok: false, error: season };
+  if (pregnancyOf(s, dam.monsterId)) return { ok: false, error: `母：${dam.name} は出産待ちです` };
+  if (juvenileSlotsUsed(s) >= JUVENILE_MAX) return { ok: false, error: `幼年枠がいっぱいです（出産待ちを含めて${JUVENILE_MAX}体まで）` };
+  const r1 = breedableReason(sire.monster, day);
+  const r2 = breedableReason(dam, day);
+  if (r1) return { ok: false, error: `父：${r1}` };
+  if (r2) return { ok: false, error: `母：${r2}` };
+  if (s.meta.playerMil < sire.fee) return { ok: false, error: 'お金が足りません（配合料）' };
+  const preview = previewPair(s, sire, dam, masters);
+  if (!preview.canBreed) return { ok: false, error: preview.restrictionErrors.join(' / ') };
+  const name = childName.trim() || '';
+  const dueDay = dueDayFor(day);
+  const monsterId = `m-${s.meta.worldId}-b${day}-${hashSeed(sire.monster.monsterId, dam.monsterId, nowUtcMs).toString(36)}`;
+  const rng = new Mulberry32Rng(hashSeed(s.meta.rngState, 'breed', monsterId));
+  const res = breedMonsters({
+    father: sire.monster,
+    mother: dam,
+    childContext: { worldId: s.meta.worldId, centerId: s.playerCenter.centerId, monsterId, name: name || 'こども', birthDay: dueDay, birthUtcMs: nowUtcMs },
+    lookup: pedigreeLookup(s, [sire.monster]),
+    masters,
+    rng
+  });
+  const skillIds = [...INITIAL_SKILL_IDS];
+  const speciesName = masters.species.find((x) => x.id === res.child.speciesId)?.name ?? 'こども';
+  const child: MonsterEntity = {
+    ...res.child,
+    name: name || speciesName,
+    lifeStage: 0,
+    fatigue: 0,
+    skillIds,
+    equippedSkillIds: autoEquip(skillIds, [])
+  };
+  let next: Snap = {
+    ...s,
+    monsters: s.monsters.map((m) => (m.monsterId === dam.monsterId || m.monsterId === sire.monster.monsterId ? { ...m, lastBredDay: day } : m)),
+    pedigreeAncestors: sire.external
+      ? [...(s.pedigreeAncestors ?? []).filter((a) => a.monsterId !== sire.monster.monsterId), monsterToPedigreeEntry(sire.monster)]
+      : s.pedigreeAncestors ?? [],
+    progress: {
+      ...s.progress,
+      pregnancies: [
+        ...(s.progress.pregnancies ?? []),
+        { damId: dam.monsterId, damName: dam.name, sireId: sire.monster.monsterId, sireName: sire.monster.name, bredDay: day, dueDay, child }
+      ],
+      cpu: sire.external ? s.progress.cpu.map((c) => (c.id === sire.monster.monsterId ? { ...c, lastBredDay: day } : c)) : s.progress.cpu
+    }
+  };
+  if (sire.fee > 0) {
+    const moved = applyMoney(next, next.progress, -sire.fee, `配合料：${sire.monster.name}`);
+    next = { ...moved.snapshot, progress: moved.progress };
+  }
+  return { ok: true, snapshot: next, child, dueDay, message: `${dam.name} に種付けしました。${birthDateLabel(dueDay)}に生まれます` };
+}

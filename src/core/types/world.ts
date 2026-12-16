@@ -1,3 +1,5 @@
+import type { PedigreeEntry } from '../genetics/pedigreeService.ts';
+import type { GameProgress } from '../game/state.ts';
 import type { WorldMetaRecord } from '../ports/authorities.ts';
 import type { MonsterEntity } from './monster.ts';
 
@@ -8,6 +10,8 @@ export interface TrainingCenterRecord {
   worldId: string;
   isPlayer: boolean;
   name: string;
+  /** プレイヤー名（S02-A で入力。プレイヤーのトレセンのみ。2026-12 追加、旧セーブには無い） */
+  ownerName?: string;
   areaId: string; // D01..D47 or overseas
   districtName: string;
   scaleType: 1 | 2 | 3; // 1:小(1), 2:中(5), 3:大(10)
@@ -85,4 +89,11 @@ export interface WorldSnapshot {
   facilities: FacilityRecord;
   staff: StaffRecord[];
   monsters: MonsterEntity[];
+  /**
+   * 写真誕生個体などの擬似5代血統の祖先（実在しない記録上の個体）。2026-12-12 追加、旧セーブには無い。
+   * 個体の sireId / damId からたどる。
+   */
+  pedigreeAncestors?: PedigreeEntry[];
+  /** S05〜S11 の進行データ（2026-12-12 追加。旧セーブには無い） */
+  progress?: GameProgress;
 }

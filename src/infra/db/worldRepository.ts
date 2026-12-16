@@ -4,6 +4,9 @@ import type {
   IWorldRepository,
   WorldMetaRecord
 } from '../../core/ports/authorities.ts';
+import type { PedigreeEntry } from '../../core/genetics/pedigreeService.ts';
+import type { GameProgress } from '../../core/game/state.ts';
+import { DIRECTOR_SALARY, INITIAL_STAFF_RANK, INITIAL_TRAINER_SCORE, TRAINER_SALARY } from '../../core/game/rules.ts';
 import type { MonsterEntity, PedigreeNode } from '../../core/types/monster.ts';
 import type {
   FacilityRecord,
@@ -63,7 +66,25 @@ export function computeWorldChecksum(snapshot: WorldSnapshot): string {
       potentialStats: m.potentialStats,
       currentStats: m.currentStats,
       factorMask32: m.factorMask32 >>> 0
-    }))
+    })),
+    // 擬似血統（2026-12-12 追加）。無いときはキー自体を入れず、旧セーブのチェックサムを変えない
+    ...(snapshot.pedigreeAncestors && snapshot.pedigreeAncestors.length > 0
+      ? {
+          pedigreeAncestors: [...snapshot.pedigreeAncestors]
+            .sort((a, b) => a.monsterId.localeCompare(b.monsterId))
+            .map((a) => ({
+              monsterId: a.monsterId,
+              sireId: a.sireId,
+              damId: a.damId,
+              speciesId: a.speciesId,
+              attrId: a.attrId,
+              potentialStats: a.potentialStats,
+              factorMask32: a.factorMask32 >>> 0
+            }))
+        }
+      : {}),
+    // 進行データ（2026-12-12 追加）。無いときはキーを入れない
+    ...(snapshot.progress ? { progress: snapshot.progress } : {})
   };
   const bytes = new TextEncoder().encode(JSON.stringify(canonical));
   return sha256Hex(bytes);
@@ -76,6 +97,8 @@ export async function createNewWorld(params: {
   db?: ImamonDatabase;
   slotName: string;
   centerName: string;
+  /** プレイヤー名（S02-A）。省略時は保存しない */
+  playerName?: string;
   areaId: string;
   districtName: string;
   seed?: number;
@@ -85,6 +108,7 @@ export async function createNewWorld(params: {
     db = imamonDb,
     slotName,
     centerName,
+    playerName,
     areaId,
     districtName,
     seed = (Date.now() >>> 0) || 1234567,
@@ -115,6 +139,7 @@ export async function createNewWorld(params: {
     worldId,
     isPlayer: true,
     name: centerName.trim() || 'イマモントレセン',
+    ...(playerName && playerName.trim() ? { ownerName: playerName.trim() } : {}),
     areaId,
     districtName,
     scaleType: 1,
@@ -139,11 +164,11 @@ export async function createNewWorld(params: {
       centerId,
       role: 1,
       status: 1,
-      name: '専任トレーナー（初期C）',
-      overallRank: 2,
-      coachingScores: [50, 50, 50, 50, 50, 50, 50, 50, 50],
+      name: '専任トレーナー（初期E）',
+      overallRank: INITIAL_STAFF_RANK,
+      coachingScores: Array.from({ length: 9 }, () => INITIAL_TRAINER_SCORE),
       directorRanks: null,
-      monthlySalary: 4000
+      monthlySalary: TRAINER_SALARY[INITIAL_STAFF_RANK]
     },
     {
       staffId: `st-${worldId}-director`,
@@ -151,11 +176,11 @@ export async function createNewWorld(params: {
       centerId,
       role: 2,
       status: 1,
-      name: '牧場長（初期C）',
-      overallRank: 2,
+      name: '牧場長（初期E）',
+      overallRank: INITIAL_STAFF_RANK,
       coachingScores: [],
-      directorRanks: [2, 2, 2],
-      monthlySalary: 3000
+      directorRanks: [INITIAL_STAFF_RANK, INITIAL_STAFF_RANK, INITIAL_STAFF_RANK],
+      monthlySalary: DIRECTOR_SALARY[INITIAL_STAFF_RANK]
     }
   ];
 
@@ -192,7 +217,16 @@ export async function saveWorldSnapshot(
 
   await db.transaction(
     'rw',
-    [db.p_worlds, db.p_training_centers, db.p_facilities, db.p_staff, db.p_monsters, db.l_save_backups],
+    [
+      db.p_worlds,
+      db.p_training_centers,
+      db.p_facilities,
+      db.p_staff,
+      db.p_monsters,
+      db.p_pedigree_ancestors,
+      db.p_game_progress,
+      db.l_save_backups
+    ],
     async () => {
       await db.p_worlds.put(updatedMeta);
       await db.p_training_centers.put(nextSnapshot.playerCenter);
@@ -206,6 +240,20 @@ export async function saveWorldSnapshot(
       await db.p_monsters.where('worldId').equals(updatedMeta.worldId).delete();
       if (nextSnapshot.monsters.length > 0) {
         await db.p_monsters.bulkPut(nextSnapshot.monsters);
+      }
+
+      await db.p_pedigree_ancestors.where('worldId').equals(updatedMeta.worldId).delete();
+      const ancestors = nextSnapshot.pedigreeAncestors ?? [];
+      if (ancestors.length > 0) {
+        await db.p_pedigree_ancestors.bulkPut(
+          ancestors.map((a) => ({ ...a, worldId: updatedMeta.worldId }))
+        );
+      }
+
+      if (nextSnapshot.progress) {
+        await db.p_game_progress.put({ worldId: updatedMeta.worldId, json: JSON.stringify(nextSnapshot.progress) });
+      } else {
+        await db.p_game_progress.delete(updatedMeta.worldId);
       }
 
       if (createBackup) {
@@ -246,12 +294,21 @@ export async function loadWorldSnapshot(
   const meta = await db.p_worlds.get(worldId);
   if (!meta) return null;
 
-  const [centers, facilitiesList, staff, monsters] = await Promise.all([
+  const [centers, facilitiesList, staff, monsters, ancestorRecords, progressRecord] = await Promise.all([
     db.p_training_centers.where('worldId').equals(worldId).toArray(),
     db.p_facilities.where('worldId').equals(worldId).toArray(),
     db.p_staff.where('worldId').equals(worldId).toArray(),
-    db.p_monsters.where('worldId').equals(worldId).toArray()
+    db.p_monsters.where('worldId').equals(worldId).toArray(),
+    db.p_pedigree_ancestors.where('worldId').equals(worldId).toArray(),
+    db.p_game_progress.get(worldId)
   ]);
+  let progress: GameProgress | undefined;
+  try {
+    progress = progressRecord ? (JSON.parse(progressRecord.json) as GameProgress) : undefined;
+  } catch {
+    progress = undefined;
+  }
+  const pedigreeAncestors: PedigreeEntry[] = ancestorRecords.map(({ worldId: _w, ...rest }) => rest);
 
   const playerCenter = centers.find((c) => c.isPlayer) ?? centers[0];
   const facilities = facilitiesList[0];
@@ -262,7 +319,9 @@ export async function loadWorldSnapshot(
       playerCenter,
       facilities,
       staff,
-      monsters: sortMonsters(monsters)
+      monsters: sortMonsters(monsters),
+      ...(pedigreeAncestors.length > 0 ? { pedigreeAncestors } : {}),
+      ...(progress ? { progress } : {})
     };
     const expected = computeWorldChecksum(candidate);
     if (expected === meta.checksum) {
@@ -303,6 +362,8 @@ export async function deleteWorld(db: ImamonDatabase, worldId: string): Promise<
       db.p_facilities,
       db.p_staff,
       db.p_monsters,
+      db.p_pedigree_ancestors,
+      db.p_game_progress,
       db.a_monster_archives,
       db.l_save_backups
     ],
@@ -312,6 +373,8 @@ export async function deleteWorld(db: ImamonDatabase, worldId: string): Promise<
       await db.p_facilities.where('worldId').equals(worldId).delete();
       await db.p_staff.where('worldId').equals(worldId).delete();
       await db.p_monsters.where('worldId').equals(worldId).delete();
+      await db.p_pedigree_ancestors.where('worldId').equals(worldId).delete();
+      await db.p_game_progress.delete(worldId);
       await db.a_monster_archives.where('worldId').equals(worldId).delete();
       await db.l_save_backups.where('worldId').equals(worldId).delete();
     }
@@ -378,7 +441,11 @@ export async function importWorldBackupJson(
       ...m,
       worldId: newWorldId,
       centerId: newCenterId
-    }))
+    })),
+    ...(parsed.snapshot.pedigreeAncestors && parsed.snapshot.pedigreeAncestors.length > 0
+      ? { pedigreeAncestors: parsed.snapshot.pedigreeAncestors }
+      : {}),
+    ...(parsed.snapshot.progress ? { progress: parsed.snapshot.progress } : {})
   };
 
   return saveWorldSnapshot(db, cloned, true);

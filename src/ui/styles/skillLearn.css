@@ -1,0 +1,201 @@
+/*
+ * 技の習得（SkillLearnModal・育成画面の「技を習得する」ボタン）（2026-12-13 DEC-20261213-14）。
+ * スマホ前提：1280×720 が約0.6倍に縮むので、本文は 20px 以上・札全体をタップ範囲にする。
+ */
+.sl-tabs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.g-btn.sl-tab {
+  font-size: 22px;
+  min-height: 52px;
+  padding: 0 18px;
+}
+.g-btn.sl-tab.is-on {
+  background: #ffe066;
+}
+.sl-hint {
+  margin-left: auto;
+  font-size: 20px;
+  color: #c9d6f2;
+}
+.sl-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  height: 424px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 4px 6px 8px 2px;
+  align-content: start;
+}
+.sl-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  text-align: left;
+  font: inherit;
+  color: #ffffff;
+  background: #0f1b33;
+  border: 4px solid #c9d6f2;
+  border-radius: 16px;
+  box-shadow: 0 5px 0 #050a18;
+  cursor: pointer;
+}
+.sl-card:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #050a18;
+}
+.sl-card.is-ult {
+  background: linear-gradient(180deg, #3a1f52 0%, #0f1b33 70%);
+}
+.sl-card.is-selected {
+  background: #2a3f70;
+  box-shadow: 0 0 0 4px #ffe066, 0 5px 0 #050a18;
+}
+.sl-card:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.sl-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sl-attr {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: #0f1b33;
+  font-size: 22px;
+  font-weight: 900;
+}
+.sl-name {
+  font-size: 25px;
+  font-weight: 900;
+  line-height: 1.15;
+  word-break: keep-all;
+}
+.sl-ult,
+.sl-on {
+  font-style: normal;
+  font-size: 18px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.sl-ult {
+  background: #a57bff;
+  color: #0f1b33;
+}
+.sl-on {
+  margin-left: auto;
+  background: #ffe066;
+  color: #0f1b33;
+}
+.sl-stats {
+  display: flex;
+  gap: 14px;
+  font-size: 20px;
+  color: #c9d6f2;
+}
+.sl-effect {
+  font-size: 20px;
+  font-weight: 900;
+}
+.sl-desc {
+  font-size: 20px;
+  line-height: 1.35;
+  color: #dfe7fb;
+  flex: 1;
+}
+.sl-learn {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 2px solid rgba(201, 214, 242, 0.25);
+}
+.sl-diff {
+  display: flex;
+  flex-direction: column;
+  font-size: 20px;
+  line-height: 1.2;
+}
+.sl-stars {
+  color: #ffe066;
+  letter-spacing: 1px;
+}
+.sl-days {
+  font-size: 22px;
+  font-weight: 900;
+}
+.sl-chance {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 92px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.05;
+  color: #0f1b33;
+}
+.sl-chance small {
+  font-size: 18px;
+}
+.sl-chance.is-high {
+  background: #6fe08a;
+}
+.sl-chance.is-mid {
+  background: #ffd84a;
+}
+.sl-chance.is-low {
+  background: #ff9a7a;
+}
+.sl-progress {
+  height: 10px;
+  border-radius: 5px;
+  background: rgba(201, 214, 242, 0.2);
+  overflow: hidden;
+}
+.sl-progress i {
+  display: block;
+  height: 100%;
+  background: #ffe066;
+}
+.sl-empty {
+  grid-column: 1 / -1;
+  padding: 24px;
+  font-size: 22px;
+  color: #c9d6f2;
+}
+.sl-note {
+  font-size: 20px;
+  color: #c9d6f2;
+  line-height: 1.4;
+}
+
+/* ---- 育成画面の「技を習得する」ボタン ---- */
+.g-btn.sl-open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 64px;
+  padding: 8px 16px;
+  font-size: 22px;
+  text-align: left;
+}
+.g-btn.sl-open small {
+  font-size: 18px;
+  font-weight: 700;
+}

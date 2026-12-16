@@ -1,0 +1,203 @@
+import { useState } from 'preact/hooks';
+import { applyDebugEdit, debugEditOf, type DebugEdit } from '../../app/debugEdit.ts';
+import { GAME_EVENT_LIST, debugEventBlocker, requestDebugEvent } from '../../app/gameEvents.ts';
+import type { Snap } from '../../core/game/dayProcessor.ts';
+import { STAT_NAMES } from '../../core/game/rules.ts';
+import type { LifeStage, StatTuple8 } from '../../core/types/monster.ts';
+import { dayToCalendarDate } from '../../core/types/world.ts';
+import { Modal, STAGE_LABEL } from './GameUi.tsx';
+import { SPECIAL_VIDEO_LIST, debugCaption, type SpecialVideoKey } from '../specialVideo.ts';
+import { SpecialVideo } from './SpecialVideo.tsx';
+import { CounterFxPreview } from './CounterFxPreview.tsx';
+import type { AppMasters } from '../masterLoader.ts';
+
+/**
+ * デバッグモードのパネル（DEC-20261212-43、?debug=1 のときだけ）。
+ * 所持金・日付（先へ進めるだけ）・自牧場の各モンスターの能力・潜在・疲労・年齢・段階・治療日数・寿命を書きかえる。
+ * 特殊演出動画（docs/design/24）を1本ずつ再生して確かめられる（2026-12-14）。
+ * バトルのカウンター演出（スロー・アップ）を試合をせずに確かめられる（2026-12-15）。
+ */
+const numStyle = { width: '78px', height: '28px', fontFamily: 'inherit', fontSize: '14px', borderRadius: '6px', padding: '0 4px' };
+
+function Num(props: { value: number; onChange: (v: number) => void; step?: number }) {
+  return (
+    <input
+      type="number"
+      step={props.step ?? 1}
+      value={Math.round(props.value * 100) / 100}
+      onInput={(e) => props.onChange(Number((e.target as HTMLInputElement).value))}
+      style={numStyle}
+    />
+  );
+}
+
+export function DebugPanel(props: { snapshot: Snap; masters: AppMasters | null; onApply: (next: Snap, message: string) => Promise<void>; onClose: () => void }) {
+  const s = props.snapshot;
+  const [edit, setEdit] = useState<DebugEdit>(() => debugEditOf(s));
+  const [sel, setSel] = useState(0);
+  /** 再生中の特殊演出動画（見終える・飛ばすと null に戻り、パネルが出る） */
+  const [video, setVideo] = useState<SpecialVideoKey | null>(null);
+  /** カウンター演出の確認画面を出しているか */
+  const [fxPreview, setFxPreview] = useState(false);
+  const d = dayToCalendarDate(edit.currentDay);
+  const m = edit.monsters[sel];
+  const setMon = (patch: Partial<DebugEdit['monsters'][number]>) =>
+    setEdit({ ...edit, monsters: edit.monsters.map((x, i) => (i === sel ? { ...x, ...patch } : x)) });
+  const setStat = (key: 'currentStats' | 'potentialStats', k: number, v: number) => {
+    if (!m) return;
+    const arr = [...m[key]] as StatTuple8;
+    arr[k] = v;
+    setMon({ [key]: arr });
+  };
+  const setDate = (year: number, week: number) => setEdit({ ...edit, currentDay: Math.max(s.meta.currentDay, (Math.max(1, year) - 1) * 350 + (Math.min(50, Math.max(1, week)) - 1) * 7) });
+
+  if (fxPreview && props.masters) return <CounterFxPreview snapshot={s} masters={props.masters} onClose={() => setFxPreview(false)} />;
+  if (video) return <SpecialVideo key={video} videoKey={video} caption={debugCaption(video)} onDone={() => setVideo(null)} />;
+
+  return (
+    <Modal
+      title="デバッグ：パラメータの書きかえ"
+      wide
+      onClose={props.onClose}
+      actions={
+        <>
+          <button type="button" class="g-btn" onClick={props.onClose}>
+            閉じる
+          </button>
+          <button type="button" class="g-btn" onClick={() => setEdit(debugEditOf(s))}>
+            元に戻す
+          </button>
+          <button
+            type="button"
+            class="g-btn is-primary"
+            onClick={async () => {
+              await props.onApply(applyDebugEdit(s, edit), 'デバッグ：書きかえを保存しました');
+              props.onClose();
+            }}
+          >
+            反映して保存
+          </button>
+        </>
+      }
+    >
+      <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap', fontSize: '14px' }}>
+        <label>
+          所持金 <Num value={edit.playerMil} step={1000} onChange={(v) => setEdit({ ...edit, playerMil: v })} /> MIL
+        </label>
+        <label>
+          日付 <Num value={d.year} onChange={(v) => setDate(v, d.weekOfYear)} />年目 第<Num value={d.weekOfYear} onChange={(v) => setDate(d.year, v)} />週
+          <span class="g-muted">（{d.month}月・先へ進めるだけ。飛ばした間の処理はしない）</span>
+        </label>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '14px' }}>
+        <b style={{ color: '#ffe066' }}>イベントを今すぐ出す（ホーム画面で出ます。時期・条件は無視。上の書きかえは保存されません）</b>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+          {GAME_EVENT_LIST.map((e) => {
+            const blocked = debugEventBlocker(s, e.id);
+            return (
+              <button
+                key={e.id}
+                type="button"
+                class="g-btn is-small"
+                style={{ minHeight: '40px', color: '#0f1b33' }}
+                disabled={!!blocked}
+                title={blocked ?? undefined}
+                onClick={async () => {
+                  await props.onApply(requestDebugEvent(s, e.id), '');
+                  props.onClose();
+                }}
+              >
+                {e.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '14px' }}>
+        <b style={{ color: '#ffe066' }}>特殊演出動画を見る（タップでスキップ・終わるとこの画面に戻ります。セーブは変わりません）</b>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+          {SPECIAL_VIDEO_LIST.map((v) => (
+            <button key={v.key} type="button" class="g-btn is-small" style={{ minHeight: '44px', color: '#0f1b33' }} onClick={() => setVideo(v.key)}>
+              ▶ {v.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '14px' }}>
+        <b style={{ color: '#ffe066' }}>バトル演出を見る（試合はしません。セーブは変わりません）</b>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+          <button type="button" class="g-btn is-small" style={{ minHeight: '44px', color: '#0f1b33' }} disabled={!props.masters} onClick={() => setFxPreview(true)}>
+            ▶ カウンター（スロー・アップ）
+          </button>
+        </div>
+      </div>
+      {edit.monsters.length === 0 ? (
+        <div class="g-muted">自牧場にモンスターがいません</div>
+      ) : (
+        <div style={{ display: 'flex', gap: '12px', fontSize: '14px', maxHeight: '420px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', width: '180px', overflowY: 'auto' }}>
+            {edit.monsters.map((x, i) => (
+              <button key={x.monsterId} type="button" class={`g-monster-item ${i === sel ? 'is-active' : ''}`} onClick={() => setSel(i)}>
+                {x.name}（{STAGE_LABEL[x.lifeStage]}）
+              </button>
+            ))}
+          </div>
+          {m && (
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px', overflowY: 'auto' }}>
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+                <label>
+                  名前 <input type="text" value={m.name} maxLength={10} onInput={(e) => setMon({ name: (e.target as HTMLInputElement).value })} style={{ ...numStyle, width: '130px' }} />
+                </label>
+                <label>
+                  段階{' '}
+                  <select value={m.lifeStage} onChange={(e) => setMon({ lifeStage: Number((e.target as HTMLSelectElement).value) as LifeStage })} style={numStyle}>
+                    {STAGE_LABEL.map((l, i) => (
+                      <option key={i} value={i}>
+                        {l}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  年齢（日） <Num value={m.ageDays} onChange={(v) => setMon({ ageDays: v })} />
+                  <span class="g-muted">（{(m.ageDays / 350).toFixed(1)}歳）</span>
+                </label>
+                <label>
+                  寿命（日） <Num value={m.lifespanDays} onChange={(v) => setMon({ lifespanDays: v })} />
+                </label>
+                <label>
+                  疲労 <Num value={m.fatigue} onChange={(v) => setMon({ fatigue: v })} />
+                </label>
+                <label>
+                  治療あと <Num value={m.injuryDaysLeft} onChange={(v) => setMon({ injuryDaysLeft: v })} />日
+                </label>
+              </div>
+              <table class="g-table">
+                <thead>
+                  <tr>
+                    <th>能力</th>
+                    <th>現在値</th>
+                    <th>潜在（上限）</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {STAT_NAMES.map((n, k) => (
+                    <tr key={k}>
+                      <td>{n}</td>
+                      <td>
+                        <Num value={m.currentStats[k]!} onChange={(v) => setStat('currentStats', k, v)} />
+                      </td>
+                      <td>
+                        <Num value={m.potentialStats[k]!} onChange={(v) => setStat('potentialStats', k, v)} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+    </Modal>
+  );
+}

@@ -1,0 +1,11 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #35d6ee; font-family: system-ui, "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+#proto3d-root { position: fixed; inset: 0; }
+.p3d-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.p3d-title { position: absolute; top: 10px; left: 12px; font-weight: 800; color: #10343c; font-size: 16px; }
+.p3d-title span { font-weight: 600; font-size: 13px; margin-left: 6px; }
+.p3d-stats { position: absolute; top: 34px; left: 12px; white-space: pre; font: 12px/1.45 ui-monospace, Consolas, monospace; color: #0c2a30; background: rgba(255,255,255,0.6); padding: 6px 8px; border-radius: 6px; }
+.p3d-panel { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; width: min(96vw, 460px); }
+.p3d-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center; }
+.p3d-row button { border: 2px solid #1b1412; border-radius: 999px; background: #fff; color: #1b1412; font-weight: 700; font-size: 13px; padding: 6px 12px; cursor: pointer; }
+.p3d-row button.on { background: #f5841f; color: #fff; }
+.p3d-label { font-size: 12px; font-weight: 700; color: #10343c; }

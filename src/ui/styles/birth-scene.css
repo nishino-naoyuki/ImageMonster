@@ -1,0 +1,232 @@
+/* 誕生シーン（DEC-20261212-44）。全体 約4.2秒の演出 */
+.bs-root {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 55%, #2a1846 0%, #0b0716 60%, #000 100%);
+  animation: bs-fade-in 0.5s ease-out both;
+  font-family: inherit;
+  color: #fff;
+  user-select: none;
+}
+@keyframes bs-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+.bs-rays {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 2200px;
+  height: 2200px;
+  margin: -1100px 0 0 -1100px;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--bs-color) 45%, transparent) 0deg 6deg, transparent 6deg 18deg);
+  opacity: 0;
+  animation: bs-rays-in 0.6s 2.2s ease-out forwards, bs-spin 14s linear infinite;
+  mask-image: radial-gradient(circle, #000 10%, transparent 60%);
+}
+@keyframes bs-rays-in { to { opacity: 0.9; } }
+@keyframes bs-spin { to { transform: rotate(360deg); } }
+
+.bs-pillar {
+  position: absolute;
+  left: 50%;
+  top: -10%;
+  width: 220px;
+  height: 120%;
+  margin-left: -110px;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bs-color) 60%, #fff) 60%, transparent);
+  filter: blur(18px);
+  opacity: 0;
+  animation: bs-pillar 2.2s 0.3s ease-in-out forwards;
+}
+@keyframes bs-pillar { 0% { opacity: 0; transform: scaleX(0.2); } 40% { opacity: 0.7; transform: scaleX(1); } 90% { opacity: 0.9; } 100% { opacity: 0; transform: scaleX(2.5); } }
+
+.bs-ground {
+  position: absolute;
+  left: 50%;
+  top: 72%;
+  width: 520px;
+  height: 90px;
+  margin-left: -260px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--bs-color) 70%, transparent), transparent 70%);
+  animation: bs-pulse 1s ease-in-out infinite alternate;
+}
+@keyframes bs-pulse { from { opacity: 0.4; transform: scale(0.9); } to { opacity: 1; transform: scale(1.1); } }
+
+.bs-egg {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 150px;
+  height: 190px;
+  margin: -95px 0 0 -75px;
+  animation: bs-egg-drop 0.7s 0.2s cubic-bezier(.3,1.6,.5,1) both, bs-shake 1.3s 0.9s ease-in-out, bs-egg-out 0.15s 2.2s forwards;
+}
+.bs-egg-shell {
+  position: absolute;
+  inset: 0;
+  border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 35% 30%, #fff, color-mix(in srgb, var(--bs-color) 55%, #fff) 45%, var(--bs-color) 100%);
+  box-shadow: 0 0 40px var(--bs-color), 0 0 90px color-mix(in srgb, var(--bs-color) 60%, transparent);
+}
+.bs-crack {
+  position: absolute;
+  left: 18%;
+  top: 40%;
+  width: 64%;
+  height: 22px;
+  background: linear-gradient(135deg, transparent 0 18%, #fff 18% 24%, transparent 24% 38%, #fff 38% 44%, transparent 44% 58%, #fff 58% 64%, transparent 64% 78%, #fff 78% 84%, transparent 84%);
+  filter: drop-shadow(0 0 6px #fff);
+  opacity: 0;
+  animation: bs-crack 0.9s 1.3s steps(3) forwards;
+}
+@keyframes bs-egg-drop { from { transform: translateY(-500px) scale(0.6); } to { transform: translateY(0) scale(1); } }
+@keyframes bs-shake {
+  0%, 100% { rotate: 0deg; }
+  10% { rotate: -8deg; } 20% { rotate: 8deg; } 30% { rotate: -12deg; } 40% { rotate: 12deg; }
+  55% { rotate: -16deg; translate: -4px 0; } 70% { rotate: 16deg; translate: 4px 0; } 85% { rotate: -20deg; } 95% { rotate: 20deg; }
+}
+@keyframes bs-crack { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes bs-egg-out { to { opacity: 0; transform: scale(1.6); } }
+
+.bs-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  animation: bs-flash 0.9s 2.15s ease-out;
+}
+@keyframes bs-flash { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
+
+.bs-sparks { position: absolute; left: 50%; top: 55%; }
+.bs-sparks i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, var(--bs-color));
+  box-shadow: 0 0 12px var(--bs-color);
+  opacity: 0;
+  animation: bs-spark var(--t) 2.2s cubic-bezier(.1,.8,.3,1) forwards;
+}
+@keyframes bs-spark {
+  0% { opacity: 1; transform: rotate(var(--a)) translateX(0) scale(1.4); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scale(0.2); }
+}
+
+.bs-ring {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 60px;
+  height: 60px;
+  margin: -30px;
+  border-radius: 50%;
+  border: 8px solid var(--bs-color);
+  box-shadow: 0 0 30px var(--bs-color);
+  opacity: 0;
+  animation: bs-ring 1s 2.2s ease-out forwards;
+}
+@keyframes bs-ring { 0% { opacity: 1; transform: scale(0.5); } 100% { opacity: 0; transform: scale(12); } }
+
+.bs-monster {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  transform: translate(-50%, -50%) scale(0);
+  filter: drop-shadow(0 0 24px var(--bs-color));
+  animation: bs-pop 0.8s 2.3s cubic-bezier(.2,1.8,.4,1) forwards, bs-float 2.4s 3.1s ease-in-out infinite alternate;
+}
+@keyframes bs-pop { from { transform: translate(-50%, -50%) scale(0) rotate(-30deg); } to { transform: translate(-50%, -50%) scale(1) rotate(0); } }
+@keyframes bs-float { from { transform: translate(-50%, -50%) translateY(0); } to { transform: translate(-50%, -50%) translateY(-14px); } }
+
+.bs-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 7%;
+  text-align: center;
+  font-size: 92px;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  color: #ffe066;
+  -webkit-text-stroke: 4px #7a3b00;
+  text-shadow: 0 0 30px #ffb300, 0 8px 0 #7a3b00;
+  opacity: 0;
+  animation: bs-title 0.7s 2.6s cubic-bezier(.2,1.6,.4,1) forwards, bs-glow 1.2s 3.3s ease-in-out infinite alternate;
+}
+@keyframes bs-title { from { opacity: 0; transform: scale(3); } to { opacity: 1; transform: scale(1); } }
+@keyframes bs-glow { from { text-shadow: 0 0 20px #ffb300, 0 8px 0 #7a3b00; } to { text-shadow: 0 0 50px #fff2a8, 0 8px 0 #7a3b00; } }
+
+.bs-info {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  transform: translateX(-50%);
+  min-width: 560px;
+  padding: 14px 26px;
+  border-radius: 18px;
+  background: rgba(10, 6, 24, 0.78);
+  border: 3px solid var(--bs-color);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--bs-color) 60%, transparent);
+  text-align: center;
+  font-size: 17px;
+  line-height: 1.6;
+  opacity: 0;
+  animation: bs-info 0.6s 3.2s ease-out forwards;
+}
+.bs-name { font-size: 32px; font-weight: 900; color: #fff; }
+@keyframes bs-info { from { opacity: 0; transform: translate(-50%, 30px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+.bs-confetti { position: absolute; inset: 0; pointer-events: none; }
+.bs-confetti i {
+  position: absolute;
+  top: -20px;
+  width: 10px;
+  height: 16px;
+  border-radius: 2px;
+  opacity: 0;
+  animation-name: bs-confetti;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes bs-confetti {
+  0% { opacity: 1; transform: translateY(0) rotate(0); }
+  100% { opacity: 1; transform: translateY(780px) rotate(720deg); }
+}
+
+.bs-next {
+  position: absolute;
+  right: 40px;
+  bottom: 40px;
+  height: 56px;
+  padding: 0 28px;
+  border-radius: 28px;
+  border: none;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 900;
+  color: #3b1d00;
+  background: linear-gradient(#fff3a0, #ffb300);
+  box-shadow: 0 6px 0 #9a5a00, 0 0 24px #ffb300;
+  cursor: pointer;
+  animation: bs-info 0.4s ease-out both;
+}
+.bs-count { position: absolute; left: 30px; top: 24px; font-size: 18px; opacity: 0.8; }
+
+/* 2026-12-14：誕生動画（docs/design/24）のあと。タマゴ・光の柱は動画で見せたので出さず、
+   白い閃光から始めて、ほかの演出は 2.15 秒前へずらす（BirthScene.tsx の AFTER_VIDEO_SHIFT_S と同じ） */
+.bs-root.is-after-video { animation: none; }
+.is-after-video .bs-egg,
+.is-after-video .bs-pillar { display: none; }
+.is-after-video .bs-rays { animation: bs-rays-in 0.6s 0.05s ease-out forwards, bs-spin 14s linear infinite; }
+.is-after-video .bs-flash { animation: bs-flash-after-video 0.9s ease-out; }
+@keyframes bs-flash-after-video { from { opacity: 1; } to { opacity: 0; } }
+.is-after-video .bs-sparks i { animation-delay: 0.05s; }
+.is-after-video .bs-ring { animation-delay: 0.05s; }
+.is-after-video .bs-monster { animation: bs-pop 0.8s 0.15s cubic-bezier(.2,1.8,.4,1) forwards, bs-float 2.4s 0.95s ease-in-out infinite alternate; }
+.is-after-video .bs-title { animation: bs-title 0.7s 0.45s cubic-bezier(.2,1.6,.4,1) forwards, bs-glow 1.2s 1.15s ease-in-out infinite alternate; }
+.is-after-video .bs-info { animation-delay: 1.05s; }

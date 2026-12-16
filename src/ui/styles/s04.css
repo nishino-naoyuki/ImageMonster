@@ -1,0 +1,1156 @@
+/* S04 写真誕生（1280×720 固定座標）。見た目は S04 モック（レビュー前）に合わせる */
+
+.s04 {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: #0f1b33;
+  font-weight: 900;
+  background: repeating-conic-gradient(from 0deg at 30% 55%, #bfe6ff 0deg 9deg, #a9dcff 9deg 18deg);
+}
+
+.s04.is-born {
+  background: repeating-conic-gradient(from 0deg at 25% 55%, #fff1b8 0deg 9deg, #ffe58a 9deg 18deg);
+}
+
+.s04 *,
+.s04 *::before,
+.s04 *::after {
+  box-sizing: border-box;
+}
+
+.s04 button,
+.s04 input {
+  font-family: inherit;
+}
+
+.s04-pnl {
+  background: #ffffff;
+  border: 4px solid #0f1b33;
+  border-radius: 20px;
+  box-shadow: 0 6px 0 #0f1b33;
+}
+
+.s04-pd {
+  background: #16264a;
+  color: #ffffff;
+  border: 3px solid #0f1b33;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 rgba(15, 27, 51, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.18);
+}
+
+.s04-btn {
+  font-weight: 900;
+  color: #0f1b33;
+  border: 4px solid #0f1b33;
+  border-radius: 18px;
+  box-shadow: 0 6px 0 #0f1b33, inset 0 3px 0 rgba(255, 255, 255, 0.5), inset 0 -5px 0 rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.s04-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.s04-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #0f1b33;
+}
+
+.s04-btn:disabled {
+  cursor: not-allowed;
+  filter: saturate(0.4) brightness(0.92);
+  opacity: 0.75;
+}
+
+.s04-btn-white {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f4f9 55%, #dfe6f0 100%);
+}
+
+.s04-btn-blue {
+  background: linear-gradient(180deg, #8fd8ff 0%, #3fb4ff 55%, #1f8fe0 100%);
+}
+
+.s04-btn-yellow {
+  background: linear-gradient(180deg, #fff27a 0%, #ffd426 55%, #f5b400 100%);
+}
+
+.s04-btn-orange {
+  background: linear-gradient(180deg, #ffb347 0%, #ff8a1f 55%, #f06a00 100%);
+}
+
+/* 上部 */
+.s04-hud {
+  position: absolute;
+  z-index: 50;
+  left: 12px;
+  right: 12px;
+  top: 10px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.s04-back {
+  height: 48px;
+  padding: 0 14px 0 10px;
+  font-size: 18px;
+  border-width: 3px;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 #0f1b33;
+}
+
+.s04-hud-logo {
+  height: 50px;
+  width: auto;
+  margin: -4px 0;
+  filter: drop-shadow(0 3px 0 rgba(15, 27, 51, 0.45));
+}
+
+.s04-title {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 22px 0 14px;
+  background: linear-gradient(180deg, #8fd8ff 0%, #3fb4ff 55%, #1f8fe0 100%);
+  border: 3px solid #0f1b33;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 #0f1b33, inset 0 3px 0 rgba(255, 255, 255, 0.45);
+  font-size: 24px;
+  white-space: nowrap;
+}
+
+.s04-spacer {
+  flex: 1 1 0;
+}
+
+.s04-hud-box {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  font-size: 19px;
+  white-space: nowrap;
+}
+
+.s04-hud-box.is-mil {
+  color: #ffe066;
+  padding-left: 10px;
+}
+
+/* 手順 */
+.s04-steps-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 74px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.s04-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  list-style: none;
+}
+
+.s04-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.s04-step-line {
+  width: 18px;
+  height: 4px;
+  margin-right: 2px;
+  background: #0f1b33;
+  border-radius: 2px;
+}
+
+.s04-step-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid #0f1b33;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+}
+
+.s04-step-num.is-done {
+  background: #7ed957;
+}
+
+.s04-step-num.is-current {
+  background: #ffd426;
+}
+
+.s04-step-label {
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.s04-slot {
+  position: absolute;
+  left: 24px;
+  top: 76px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  font-size: 18px;
+}
+
+.s04-slot-num {
+  color: #ffe066;
+  font-size: 22px;
+}
+
+/* 写真（ポラロイド） */
+.s04-polaroid {
+  position: absolute;
+  left: 60px;
+  top: 150px;
+  width: 520px;
+  height: 400px;
+  transform: rotate(-3deg);
+  background: #ffffff;
+  border: 4px solid #0f1b33;
+  border-radius: 10px;
+  box-shadow: 0 10px 0 #0f1b33;
+  padding: 18px 18px 70px;
+  overflow: hidden;
+}
+
+.s04-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border: 3px solid #0f1b33;
+  border-radius: 6px;
+}
+
+.s04-photo-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: repeating-linear-gradient(135deg, #dbeefe 0 14px, #c6e4fd 14px 28px);
+  border: 3px dashed #0f1b33;
+  border-radius: 6px;
+  color: #1f5fbf;
+  font-size: 24px;
+}
+
+.s04-photo-empty span {
+  font-size: 15px;
+  color: #3a4a66;
+}
+
+.s04-polaroid-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  text-align: center;
+  font-size: 22px;
+}
+
+.s04-scanline {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 18px;
+  height: 10px;
+  background: linear-gradient(180deg, rgba(63, 180, 255, 0) 0%, #3fb4ff 50%, rgba(63, 180, 255, 0) 100%);
+  box-shadow: 0 0 18px 6px rgba(63, 180, 255, 0.55);
+  animation: s04-scan 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes s04-scan {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(300px);
+  }
+}
+
+.s04-tape {
+  position: absolute;
+  left: 300px;
+  top: 118px;
+  transform: rotate(4deg);
+  width: 120px;
+  height: 34px;
+  background: rgba(255, 214, 38, 0.85);
+  border: 3px solid #0f1b33;
+  border-radius: 4px;
+}
+
+/* 右側のパネル */
+.s04-right {
+  position: absolute;
+  left: 630px;
+  top: 150px;
+  width: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.s04-right.is-born {
+  top: 140px;
+  width: 610px;
+  gap: 14px;
+}
+
+.s04-analyze {
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.s04-attrs {
+  padding: 16px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.s04-panel-title {
+  font-size: 22px;
+}
+
+.s04-panel-title.is-small {
+  font-size: 18px;
+}
+
+.s04-note {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.s04-note.is-sub {
+  font-size: 13px;
+  color: #3a4a66;
+}
+
+.s04-bar {
+  height: 14px;
+  background: #dfe6f0;
+  border: 2px solid #0f1b33;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.s04-bar.is-big {
+  height: 26px;
+  border-width: 3px;
+}
+
+.s04-bar > i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: repeating-linear-gradient(90deg, #3fb4ff 0 18px, #8fd8ff 18px 36px);
+}
+
+.s04-bar > i.is-running {
+  animation: s04-progress 1.8s ease-out forwards;
+}
+
+.s04-bar > i.is-full {
+  width: 100%;
+  transition: width 0.25s ease;
+}
+
+@keyframes s04-progress {
+  from {
+    width: 4%;
+  }
+  to {
+    width: 88%;
+  }
+}
+
+.s04-swatches {
+  display: flex;
+  gap: 16px;
+  min-height: 62px;
+}
+
+.s04-swatch {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  border: 3px solid #0f1b33;
+  box-shadow: 0 4px 0 #0f1b33;
+  animation: s04-pop 0.3s ease both;
+}
+
+.s04-swatch.is-empty {
+  background: repeating-linear-gradient(135deg, #f1f4f9 0 8px, #e3e9f2 8px 16px);
+  box-shadow: none;
+  border-style: dashed;
+  animation: none;
+}
+
+@keyframes s04-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.s04-attr-row {
+  display: flex;
+  gap: 6px;
+}
+
+.s04-attr {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 14px;
+}
+
+.s04-attr-dot {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid #0f1b33;
+  transition: opacity 0.2s ease, box-shadow 0.2s ease;
+}
+
+.s04-attr.is-off .s04-attr-dot {
+  opacity: 0.4;
+}
+
+.s04-attr.is-on .s04-attr-dot {
+  box-shadow: 0 0 0 4px #ffd426, 0 0 0 7px #0f1b33;
+  animation: s04-pop 0.35s ease both;
+}
+
+/* 写真を選ぶボタン */
+.s04-pick {
+  position: absolute;
+  left: 60px;
+  top: 590px;
+  width: 520px;
+  display: flex;
+  gap: 14px;
+}
+
+.s04-pick .s04-btn {
+  flex: 1 1 0;
+  height: 76px;
+  font-size: 22px;
+}
+
+.s04-hidden-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.s04-full {
+  position: absolute;
+  left: 630px;
+  right: 380px;
+  bottom: 26px;
+  padding: 10px 16px;
+  background: #fee2e2;
+  border: 3px solid #b91c1c;
+  border-radius: 14px;
+  color: #b91c1c;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.s04-main-btn {
+  position: absolute;
+  right: 28px;
+  bottom: 16px;
+  width: 330px;
+  height: 84px;
+  font-size: 32px;
+}
+
+.s04-main-btn.is-inline {
+  position: static;
+  font-size: 30px;
+}
+
+/* 誕生 */
+.s04-stage {
+  position: absolute;
+  left: 40px;
+  top: 140px;
+  width: 560px;
+  height: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.s04-burst {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff7c2 0%, #ffe066 45%, rgba(255, 224, 102, 0) 70%);
+  animation: s04-burst 0.6s ease-out both;
+}
+
+@keyframes s04-burst {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.s04-born-text {
+  position: absolute;
+  left: 50%;
+  top: 20px;
+  transform: translateX(-50%);
+  font-size: 64px;
+  color: #ffd426;
+  -webkit-text-stroke: 4px #0f1b33;
+  paint-order: stroke fill;
+  text-shadow: 0 6px 0 #0f1b33;
+  white-space: nowrap;
+  z-index: 2;
+  animation: s04-pop 0.4s 0.25s ease both;
+}
+
+.s04-monster {
+  margin-top: 70px;
+  z-index: 1;
+  filter: drop-shadow(0 6px 0 rgba(15, 27, 51, 0.3));
+  animation: s04-hatch 0.6s 0.1s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes s04-hatch {
+  from {
+    transform: scale(0.2) translateY(60px);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+.s04-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  width: 220px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(15, 27, 51, 0.25);
+}
+
+.monster-canvas-missing {
+  position: absolute;
+  inset: 20%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 3px dashed #0f1b33;
+  border-radius: 16px;
+  font-size: 15px;
+}
+
+.s04-name-panel {
+  padding: 16px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.s04-chips {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.s04-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 2px solid #0f1b33;
+  border-radius: 999px;
+  padding: 1px 10px;
+  font-size: 16px;
+  white-space: nowrap;
+  background: #ffffff;
+}
+
+.s04-chip.is-big {
+  font-size: 18px;
+  padding: 3px 14px;
+}
+
+.s04-chip.is-yellow {
+  background: #ffd426;
+}
+
+.s04-chip.is-rare {
+  background: linear-gradient(180deg, #dcc4ff 0%, #b98cff 100%);
+}
+
+.s04-label {
+  font-size: 18px;
+}
+
+.s04-name-row {
+  display: flex;
+  gap: 10px;
+}
+
+.s04-name-input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 56px;
+  border: 4px solid #0f1b33;
+  border-radius: 14px;
+  padding: 0 16px;
+  font-size: 26px;
+  font-weight: 900;
+  color: #0f1b33;
+  background: #fffbe6;
+}
+
+.s04-name-input:focus {
+  outline: 4px solid #3fb4ff;
+  outline-offset: 2px;
+}
+
+.s04-omakase {
+  width: 120px;
+  height: 56px;
+  font-size: 18px;
+  border-radius: 14px;
+}
+
+.s04-pedigree {
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.s04-ped-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-items: center;
+}
+
+.s04-ped-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.s04-ped-card {
+  background: #ffffff;
+  border: 3px solid #0f1b33;
+  border-left-width: 10px;
+  border-radius: 10px;
+  padding: 3px 8px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.s04-ped-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: #3a4a66;
+}
+
+.s04-pedigree-btn {
+  height: 44px;
+  font-size: 15px;
+  border-width: 3px;
+  border-radius: 12px;
+  box-shadow: 0 4px 0 #0f1b33;
+}
+
+.s04-register {
+  position: absolute;
+  right: 28px;
+  bottom: 16px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;
+}
+
+.s04-register .s04-main-btn {
+  width: 330px;
+  height: 84px;
+}
+
+.s04-register-slot {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  font-size: 17px;
+}
+
+.s04-notice {
+  position: absolute;
+  z-index: 55;
+  left: 50%;
+  top: 128px;
+  transform: translateX(-50%);
+  max-width: 900px;
+  padding: 8px 22px;
+  border: 3px solid #0f1b33;
+  border-radius: 999px;
+  box-shadow: 0 4px 0 #0f1b33;
+  font-size: 17px;
+  font-weight: 900;
+  color: #0f1b33;
+  background: linear-gradient(180deg, #ffffff 0%, #e8eef8 100%);
+  cursor: pointer;
+}
+
+.s04-notice.is-error {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* ---- ドキドキ演出（2026-12-12） ---- */
+.s04-egg-stage {
+  position: absolute;
+  left: 630px;
+  top: 140px;
+  width: 600px;
+  height: 440px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.s04-egg-glow {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 380px;
+  height: 380px;
+  margin: -190px 0 0 -190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 244, 160, 0.95) 0%, rgba(255, 214, 38, 0.5) 40%, rgba(255, 214, 38, 0) 70%);
+  opacity: 0.35;
+}
+
+.s04-egg {
+  position: relative;
+  z-index: 2;
+  margin-top: -30px;
+  filter: drop-shadow(0 8px 0 rgba(15, 27, 51, 0.3));
+  transform-origin: 50% 90%;
+}
+
+.s04-egg-svg {
+  display: block;
+}
+
+.s04-egg-shadow {
+  position: absolute;
+  left: 50%;
+  top: 358px;
+  width: 200px;
+  height: 26px;
+  margin-left: -100px;
+  border-radius: 50%;
+  background: rgba(15, 27, 51, 0.25);
+}
+
+.s04-egg-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  text-align: center;
+  font-size: 26px;
+  -webkit-text-stroke: 5px #ffffff;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 rgba(15, 27, 51, 0.3);
+}
+
+/* まだ写真がないとき：ゆっくりゆれる */
+.s04-egg-stage.is-select .s04-egg {
+  animation: s04-idle 2.6s ease-in-out infinite;
+}
+
+/* 解析中：鼓動のように脈打ち、光が強くなる */
+.s04-egg-stage.is-analyzing .s04-egg {
+  animation: s04-beat 0.8s ease-in-out infinite;
+}
+
+.s04-egg-stage.is-analyzing .s04-egg-glow {
+  animation: s04-glow-up 2.8s ease-in forwards, s04-beat-glow 0.8s ease-in-out infinite;
+}
+
+/* ヒビ：激しくゆれる */
+.s04-egg-stage.is-cracking .s04-egg {
+  animation: s04-shake 0.14s linear infinite, s04-swell 1.7s ease-in forwards;
+}
+
+.s04-egg-stage.is-cracking .s04-egg-glow {
+  opacity: 1;
+  animation: s04-flicker 0.2s linear infinite;
+}
+
+.s04-cracks path {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: s04-crack 0.6s ease-out forwards;
+}
+
+.s04-cracks path:nth-child(2) {
+  animation-delay: 0.5s;
+}
+
+@keyframes s04-idle {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+@keyframes s04-beat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.07); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.1); }
+  70% { transform: scale(1); }
+}
+
+@keyframes s04-beat-glow {
+  0%, 100% { transform: scale(0.95); }
+  42% { transform: scale(1.12); }
+}
+
+@keyframes s04-glow-up {
+  from { opacity: 0.3; }
+  to { opacity: 0.95; }
+}
+
+@keyframes s04-shake {
+  0% { translate: -6px 0; rotate: -5deg; }
+  25% { translate: 5px 2px; rotate: 5deg; }
+  50% { translate: -4px -2px; rotate: -4deg; }
+  75% { translate: 6px 1px; rotate: 6deg; }
+  100% { translate: -6px 0; rotate: -5deg; }
+}
+
+@keyframes s04-swell {
+  from { scale: 1; }
+  to { scale: 1.22; }
+}
+
+@keyframes s04-flicker {
+  0%, 100% { transform: scale(1.15); }
+  50% { transform: scale(1.3); }
+}
+
+@keyframes s04-crack {
+  to { stroke-dashoffset: 0; }
+}
+
+/* 光の粒がタマゴにあつまる */
+.s04-gather {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #ffe066 55%, rgba(255, 224, 102, 0) 100%);
+  opacity: 0;
+  animation: s04-gather 1.8s ease-in infinite;
+  z-index: 1;
+}
+
+@keyframes s04-gather {
+  0% { transform: translate(var(--gx), var(--gy)) scale(1.4); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(0, 0) scale(0.3); opacity: 0; }
+}
+
+/* 誕生の瞬間：フラッシュ */
+.s04-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  background: #ffffff;
+  pointer-events: none;
+  animation: s04-flash 1s ease-out forwards;
+}
+
+@keyframes s04-flash {
+  0% { opacity: 0; }
+  30% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* 誕生のお披露目：光の筋・紙吹雪・ズーム */
+.s04-rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 900px;
+  height: 900px;
+  margin: -450px 0 0 -450px;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.55) 0deg 8deg, rgba(255, 255, 255, 0) 8deg 24deg);
+  -webkit-mask: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0) 62%);
+  mask: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0) 62%);
+  animation: s04-spin 14s linear infinite;
+}
+
+@keyframes s04-spin {
+  to { transform: rotate(360deg); }
+}
+
+.s04-stage {
+  animation: s04-zoom 1.2s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+
+@keyframes s04-zoom {
+  from { transform: scale(1.35); }
+  to { transform: scale(1); }
+}
+
+.s04-confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.s04-confetti i {
+  position: absolute;
+  top: -24px;
+  width: 12px;
+  height: 20px;
+  border: 2px solid #0f1b33;
+  border-radius: 3px;
+  animation: s04-fall 2.4s ease-in both;
+  animation-iteration-count: 2;
+}
+
+@keyframes s04-fall {
+  0% { top: -24px; opacity: 1; translate: 0 0; }
+  100% { top: 740px; opacity: 1; translate: 30px 0; }
+}
+
+/* 名前・血統のパネルは、誕生のあとに順にあらわれる */
+.s04-right.is-born .s04-name-panel {
+  animation: s04-slide-in 0.5s 0.9s ease-out both;
+}
+
+.s04-right.is-born .s04-pedigree {
+  animation: s04-slide-in 0.5s 1.2s ease-out both;
+}
+
+.s04-register {
+  animation: s04-slide-in 0.5s 1.5s ease-out both;
+}
+
+@keyframes s04-slide-in {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 2026-12-14：OS の「アニメーションを減らす」設定で演出をすべて止める指定をやめた（写真誕生の演出が PC によって消えていたため） */
+
+/* ---- レア誕生（プロト）の派手な演出：ヒビの段階から通常と分かれる ---- */
+.s04.is-rare .s04-egg-stage.is-cracking .s04-egg {
+  animation: s04-shake 0.07s linear infinite, s04-swell-rare 3s ease-in forwards;
+  filter: drop-shadow(0 0 22px #ffd426) drop-shadow(0 0 48px #ff8fe0);
+}
+
+.s04.is-rare .s04-egg-stage.is-cracking .s04-egg-glow {
+  width: 560px;
+  height: 560px;
+  margin: -280px 0 0 -280px;
+  background: conic-gradient(#ff5a3c, #ffd426, #7ed957, #3fb4ff, #b98cff, #ff5a3c);
+  -webkit-mask: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0) 68%);
+  mask: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0) 68%);
+  animation: s04-flicker 0.15s linear infinite, s04-spin 1.2s linear infinite;
+}
+
+.s04.is-rare .s04-egg-stage.is-cracking .s04-egg-text {
+  color: #b42318;
+  font-size: 32px;
+}
+
+.s04.is-rare .s04-egg-stage.is-cracking .s04-gather {
+  background: radial-gradient(circle, #fff 0%, #ffd426 55%, rgba(255, 214, 38, 0) 100%);
+  width: 24px;
+  height: 24px;
+}
+
+.s04.is-rare .s04-polaroid {
+  animation: s04-screen-shake 0.12s linear infinite;
+}
+
+.s04.is-rare .s04-egg-stage.is-cracking {
+  animation: s04-screen-shake 0.1s linear infinite;
+}
+
+@keyframes s04-swell-rare {
+  from { scale: 1; }
+  to { scale: 1.45; }
+}
+
+@keyframes s04-screen-shake {
+  0% { translate: 0 0; }
+  25% { translate: 4px -3px; }
+  50% { translate: -4px 3px; }
+  75% { translate: 3px 4px; }
+  100% { translate: 0 0; }
+}
+
+.s04-flash.is-rare {
+  animation: s04-flash-rare 1.9s ease-out forwards;
+  background: radial-gradient(circle, #ffffff 0%, #fff6b0 35%, #ffd426 70%, #ff8fe0 100%);
+}
+
+@keyframes s04-flash-rare {
+  0% { opacity: 0; filter: hue-rotate(0deg); }
+  20% { opacity: 1; filter: hue-rotate(0deg); }
+  45% { opacity: 1; filter: hue-rotate(120deg); }
+  70% { opacity: 0.8; filter: hue-rotate(240deg); }
+  100% { opacity: 0; filter: hue-rotate(360deg); }
+}
+
+/* 誕生後：金色〜虹色の背景、光の筋が二重に、画面ゆれ、RARE! */
+.s04.is-born.is-rare::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(from 0deg at 25% 55%, #ffe58a 0deg 9deg, #ffd426 9deg 18deg);
+  animation: s04-rare-bg 4s linear infinite; /* 背景だけ色を回す（モンスターの色は変えない） */
+}
+
+@keyframes s04-rare-bg {
+  to { filter: hue-rotate(360deg) saturate(1.2); }
+}
+
+.s04-rays.is-rare {
+  width: 1100px;
+  height: 1100px;
+  margin: -550px 0 0 -550px;
+  background: repeating-conic-gradient(from 8deg, rgba(255, 255, 255, 0.8) 0deg 5deg, rgba(255, 255, 255, 0) 5deg 15deg);
+  animation: s04-spin 6s linear infinite reverse;
+}
+
+.s04.is-born.is-rare .s04-stage {
+  animation: s04-zoom-rare 1.6s cubic-bezier(0.2, 1.4, 0.4, 1) both, s04-screen-shake 0.08s linear 0s 14;
+}
+
+@keyframes s04-zoom-rare {
+  from { transform: scale(1.8); }
+  to { transform: scale(1); }
+}
+
+.s04.is-rare .s04-born-text {
+  font-size: 72px;
+  background: none;
+}
+
+.s04-rare-banner {
+  position: absolute;
+  z-index: 65;
+  left: 50%;
+  top: 240px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  animation: s04-rare-banner 3.6s ease-out forwards;
+}
+
+.s04-rare-banner span {
+  font-size: 120px;
+  line-height: 1;
+  letter-spacing: 6px;
+  color: transparent;
+  -webkit-text-stroke: 8px #0f1b33;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 8px 0 #0f1b33) drop-shadow(0 0 24px #ff8fe0);
+  background: linear-gradient(90deg, #ffd426, #ff8fe0, #3fb4ff, #ffd426);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: s04-rare-text 1.4s linear infinite;
+}
+
+.s04-rare-banner small {
+  margin-top: 6px;
+  padding: 4px 18px;
+  font-size: 22px;
+  background: #0f1b33;
+  color: #ffe066;
+  border-radius: 999px;
+}
+
+@keyframes s04-rare-banner {
+  0% { opacity: 0; transform: translateX(-50%) scale(3); }
+  12% { opacity: 1; transform: translateX(-50%) scale(1); }
+  20% { transform: translateX(-50%) scale(1.12); }
+  28% { transform: translateX(-50%) scale(1); }
+  80% { opacity: 1; top: 240px; }
+  100% { opacity: 0; top: 150px; transform: translateX(-50%) scale(0.7); }
+}
+
+@keyframes s04-rare-text {
+  to { background-position: 300% 0; }
+}
