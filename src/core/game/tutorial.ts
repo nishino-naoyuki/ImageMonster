@@ -1,7 +1,7 @@
 /**
  * チュートリアルの進行（画面を持たない純粋なロジック）。
  * 新規ゲームの開始時にだけ始まり、実際の画面を順番に案内する：
- *   育成 → 大会 → 1週進める → 種付け → 出産の時期 → 写真から誕生
+ *   育成 → 大会 → 1週進める → 種付け → 出産の時期 → 写真から1体誕生させる
  * - 進行状態は GameProgress.tutorial に保存する。旧セーブには ensureProgress が「出さない」状態を補う。
  * - 操作を待つステップ（waitFor）は、プレイヤーがその操作をすると自動で次へ進む。
  *   操作できないとき（怪我・繁殖メスを買わなかった等）に止まらないよう、どのステップも「次へ」で進められる。
@@ -11,8 +11,11 @@ import type { Snap } from './dayProcessor.ts';
 import { birthDateLabel, dueDayFor, isBreedingSeason } from './breedingCycle.ts';
 import { DAYS_PER_WEEK } from './rules.ts';
 
-/** 写真誕生の幼年枠（app/photoBirth.ts の JUVENILE_SLOT_MAX と同じ。core から app は読めないので値だけ持つ） */
+/** 写真誕生の幼年枠（app/photoBirth.ts の JUVENILE_SLOT_MAX・countJuveniles と同じ。core から app は読めないので同じ数え方を持つ） */
 const JUVENILE_SLOT_MAX = 3;
+function countTutorialJuveniles(s: Snap): number {
+  return s.monsters.filter((m) => m.lifeStage === 0 && m.centerId === s.playerCenter.centerId).length;
+}
 
 export type TutorialStepId =
   | 'welcome'
@@ -24,14 +27,24 @@ export type TutorialStepId =
   | 'openBreeding'
   | 'breed'
   | 'birth'
-  | 'photoBirth'
+  | 'openPhotoBirth'
+  | 'photoRegister'
   | 'finish';
 
 /** チュートリアルが見ているプレイヤーの操作 */
-export type TutorialAction = 'openTraining' | 'choosePlan' | 'openTournament' | 'enterTournament' | 'advanceWeek' | 'openBreeding' | 'breed';
+export type TutorialAction =
+  | 'openTraining'
+  | 'choosePlan'
+  | 'openTournament'
+  | 'enterTournament'
+  | 'advanceWeek'
+  | 'openBreeding'
+  | 'breed'
+  | 'openPhotoBirth'
+  | 'photoRegister';
 
 /** 案内を出す画面（App の Screen のうち、チュートリアルで使うもの） */
-export type TutorialScreen = 'home' | 'training' | 'tournament' | 'breeding';
+export type TutorialScreen = 'home' | 'training' | 'tournament' | 'breeding' | 'photoBirth';
 
 export interface TutorialState {
   /** none：始めていない（旧セーブ）／active：案内中／done：最後まで見た／skipped：スキップした */
@@ -66,7 +79,9 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
   { id: 'openBreeding', chapter: 4, screens: ['home'], speaker: 2, title: '種付け：画面を開く', waitFor: 'openBreeding', goTo: 'ホームの「誕生」→「交配」を開いてください' },
   { id: 'breed', chapter: 4, screens: ['breeding'], speaker: 2, title: '種付け：父と母を選ぶ', waitFor: 'breed', goTo: 'ホームの「誕生」→「交配」を開いてください' },
   { id: 'birth', chapter: 4, screens: ['home', 'breeding'], speaker: 2, title: '出産の時期', goTo: 'ホームに戻ってください' },
-  { id: 'photoBirth', chapter: 5, screens: ['home', 'breeding'], speaker: 2, title: '写真から誕生', goTo: 'ホームに戻ってください' },
+  { id: 'openPhotoBirth', chapter: 5, screens: ['home'], speaker: 2, title: '写真から誕生：画面を開く', waitFor: 'openPhotoBirth', goTo: 'ホームに戻ってください' },
+  // ホームでも出す：写真を選ばずに戻ったとき・幼年枠がいっぱいのときに「次へ」で先へ進めるように
+  { id: 'photoRegister', chapter: 5, screens: ['photoBirth', 'home'], speaker: 2, title: '写真から誕生：1体迎える', waitFor: 'photoRegister', goTo: 'ホームに戻ってください' },
   { id: 'finish', chapter: 0, screens: ['home', 'breeding'], speaker: 1, title: 'チュートリアルはここまで！', goTo: 'ホームに戻ってください' }
 ];
 
@@ -151,6 +166,8 @@ export function tutorialText(s: Snap, id: TutorialStepId, tokenCost: number | nu
   const inSeason = isBreedingSeason(day);
   const pregnancy = (s.progress.pregnancies ?? [])[0];
   const hasDam = s.monsters.some((m) => m.lifeStage === 2 && m.sex === 1);
+  const juveniles = countTutorialJuveniles(s);
+  const slotFree = juveniles < JUVENILE_SLOT_MAX;
   switch (id) {
     case 'welcome':
       return '今日からよろしくお願いします！ 牧場の1年を、実際に動かしながら案内しますね。育成 → 大会 → 1週進める → 種付け → 写真から誕生 の順に見ていきましょう。';
@@ -182,15 +199,19 @@ export function tutorialText(s: Snap, id: TutorialStepId, tokenCost: number | nu
         (inSeason ? `（今種付けすると ${birthDateLabel(dueDayFor(day))}）` : '') +
         '。生まれた子は幼年として牧場で育ち、その次の年の1月に1歳になると大会に出られます。'
       );
-    case 'photoBirth': {
-      const juveniles = s.monsters.filter((m) => m.lifeStage === 0 && m.centerId === s.playerCenter.centerId).length;
+    case 'openPhotoBirth':
+      return slotFree
+        ? '仲間は写真からも生まれます。実際に1体迎えてみましょう。「誕生」を押して「写真から誕生」を選んでください。'
+        : `仲間は写真からも生まれますが、今は幼年枠がいっぱい（${juveniles} / ${JUVENILE_SLOT_MAX}）なので迎えられません。幼年が1歳になって現役に上がると空きます。「次へ」で進みます。`;
+    case 'photoRegister':
       return (
-        '仲間は写真からも生まれます。「誕生」→「写真から誕生」で、カメラで撮るか、ファイルから写真を選ぶだけです。\n' +
+        (slotFree
+          ? '「カメラで撮る」か「ファイルから選ぶ」で写真を選び、「解析スタート」を押します。\n生まれたら名前を付けて「幼年枠に登録する」を押しましょう。やめるときは「次へ」で先へ進めます。\n'
+          : '今は幼年枠がいっぱいなので、写真から誕生は枠が空いてから試してみましょう。\n「次へ」で進みます。\n') +
         '属性は写真の色で、顔つきは写真の雰囲気で決まり、種族は写真ごとに決まります。同じ写真なら同じ姿ですが、能力は生まれるたびに変わります。\n' +
         `お金はかからず、日付も進みません。幼年枠は交配で生まれた子と共通で${JUVENILE_SLOT_MAX}体まで（今 ${juveniles} / ${JUVENILE_SLOT_MAX}）。写真は読み取ったらすぐ消え、保存されません。`
       );
-    }
     case 'finish':
-      return '毎週「育成」と「大会」を決めて「次の週へ」。これが基本の流れです。春には種付け、いつでも写真から誕生。もう一度見たいときは「システム」からどうぞ。';
+      return '毎週「育成」と「大会」を決めて「次の週へ」。これが基本の流れです。春には種付け、写真から誕生はいつでもできます。もう一度見たいときは「システム」からどうぞ。';
   }
 }

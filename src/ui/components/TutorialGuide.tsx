@@ -62,7 +62,15 @@ export function TutorialGuide(props: { snapshot: Snap; screen: string; onNext: (
           </span>
         </div>
         <h2 class="tut-title">{step.title}</h2>
-        <p class="tut-text">{tutorialText(s, step.id)}</p>
+        <p class="tut-text">
+          {tutorialText(s, step.id)
+            .split('\n')
+            .map((para, i) => (
+              <span key={i} class="tut-para">
+                {para}
+              </span>
+            ))}
+        </p>
         <div class="tut-actions">
           {!last && (
             <button type="button" class="tut-btn is-quiet" onClick={props.onSkip}>

@@ -6,12 +6,14 @@ import { damOptions, executeBreeding, sireOptions } from '../../src/app/breeding
 import { buyOfferedDam, damOfferCandidates, needsDamOffer } from '../../src/app/damOffer.ts';
 import { nextGameEvent } from '../../src/app/gameEvents.ts';
 import { advanceWeekAndSave, startNewGame } from '../../src/app/gameSession.ts';
-import { JUVENILE_SLOT_MAX, countJuveniles } from '../../src/app/photoBirth.ts';
+import { JUVENILE_SLOT_MAX, countJuveniles, createPhotoBirthCandidate, registerPhotoBirth } from '../../src/app/photoBirth.ts';
+import { sha256Hex } from '../../src/core/photo/hashUtils.ts';
+import { analyzeRgbaPixels } from '../../src/core/photo/photoAnalyzerCore.ts';
 import { grantStarterGift } from '../../src/app/starterGift.ts';
 import { GAME_START_DAY, isBreedingSeason } from '../../src/core/game/breedingCycle.ts';
 import { isCpuActive } from '../../src/core/game/cpuWorld.ts';
 import { ensureProgress, type GameMasters, type Snap } from '../../src/core/game/dayProcessor.ts';
-import { startTutorial, tutorialAct, tutorialHoldsHomeEvents, tutorialNext, tutorialSkip, tutorialText, type TutorialStepId } from '../../src/core/game/tutorial.ts';
+import { TUTORIAL_STEPS, startTutorial, tutorialAct, tutorialHoldsHomeEvents, tutorialNext, tutorialSkip, tutorialText, type TutorialStepId } from '../../src/core/game/tutorial.ts';
 import { parseNicksCsv } from '../../src/core/master/masterValidator.ts';
 import type { PhotoMonsterMasters } from '../../src/core/photo/photoMonsterGenerator.ts';
 import type { CalendarMaster, RegionsDistrictsMaster } from '../../src/core/types/master.ts';
@@ -40,6 +42,12 @@ async function newGame() {
   const world = await startNewGame({ db, regions, input: { playerName: 'ナオ', centerName: 'イマモン牧場', districtId: 'D13' }, seed: 5 });
   return { db, s: startTutorial(grantStarterGift(ensureProgress(world, masters), photoMasters).snapshot) };
 }
+/** 1色だけの画像（RGBA） */
+const solidPixels = (w: number, h: number, [r, g, b]: [number, number, number]) => {
+  const px = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i++) px.set([r, g, b, 255], i * 4);
+  return px;
+};
 const atStep = (s: Snap, step: TutorialStepId): Snap => ({ ...s, progress: { ...s.progress, tutorial: { ...s.progress.tutorial!, step } } });
 
 describe('4月1日開始', () => {
@@ -111,22 +119,49 @@ describe('チュートリアルと箱庭', () => {
     expect(tutorialText(june, 'birth')).not.toContain('今種付けすると');
   });
 
-  it('出産の時期の次に写真誕生を案内し、幼年枠の今の数を出す', async () => {
-    const { s } = await newGame();
-    const birth = atStep(s, 'birth');
-    const photo = tutorialNext(birth);
-    expect(photo.progress.tutorial?.step).toBe('photoBirth');
-    expect(tutorialNext(photo).progress.tutorial?.step).toBe('finish');
-    const text = tutorialText(photo, 'photoBirth');
-    expect(text).toContain('「誕生」→「写真から誕生」');
+  it('出産の時期の次に写真誕生の画面へ案内し、1体登録すると最後のステップへ進む', async () => {
+    const { db, s } = await newGame();
+    const open = tutorialNext(atStep(s, 'birth'));
+    expect(open.progress.tutorial?.step).toBe('openPhotoBirth');
+    expect(tutorialText(open, 'openPhotoBirth')).toContain('「写真から誕生」を選んで');
+    // ほかの操作では進まず、写真誕生の画面を開くと進む
+    expect(tutorialAct(open, 'breed')).toBe(open);
+    const reg = tutorialAct(open, 'openPhotoBirth');
+    expect(reg.progress.tutorial?.step).toBe('photoRegister');
+    const text = tutorialText(reg, 'photoRegister');
+    expect(text).toContain('幼年枠に登録する');
     expect(text).toContain('保存されません');
-    expect(text.split('\n')).toHaveLength(3);
+    expect(text.split('\n')).toHaveLength(4);
     // 幼年枠の数は写真誕生の画面（app/photoBirth.ts）と同じ数え方・同じ上限
     expect(JUVENILE_SLOT_MAX).toBe(3);
-    expect(text).toContain(`今 ${countJuveniles(photo)} / ${JUVENILE_SLOT_MAX}`);
-    const adult = photo.monsters.find((m) => m.centerId === photo.playerCenter.centerId)!;
-    const withBaby: Snap = { ...photo, monsters: [...photo.monsters, { ...adult, monsterId: 'baby-1', lifeStage: 0 }] };
-    expect(tutorialText(withBaby, 'photoBirth')).toContain(`今 ${countJuveniles(photo) + 1} / ${JUVENILE_SLOT_MAX}`);
+    expect(text).toContain(`今 ${countJuveniles(reg)} / ${JUVENILE_SLOT_MAX}`);
+
+    // 実際に写真から1体誕生させて登録する（App と同じ順：登録 → チュートリアルを進めて保存）
+    const bytes = new TextEncoder().encode('tutorial-photo');
+    const analysis = { photoHashHex: sha256Hex(bytes), byteLength: bytes.length, ...analyzeRgbaPixels(solidPixels(64, 48, [255, 90, 60]), 64, 48) };
+    const cand = createPhotoBirthCandidate({ analysis, snapshot: reg, masters: photoMasters, birthUtcMs: 1_797_000_000_000 });
+    const saved = await registerPhotoBirth({ db, snapshot: reg, candidate: cand, name: 'ハジメ', masters: photoMasters });
+    const done = tutorialAct({ ...(saved as Snap), progress: reg.progress }, 'photoRegister');
+    expect(done.progress.tutorial?.step).toBe('finish');
+    await saveWorldSnapshot(db, done);
+    const back = ensureProgress((await loadWorldSnapshot(db, s.meta.worldId))!.snapshot, masters);
+    expect(back.progress.tutorial?.step).toBe('finish');
+    expect(back.monsters.some((m) => m.name === 'ハジメ' && m.lifeStage === 0)).toBe(true);
+    expect(countJuveniles(back)).toBe(countJuveniles(reg) + 1);
+  });
+
+  it('写真を選ばずに戻ったとき・幼年枠がいっぱいのときも、ホームの「次へ」で先へ進める', async () => {
+    const { s } = await newGame();
+    const reg = atStep(s, 'photoRegister');
+    expect(TUTORIAL_STEPS.find((x) => x.id === 'photoRegister')!.screens).toContain('home');
+    expect(tutorialNext(reg).progress.tutorial?.step).toBe('finish');
+    const adult = s.monsters.find((m) => m.centerId === s.playerCenter.centerId)!;
+    const babies = [1, 2, 3].map((i) => ({ ...adult, monsterId: `baby-${i}`, lifeStage: 0 as const }));
+    const full: Snap = { ...s, monsters: [...s.monsters, ...babies] };
+    expect(countJuveniles(full)).toBeGreaterThanOrEqual(JUVENILE_SLOT_MAX);
+    expect(tutorialText(atStep(full, 'openPhotoBirth'), 'openPhotoBirth')).toContain('幼年枠がいっぱい');
+    expect(tutorialText(atStep(full, 'photoRegister'), 'photoRegister')).toContain('枠が空いてから');
+    expect(tutorialNext(atStep(full, 'openPhotoBirth')).progress.tutorial?.step).toBe('photoRegister');
   });
 
   it('トークンの説明は、トークン制が入るまで出さない', async () => {

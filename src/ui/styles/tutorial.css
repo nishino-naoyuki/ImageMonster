@@ -100,6 +100,60 @@
   padding: 7px 14px;
   border-width: 4px;
 }
+/* 写真誕生：写真を選ぶ前後は、右のタマゴの上に置く（左の写真と下のボタンは隠さない） */
+.tut-panel.is-guide.is-photoBirth {
+  left: 636px;
+  top: 142px;
+  width: 620px;
+  max-height: 462px;
+  padding: 14px 18px;
+}
+.is-guide.is-photoBirth .tut-chapters {
+  display: none;
+}
+.is-guide.is-photoBirth .tut-title {
+  font-size: 22px;
+}
+.is-guide.is-photoBirth .tut-text {
+  font-size: 16px;
+  line-height: 1.55;
+}
+.tut-para {
+  display: block;
+}
+/* 誕生した後は、右下の血統の欄の上に小さく置き、「名前を付けて登録」と「写真で決まること」（2・3段落目）だけ見せる */
+.game-viewport:has(.s04.is-born) .tut-panel.is-photoBirth {
+  top: 364px;
+  max-height: 214px;
+  padding: 8px 14px;
+  border-width: 4px;
+}
+.game-viewport:has(.s04.is-born) .is-photoBirth .tut-face,
+.game-viewport:has(.s04.is-born) .is-photoBirth .tut-badge,
+.game-viewport:has(.s04.is-born) .is-photoBirth .tut-para:nth-child(1),
+.game-viewport:has(.s04.is-born) .is-photoBirth .tut-para:nth-child(4) {
+  display: none;
+}
+.game-viewport:has(.s04.is-born) .is-photoBirth .tut-body {
+  gap: 4px;
+}
+.game-viewport:has(.s04.is-born) .is-photoBirth .tut-title {
+  font-size: 19px;
+}
+.game-viewport:has(.s04.is-born) .is-photoBirth .tut-text {
+  font-size: 15px;
+  line-height: 1.45;
+}
+.game-viewport:has(.s04.is-born) .is-photoBirth .tut-btn {
+  min-height: 38px;
+}
+/* 解析中・ヒビが入る間は隠して、タマゴの演出を見せる */
+.game-viewport:has(.s04-egg-stage.is-analyzing) .tut-panel.is-photoBirth,
+.game-viewport:has(.s04-egg-stage.is-cracking) .tut-panel.is-photoBirth,
+.game-viewport:has(.s04-egg-stage.is-analyzing) .tut-pill.is-photoBirth,
+.game-viewport:has(.s04-egg-stage.is-cracking) .tut-pill.is-photoBirth {
+  display: none;
+}
 .tut-face {
   flex: none;
   display: flex;
@@ -210,7 +264,6 @@
 }
 .tut-text {
   margin: 0;
-  white-space: pre-line;
   font-size: 19px;
   font-weight: 700;
   line-height: 1.6;
@@ -303,7 +356,12 @@
   }
 }
 .game-viewport:has(.tut-at-openTraining) .s03-btn.is-training,
-.game-viewport:has(.tut-at-photoBirth) .s03-btn.is-birth,
+.game-viewport:has(.tut-at-openPhotoBirth) .s03-btn.is-birth,
+.game-viewport:has(.tut-at-photoRegister) .s03-btn.is-birth,
+.game-viewport:has(.tut-at-photoRegister) .s03-birth-choice:first-child,
+.game-viewport:has(.tut-at-openPhotoBirth) .s03-birth-choice:first-child,
+.game-viewport:has(.tut-at-photoRegister) .s04-pick .s04-btn:not(:disabled),
+.game-viewport:has(.tut-at-photoRegister) .s04-main-btn:not(:disabled),
 .game-viewport:has(.tut-at-openTournament) .s03-btn.is-tournament,
 .game-viewport:has(.tut-at-advanceWeek) .s03-btn.is-next,
 .game-viewport:has(.tut-at-openBreeding) .s03-btn.is-birth,
