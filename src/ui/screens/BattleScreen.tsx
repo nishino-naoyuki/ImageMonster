@@ -488,7 +488,8 @@ function FightView(props: { snapshot: Snap; masters: AppMasters; bracket: Bracke
         else stage?.playScripted('attack', d, missScript(e));
         break;
       } else if (e.type === 'dodge') {
-        stage?.playScripted('attack', d, missScript(e));
+        // 相手が射程の外へ逃げて届かなかった：よける動きは見せない
+        stage?.playScripted('attack', d, { ...missScript(e), evade: false });
         break;
       } else if (e.type === 'roar') {
         stage?.roar(d, sk?.maxRange ?? 6, e.skillName ?? 'ほうこう', !e.resisted, e.text ?? '', e.stunSec ?? 1);
@@ -513,6 +514,7 @@ function FightView(props: { snapshot: Snap; masters: AppMasters; bracket: Bracke
         stage?.popText(d, `${e.skillName ?? ''} 溜め…`);
       } else if (e.type === 'guardStance') {
         stage?.popText(d, 'ガード');
+        stage?.setGuarding(d, true);
       } else if (e.type === 'heal') {
         stage?.setHp(d, hpPct(e.side));
         stage?.popText(d, '回復');
@@ -535,6 +537,8 @@ function FightView(props: { snapshot: Snap; masters: AppMasters; bracket: Bracke
     stageRef.current?.setField([flip(v.pos[L]), flip(v.pos[R])], [v.moving[L], v.moving[R]], [v.sta[L] / Math.max(1, v.maxSta[L]), v.sta[R] / Math.max(1, v.maxSta[R])], v.gap, [v.speed[L], v.speed[R]]);
     stageRef.current?.setStatus(0, v.status[L]);
     stageRef.current?.setStatus(1, v.status[R]);
+    stageRef.current?.setGuarding(0, v.guarding[L]);
+    stageRef.current?.setGuarding(1, v.guarding[R]);
   };
 
   // 試合前の「〇〇 対 〇〇！」

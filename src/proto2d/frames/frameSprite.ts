@@ -3,7 +3,11 @@
  * 形式は docs/design/16_コマ割りアニメ素材仕様（Gemini）.md の 3 章。顔を重ねて描くのは frameAnim.ts。
  */
 
-export type FrameAction = 'walk' | 'punch' | 'shoot' | 'special';
+/**
+ * 動きの名前。dodge（回避）・guard（ガード）・hurt（のけぞり）・idle（待機）は 2026-12-17 追加
+ * （docs/design/25_回避・ガード・のけぞり・待機のコマ割りアニメプロンプト（コピペ用）.md）
+ */
+export type FrameAction = 'walk' | 'punch' | 'shoot' | 'special' | 'dodge' | 'guard' | 'hurt' | 'idle';
 
 export interface FrameActionDef {
   frames: number;
@@ -11,6 +15,18 @@ export interface FrameActionDef {
   loop?: boolean;
   hitFrame?: number;
   fireFrame?: number;
+  /** 回避：一番よけたコマ（相手の技が通り過ぎる） */
+  evadeFrame?: number;
+  /** ガード：相手の攻撃が来るまで止めて待つ構えのコマ */
+  holdFrame?: number;
+  /** のけぞり：一番のけぞるコマ（強い攻撃ではここを長く見せる） */
+  peakFrame?: number;
+  /**
+   * 絵の大きさ・高さの合わせ [倍率, 縦ずれ px]（2026-12-17 追加）。この動きの絵が walk と大きさ・足元がずれている素材を、
+   * 読み込み側で walk にそろえる：x' = centerX + (x − centerX)·倍率、y' = footY + (y + 縦ずれ − footY)·倍率。
+   * face の値はそろえたあとの（walk の）座標で書く
+   */
+  fit?: [number, number];
   hand?: [number, number][];
 }
 
@@ -59,13 +75,16 @@ export async function loadFrameSet(dir: string, speciesId: string, element: stri
   }
   const def = JSON.parse(text) as FrameSheetDef;
   const sheets: FrameSet['sheets'] = {};
-  for (const action of Object.keys(def.actions) as FrameAction[]) {
-    try {
-      sheets[action] = await loadImage(`${base}${speciesId}_${element}_${action}.png`);
-    } catch {
-      // シートが無い動きは表示しない
-    }
-  }
+  // 動きが増えて1体7枚になったので、まとめて読む（2026-12-17）
+  await Promise.all(
+    (Object.keys(def.actions) as FrameAction[]).map(async (action) => {
+      try {
+        sheets[action] = await loadImage(`${base}${speciesId}_${element}_${action}.png`);
+      } catch {
+        // シートが無い動きは表示しない（呼ぶ側は従来の表示にもどす）
+      }
+    })
+  );
   return { def, sheets };
 }
 

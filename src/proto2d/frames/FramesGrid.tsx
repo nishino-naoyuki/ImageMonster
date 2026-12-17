@@ -29,7 +29,11 @@ const ALL_PICKS: FramePick[] = [
   ...Array.from({ length: 6 }, (_, i): FramePick => ({ action: 'punch', frame: i })),
   ...Array.from({ length: 8 }, (_, i): FramePick => ({ action: 'special', frame: i }))
 ];
-const PICKS = params.has('all') ? ALL_PICKS : MAIN_PICKS;
+/** 回避・ガード・のけぞり・待機（各6コマ、2026-12-17 追加）。?grid&new で一覧 */
+const NEW_PICKS: FramePick[] = (['dodge', 'guard', 'hurt', 'idle'] as const).flatMap((action) =>
+  Array.from({ length: 6 }, (_, i): FramePick => ({ action, frame: i }))
+);
+const PICKS = params.has('new') ? NEW_PICKS : params.has('all') ? [...ALL_PICKS, ...NEW_PICKS] : MAIN_PICKS;
 
 export function FramesGrid() {
   const ref = useRef<HTMLCanvasElement>(null);

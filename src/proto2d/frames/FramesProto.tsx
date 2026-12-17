@@ -16,7 +16,12 @@ import { frameAt, type FrameAction } from './frameSprite.ts';
 const ACTIONS: { id: FrameAction; label: string }[] = [
   { id: 'walk', label: '歩き' },
   { id: 'punch', label: 'パンチ' },
-  { id: 'special', label: '必殺技' }
+  { id: 'special', label: '必殺技' },
+  // 2026-12-17 追加
+  { id: 'dodge', label: '回避' },
+  { id: 'guard', label: 'ガード' },
+  { id: 'hurt', label: 'のけぞり' },
+  { id: 'idle', label: '待機' }
 ];
 const ELEMENTS: { id: AppearanceElementId; name: string }[] = [
   { id: 'fire', name: '炎' },

@@ -1,0 +1,186 @@
+/**
+ * コマ割りアニメ素材（public/sprites/frames_gpt/）の網羅テスト（2026-12-17 追加）。
+ * - 25種族×7属性×7つの動き（歩き・パンチ・必殺技に、回避・ガード・のけぞり・待機を足したもの）の PNG がそろっているか
+ * - PNG が RGBA で、1コマの大きさが歩きと同じ（512×512）で、コマ数が JSON どおりか
+ * - {ID}.json が読めて、新しい4つの動きの定義（コマ数・時間・顔の位置）がそろっているか
+ * - 仕様に無いファイル（名前の打ち間違いなど）が置かれていないか
+ * - コマの選び方（pickFrame）：待機・回避・ガード・のけぞりを選び、素材が無ければ歩きの1コマ目にもどすか
+ *
+ * 素材は git に入っていない（OneDrive で管理、約480MB＋新しい700本）ので、フォルダが無い環境では素材の検査を飛ばす。
+ * 仕様：docs/design/25_回避・ガード・のけぞり・待機のコマ割りアニメプロンプト（コピペ用）.md、検品の結果：docs/design/26_回避ガードのけぞり待機アニメ検品報告.md
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { dodgeLead, NEW_ACTION_SKIP, pickFrame, type FrameAnim } from '../../src/proto2d/frames/frameAnim.ts';
+import type { FrameAction, FrameSheetDef } from '../../src/proto2d/frames/frameSprite.ts';
+
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const DIR = path.join(ROOT, 'public/sprites/frames_gpt');
+const HAS_SPRITES = fs.existsSync(DIR);
+
+const SPECIES = Array.from({ length: 25 }, (_, i) => String(i).padStart(2, '0'));
+const ELEMENTS = ['fire', 'water', 'grass', 'lightning', 'earth', 'light', 'dark'] as const;
+const OLD_ACTIONS = ['walk', 'punch', 'special'] as const;
+const NEW_ACTIONS = ['dodge', 'guard', 'hurt', 'idle'] as const;
+const ALL_ACTIONS = [...OLD_ACTIONS, ...NEW_ACTIONS];
+
+const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+function pngHeader(file: string): { width: number; height: number; bitDepth: number; colorType: number } | null {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const b = Buffer.alloc(26);
+    fs.readSync(fd, b, 0, 26, 0);
+    if (!b.subarray(0, 8).equals(PNG_SIG) || b.toString('ascii', 12, 16) !== 'IHDR') return null;
+    return { width: b.readUInt32BE(16), height: b.readUInt32BE(20), bitDepth: b[24]!, colorType: b[25]! };
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+const readDef = (sp: string): FrameSheetDef => JSON.parse(fs.readFileSync(path.join(DIR, sp, `${sp}.json`), 'utf8').replace(/^﻿/, '')) as FrameSheetDef;
+
+describe.skipIf(!HAS_SPRITES)('コマ割り素材（frames_gpt）がそろっている', () => {
+  it('25種族×7属性×7つの動きの PNG があり、RGBA・1コマ 512×512・コマ数が JSON どおり', () => {
+    const problems: string[] = [];
+    for (const sp of SPECIES) {
+      const def = readDef(sp);
+      for (const el of ELEMENTS) {
+        const walk = pngHeader(path.join(DIR, sp, `${sp}_${el}_walk.png`));
+        for (const a of ALL_ACTIONS) {
+          const f = `${sp}/${sp}_${el}_${a}.png`;
+          const p = path.join(DIR, f);
+          if (!fs.existsSync(p)) {
+            problems.push(`${f}: 無い`);
+            continue;
+          }
+          const h = pngHeader(p);
+          if (!h) {
+            problems.push(`${f}: PNG ではない`);
+            continue;
+          }
+          const frames = def.actions[a]?.frames ?? 0;
+          if (h.colorType !== 6 || h.bitDepth !== 8) problems.push(`${f}: RGBA 8bit でない（color type ${h.colorType}）`);
+          if (h.height !== def.cell || h.height !== walk?.height) problems.push(`${f}: 高さ ${h.height}（歩きは ${walk?.height}）`);
+          if (h.width !== frames * def.cell) problems.push(`${f}: 幅 ${h.width}（${frames}コマ×${def.cell} のはず）`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it('{ID}.json に新しい4つの動き（6コマ）と、そのコマごとの顔の位置がある', () => {
+    const problems: string[] = [];
+    for (const sp of SPECIES) {
+      const def = readDef(sp);
+      if (def.speciesId !== sp) problems.push(`${sp}.json: speciesId が ${def.speciesId}`);
+      for (const a of NEW_ACTIONS) {
+        const d = def.actions[a];
+        if (!d) {
+          problems.push(`${sp}.json: actions.${a} が無い`);
+          continue;
+        }
+        if (d.frames !== 6 || d.durations.length !== 6 || d.durations.some((x) => !(x > 0))) problems.push(`${sp}.json: actions.${a} のコマ数・時間がおかしい`);
+        const face = def.face[a];
+        if (!face || face.length !== d.frames || face.some((o) => o.length !== 3 || o.some((v) => !Number.isFinite(v)))) problems.push(`${sp}.json: face.${a} がコマ数とそろっていない`);
+        if (d.fit && !(d.fit[0] > 0.3 && d.fit[0] <= 1.5 && Math.abs(d.fit[1]) <= 100)) problems.push(`${sp}.json: actions.${a}.fit が範囲外 ${JSON.stringify(d.fit)}`);
+      }
+      if (def.actions.dodge?.evadeFrame !== 2) problems.push(`${sp}.json: dodge.evadeFrame`);
+      if (def.actions.guard?.holdFrame !== 1 || def.actions.guard?.hitFrame !== 2) problems.push(`${sp}.json: guard.holdFrame/hitFrame`);
+      if (def.actions.hurt?.hitFrame !== 0 || def.actions.hurt?.peakFrame !== 1) problems.push(`${sp}.json: hurt.hitFrame/peakFrame`);
+      if (def.actions.idle?.loop !== true) problems.push(`${sp}.json: idle.loop`);
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it('仕様に無いファイルが置かれていない（名前の打ち間違い・重複など）', () => {
+    const extra: string[] = [];
+    for (const sp of fs.readdirSync(DIR)) {
+      const d = path.join(DIR, sp);
+      if (!fs.statSync(d).isDirectory()) continue;
+      if (!SPECIES.includes(sp)) {
+        extra.push(`${sp}/`);
+        continue;
+      }
+      const ok = new Set([`${sp}.json`, ...ELEMENTS.flatMap((el) => ALL_ACTIONS.map((a) => `${sp}_${el}_${a}.png`))]);
+      for (const f of fs.readdirSync(d)) if (!ok.has(f)) extra.push(`${sp}/${f}`);
+    }
+    expect(extra).toEqual([]);
+  });
+});
+
+describe('色ずれで使わない組の一覧', () => {
+  it('どれも「種族ID_属性」の正しい組', () => {
+    for (const k of NEW_ACTION_SKIP) {
+      const [sp, el] = k.split('_');
+      expect(SPECIES).toContain(sp);
+      expect(ELEMENTS as readonly string[]).toContain(el);
+    }
+  });
+});
+
+/** テスト用のコマ割りアニメ（絵は使わないので、シートは「ある」印だけ） */
+function fakeAnim(actions: FrameAction[]): FrameAnim {
+  const defs: FrameSheetDef['actions'] = {
+    walk: { frames: 8, durations: Array(8).fill(0.09), loop: true },
+    punch: { frames: 6, durations: [0.14, 0.16, 0.09, 0.12, 0.14, 0.15], hitFrame: 2 },
+    special: { frames: 8, durations: [0.2, 0.2, 0.2, 0.25, 0.25, 0.3, 0.25, 0.25], fireFrame: 4 },
+    dodge: { frames: 6, durations: [0.06, 0.08, 0.16, 0.1, 0.1, 0.1], evadeFrame: 2 },
+    guard: { frames: 6, durations: [0.08, 0.1, 0.12, 0.12, 0.1, 0.1], holdFrame: 1, hitFrame: 2 },
+    hurt: { frames: 6, durations: [0.06, 0.12, 0.1, 0.1, 0.09, 0.08], hitFrame: 0, peakFrame: 1 },
+    idle: { frames: 6, durations: Array(6).fill(0.2), loop: true }
+  };
+  const sheets = Object.fromEntries(actions.map((a) => [a, {} as HTMLImageElement]));
+  return {
+    set: { def: { speciesId: '00', cell: 512, footY: 490, centerX: 256, actions: defs, face: {} }, sheets },
+    k: 0.64,
+    sx: 1,
+    sy: 1,
+    tx: 0,
+    ty: 0,
+    anchor512: { x: 256, y: 200 }
+  };
+}
+const NONE = { dodgeLt: null, guardHold: false, guarded: false };
+
+describe('コマの選び方（回避・ガード・のけぞり・待機）', () => {
+  const full = fakeAnim(['walk', 'punch', 'special', 'dodge', 'guard', 'hurt', 'idle']);
+  const old = fakeAnim(['walk', 'punch', 'special']);
+
+  it('立ち止まっているときは待機をくり返し、歩いているときは歩き', () => {
+    expect(pickFrame(full, 'idle', 0, false, 0.5, 3, NONE)).toEqual({ action: 'idle', frame: 2 });
+    expect(pickFrame(full, 'idle', 0, false, 1.3, 3, NONE)).toEqual({ action: 'idle', frame: 0 });
+    expect(pickFrame(full, 'idle', 0, true, 0.5, 3, NONE).action).toBe('walk');
+  });
+
+  it('回避：一番よけたコマ（evadeFrame）が、よけ始めから dodgeLead 秒後にくる', () => {
+    const lead = dodgeLead(full)!;
+    expect(lead).toBeCloseTo(0.14);
+    expect(pickFrame(full, 'idle', 0, false, 0, 3, { ...NONE, dodgeLt: lead + 0.01 })).toEqual({ action: 'dodge', frame: 2 });
+    // 回避が終わったら待機にもどる
+    expect(pickFrame(full, 'idle', 0, false, 0, 3, { ...NONE, dodgeLt: 0.61 }).action).toBe('idle');
+  });
+
+  it('ガード：構えのコマで止めて待ち、受けたら受け止めのコマから', () => {
+    expect(pickFrame(full, 'idle', 0.05, false, 0, 3, { ...NONE, guardHold: true })).toEqual({ action: 'guard', frame: 0 });
+    expect(pickFrame(full, 'idle', 5, false, 0, 3, { ...NONE, guardHold: true })).toEqual({ action: 'guard', frame: 1 });
+    expect(pickFrame(full, 'hit', 0, false, 0, 3, { ...NONE, guarded: true })).toEqual({ action: 'guard', frame: 2 });
+    expect(pickFrame(full, 'hit', 5, false, 0, 3, { ...NONE, guarded: true })).toEqual({ action: 'guard', frame: 5 });
+  });
+
+  it('のけぞり：被弾でのけぞり、強い攻撃では一番のけぞるコマを長く見せる', () => {
+    expect(pickFrame(full, 'hit', 0, false, 0, 3, NONE)).toEqual({ action: 'hurt', frame: 0 });
+    expect(pickFrame(full, 'hit', 0.1, false, 0, 3, NONE)).toEqual({ action: 'hurt', frame: 1 });
+    expect(pickFrame(full, 'hit', 0.3, false, 0, 3, NONE)).toEqual({ action: 'hurt', frame: 3 });
+    expect(pickFrame(full, 'bigHit', 0.3, false, 0, 3, NONE)).toEqual({ action: 'hurt', frame: 1 });
+  });
+
+  it('素材が無い種族・属性は、従来どおり歩きの1コマ目', () => {
+    expect(pickFrame(old, 'idle', 0, false, 0.5, 3, NONE)).toEqual({ action: 'walk', frame: 0 });
+    expect(pickFrame(old, 'idle', 0, false, 0, 3, { dodgeLt: 0.15, guardHold: true, guarded: false })).toEqual({ action: 'walk', frame: 0 });
+    expect(pickFrame(old, 'hit', 0.1, false, 0, 3, { ...NONE, guarded: true })).toEqual({ action: 'walk', frame: 0 });
+    expect(dodgeLead(old)).toBeNull();
+    // 攻撃・必殺技は今までどおり
+    expect(pickFrame(full, 'attack', 0.31, false, 0, 3, NONE)).toEqual({ action: 'punch', frame: 2 });
+  });
+});

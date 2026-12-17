@@ -333,6 +333,8 @@ export interface BattleView {
   speed: [number, number];
   /** かかっている状態異常（ダメージ系・行動系の順、かかっていなければ空） */
   status: [StatusKind[], StatusKind[]];
+  /** ガードの構えをとっている（表示のガードの構えに使う。2026-12-17 追加） */
+  guarding: [boolean, boolean];
 }
 
 export interface BattleResult {
@@ -524,7 +526,8 @@ export class BattleEngine {
       sta: [a.sta, b.sta],
       maxSta: [a.maxSta, b.maxSta],
       speed: [this.speedOf(a), this.speedOf(b)],
-      status: [this.statusOf(a), this.statusOf(b)]
+      status: [this.statusOf(a), this.statusOf(b)],
+      guarding: [a.guarding, b.guarding]
     };
   }
 

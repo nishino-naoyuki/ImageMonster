@@ -6,7 +6,7 @@ import type { AppearanceElementId } from '../core/types/appearance.ts';
 import type { MonsterSprite } from './monsterSprite.ts';
 import { cutoutFor, drawRig, pointOn, shootsFromHands, walksOnLegs, type CutoutRig, type RigPose } from './cutout/cutoutRig.ts';
 import { stageRigPose } from './cutout/cutoutMotion.ts';
-import { drawFrameAnim, facePos, loadFrameAnim, pickFrame, type FrameAnim, type FramePick } from './frames/frameAnim.ts';
+import { dodgeLead, drawFrameAnim, facePos, frameActionLength, hasFrameAction, loadFrameAnim, pickFrame, type FrameAnim, type FramePick } from './frames/frameAnim.ts';
 import {
   ACTION_LENGTH,
   IMPACTS,
@@ -106,6 +106,11 @@ export interface ScriptedAttack {
   counter?: boolean;
   /** 外れたときに出す言葉（既定は「MISS」）。カウンターの構えで受け流された技は「受け流し！」 */
   missText?: string;
+  /**
+   * 外れた技を、相手がよけて見せるか（既定 true）。相手が射程の外へ逃げて届かなかった技（エンジンの dodge）は false。
+   * よける動き（回避のコマ割り）が無い種族は従来どおり「MISS」の文字だけ（2026-12-17 追加）
+   */
+  evade?: boolean;
 }
 
 /** 属性の漢字1文字（技の属性表示用） */
@@ -198,6 +203,12 @@ interface Actor {
   frames?: FrameAnim | null;
   /** 今見せているコマ */
   framePick?: FramePick;
+  /** 回避（相手の外れた技をよける）を始めた時刻（simT）。2026-12-17 追加 */
+  dodgeStart?: number;
+  /** ガードの構えで待っている（エンジンの guarding） */
+  guarding?: boolean;
+  /** 今の被弾（hit・bigHit）をガードで受けた */
+  hitGuarded?: boolean;
   side: 0 | 1;
   facing: 1 | -1;
   homeX: number;
@@ -247,6 +258,7 @@ interface Actor {
     knock: number;
     counter: boolean;
     missText?: string;
+    evade: boolean;
   };
   /** 相手の攻撃が当たるまで待たせている移動先（ノックバック等で動いた位置を、当たった瞬間に反映する） */
   deferred?: { x: number; y: number; size: number };
@@ -556,7 +568,8 @@ export class BattleStage {
       guarded: !!r.guarded,
       knock: r.knockbackM ?? 0,
       counter: !!r.counter,
-      ...(r.missText ? { missText: r.missText } : {})
+      ...(r.missText ? { missText: r.missText } : {}),
+      evade: r.evade !== false
     };
     if (r.counter) {
       if (this.counterCam?.side !== from || this.counterCam.hitAge !== null) this.counterCam = { side: from, age: 0, hitAge: null };
@@ -890,6 +903,18 @@ export class BattleStage {
     }
   }
 
+  /**
+   * ガードの構え（エンジンの guarding）を見た目に出す（表示の左右で渡す）。2026-12-17 追加。
+   * 構えている間はガードのコマ割りの「構え」のコマで止めて待つ（素材が無い種族は何も変わらない）
+   */
+  setGuarding(side: 0 | 1, on: boolean): void {
+    const a = this.actors[side];
+    if (!a || !!a.guarding === on) return;
+    a.guarding = on;
+    // 構え始めからコマを進める（待機中に構えたとき）
+    if (on && a.action === 'idle') a.actionStart = this.simT;
+  }
+
   /** 短い文字を頭の上に出す（ガード・回復など） */
   popText(side: 0 | 1, text: string): void {
     const a = this.actors[side];
@@ -1067,6 +1092,13 @@ export class BattleStage {
       }
       // 当たり判定（時刻を跨いだら発火）
       const imps = IMPACTS[a.action];
+      // 外れる技：相手は、一番よけたコマが技の当たる時刻にくるように、少し前からよけ始める（回避のコマ割りがある種族だけ。2026-12-17）
+      const pm = a.pending;
+      if (imps && other && pm?.miss && pm.evade && pm.done === 0 && other.frames && other.action === 'idle' && other.dodgeStart === undefined) {
+        const lead = dodgeLead(other.frames);
+        const first = imps[0];
+        if (lead !== null && first && plt < first.t - lead && lt >= first.t - lead) other.dodgeStart = t;
+      }
       if (imps && other) {
         for (const imp of imps) {
           if (plt < imp.t && lt >= imp.t) this.impact(a, other, imp.power);
@@ -1075,6 +1107,7 @@ export class BattleStage {
       if (a.action === 'special') this.specialFx(a, other, lt, dt);
       if (a.action === 'shoot') this.shootFx(a, other, lt, dt);
       if (len !== null && lt >= len) this.setAction(a, 'idle');
+      if (a.dodgeStart !== undefined && (a.action !== 'idle' || !a.frames || t - a.dodgeStart >= frameActionLength(a.frames, 'dodge'))) a.dodgeStart = undefined;
       // まばたきの予定
       if (a.blinkStart === null && t >= a.nextBlink) a.blinkStart = t;
       if (a.blinkStart !== null && t - a.blinkStart > 0.16) {
@@ -1358,7 +1391,13 @@ export class BattleStage {
     // カウンターが相手の技より先に当たった：相手の技はここで止まる（結果だけその場で見せる）
     if (pend?.counter && last && to.pending) this.cutOff(to, from);
     // 逆に、カウンターを出している最中に相手の技が先に届いた（速さを上げたときなど）：カウンターの動きは止めない
-    if (to.action !== 'victory' && to.action !== 'defeat' && !to.pending?.counter) this.setAction(to, tier >= 2 ? 'bigHit' : 'hit');
+    if (to.action !== 'victory' && to.action !== 'defeat' && !to.pending?.counter) {
+      this.setAction(to, tier >= 2 ? 'bigHit' : 'hit');
+      // コマ割り：ガードで受けたらガードの「受け止め」、そうでなければのけぞり（2026-12-17）
+      to.hitGuarded = !!pend?.guarded;
+      to.guarding = false;
+      to.dodgeStart = undefined;
+    }
     // ダメージの段階で、止め・ゆれ・寄り・集中線・画面の光・スローを強くする
     if (T.hitstop) this.hitstop = [0.05, 0.1, 0.16, 0.24][tier]!;
     if (T.shake) this.shakeAmp = Math.max(this.shakeAmp, [8, 16, 26, 40][tier]!);
@@ -1797,7 +1836,9 @@ export class BattleStage {
       pose.bend -= 26 * k;
       pose.ghost = true;
     }
-    const idleW = !this.toggles.idle ? 0 : a.action === 'idle' ? 1 : a.action === 'victory' ? 0.3 : 0.35;
+    // 待機のコマ割りがあれば、息づかいは絵が受け持つので、体全体の呼吸は弱くする
+    const idleFrames = !!a.frames && a.action === 'idle' && !a.walking && hasFrameAction(a.frames, 'idle');
+    const idleW = !this.toggles.idle ? 0 : a.action === 'idle' ? (idleFrames ? 0.3 : 1) : a.action === 'victory' ? 0.3 : 0.35;
     applyIdle(pose, t, a.seed, idleW);
     if (a.walking && a.action === 'idle' && (a.frames || (a.rig && walksOnLegs(a.rig.def)))) {
       // 切り絵・コマ割り：足を交互に上げて歩く（足の動きは絵の側）。体全体はわずかに前のめりにするだけ
@@ -1838,7 +1879,26 @@ export class BattleStage {
     if (a.frames) {
       // コマ割り：体の動きはコマの絵が受け持つ。しなり（帯ずらし）はコマの絵には使わない
       pose.bend = 0;
-      a.framePick = pickFrame(a.frames, a.action, lt, !!a.walking && a.action === 'idle', t, a.moveSpeedM ?? 3);
+      const dodgeLt = a.dodgeStart !== undefined && a.action === 'idle' ? t - a.dodgeStart : null;
+      a.framePick = pickFrame(a.frames, a.action, lt, !!a.walking && a.action === 'idle', t, a.moveSpeedM ?? 3, {
+        dodgeLt,
+        // 相手のガードされる技が当たるまでは、構えのまま待つ（エンジンはもう構えを解いていることがある）
+        guardHold: !!a.guarding || !!other?.pending?.guarded,
+        guarded: !!a.hitGuarded
+      });
+      const pk = a.framePick.action;
+      if (pk === 'hurt' || pk === 'guard') {
+        // のけぞり・ガードの傾きは絵が受け持つ。体ごとの傾きは弱くし、押される距離（x）とゆれは残す
+        pose.tilt *= 0.25;
+      }
+      if (pk === 'dodge' && dodgeLt !== null) {
+        // 回避：絵はその場でよけるだけなので、体ごと少しうしろへ下がる（一番よけたコマで最大）。残像つき
+        const lead = dodgeLead(a.frames) ?? 0.14;
+        const len = frameActionLength(a.frames, 'dodge');
+        const k = dodgeLt < lead ? easeOutK(dodgeLt / Math.max(0.01, lead)) : 1 - Math.min(1, (dodgeLt - lead - 0.1) / Math.max(0.05, len - lead - 0.1));
+        pose.x -= 36 * Math.max(0, Math.min(1, k));
+        pose.ghost = this.toggles.afterimage && dodgeLt < lead + 0.12;
+      }
     } else if (a.rig) {
       // 切り絵：腕・足・頭・しっぽを動かす。上半身のしなり（bend）は胴の傾きに置き換える（帯ずらしは切り絵では継ぎ目が割れるため）
       a.rig.refreshHead();

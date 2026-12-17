@@ -3,6 +3,8 @@
  *
  * 素材：public/sprites/frames_gpt/{種族ID}/
  *   {ID}_{属性}_walk.png（8コマ）・{ID}_{属性}_punch.png（6コマ）・{ID}_{属性}_special.png（8コマ）・{ID}.json
+ *   2026-12-17 追加：_dodge（回避）・_guard（ガード）・_hurt（のけぞり）・_idle（待機）（各6コマ）。
+ *   無い種族・属性は、その場面だけ従来どおり walk の1コマ目で見せる
  *   1コマ 512×512、足の裏 y=footY、体の中心 x=centerX、右向き、顔は描かれていない。
  *
  * 描き方：コマの絵をボディ画像と同じ 800×800 の座標へ拡大して置き、その上に MonsterSprite.faceCanvas
@@ -35,6 +37,47 @@ export interface FrameAnim {
 export interface FramePick {
   action: FrameAction;
   frame: number;
+}
+
+/** 相手の技への受け方（バトル画面が決める。2026-12-17 追加） */
+export interface FrameReact {
+  /** 回避を始めてからの秒数。回避していなければ null */
+  dodgeLt: number | null;
+  /** ガードの構えで相手の攻撃を待っている */
+  guardHold: boolean;
+  /** いま受けている攻撃（hit・bigHit）はガードで受けた */
+  guarded: boolean;
+}
+
+const NO_REACT: FrameReact = { dodgeLt: null, guardHold: false, guarded: false };
+
+/** その動きの定義とシートがそろっているか（どちらかが無ければ使わない） */
+export function hasFrameAction(anim: FrameAnim, action: FrameAction): boolean {
+  return !!anim.set.def.actions[action] && !!anim.set.sheets[action];
+}
+
+/** 動きの長さ（秒） */
+export function frameActionLength(anim: FrameAnim, action: FrameAction): number {
+  return (anim.set.def.actions[action]?.durations ?? []).reduce((a, b) => a + b, 0);
+}
+
+/** 回避を始めてから、一番よけたコマ（evadeFrame）になるまでの秒数。回避の素材が無ければ null */
+export function dodgeLead(anim: FrameAnim): number | null {
+  if (!hasFrameAction(anim, 'dodge')) return null;
+  const d = anim.set.def.actions.dodge!;
+  const k = d.evadeFrame ?? 2;
+  return d.durations.slice(0, k).reduce((a, b) => a + b, 0);
+}
+
+/** durations の並びで、v 秒目のコマ番号（最後のコマで止まる） */
+function indexAt(durations: readonly number[], v: number): number {
+  let i = 0;
+  let r = Math.max(0, v);
+  while (i < durations.length - 1 && r >= (durations[i] ?? 0)) {
+    r -= durations[i] ?? 0;
+    i++;
+  }
+  return i;
 }
 
 const setCache = new Map<string, Promise<FrameSet | null>>();
@@ -74,6 +117,28 @@ function loadFireCrops(): Promise<Map<string, { src: Crop; dst: Crop }>> {
   return fireCropsP;
 }
 
+/**
+ * 回避・ガード・のけぞり・待機の素材のうち、歩きの絵と色がはっきりちがうため使わない組（種族ID_属性）。2026-12-17 の検品で決めた
+ * （docs/design/26_回避ガードのけぞり待機アニメ検品報告.md の 4 章）。立ち止まるたびに体の色が変わって見えてしまうため、
+ * この組は4つの動きとも従来の表示（歩きの1コマ目）にもどす。描き直した素材を置いたら、ここから外す
+ */
+export const NEW_ACTION_SKIP: ReadonlySet<string> = new Set([
+  // 光属性：体が白っぽい（歩きは金色）
+  '00_light', '02_light', '03_light', '05_light', '06_light', '08_light', '09_light', '10_light', '11_light', '13_light',
+  '14_light', '16_light', '17_light', '18_light', '20_light', '21_light', '22_light', '23_light', '24_light',
+  // 鳥：体の色が暗い・模様がちがう
+  '01_water', '01_grass', '01_lightning', '01_dark',
+  // 犬：水の色がくすむ
+  '04_water',
+  // 悪魔：髪の色が歩きとちがう
+  '14_water', '14_grass', '14_lightning', '14_earth', '14_dark',
+  // 有蹄類：角が茶色（歩きは属性の色）・体の色
+  '17_water', '17_grass', '17_lightning', '17_dark',
+  // プロト：結晶が青（歩きは属性の色）
+  '24_fire', '24_grass', '24_lightning', '24_earth', '24_dark'
+]);
+const NEW_ACTIONS: readonly FrameAction[] = ['dodge', 'guard', 'hurt', 'idle'];
+
 /** 種族・属性のコマ割り素材を読む。無ければ null（その種族は切り絵か1枚絵で動かす） */
 export function loadFrameSetCached(speciesId: string, element: AppearanceElementId): Promise<FrameSet | null> {
   const key = `${speciesId}_${element}`;
@@ -85,6 +150,8 @@ export function loadFrameSetCached(speciesId: string, element: AppearanceElement
         // 顔の位置の補正値があれば、JSON の face をそれで置きかえる
         const f = fix[speciesId];
         if (f) s.def.face = { ...s.def.face, ...f };
+        // 色が歩きとちがう組は、新しい4つの動きを使わない（従来の表示にもどす）
+        if (NEW_ACTION_SKIP.has(key)) for (const a of NEW_ACTIONS) delete s.sheets[a];
         return s;
       })
       .catch(() => null);
@@ -148,18 +215,20 @@ const SHOOT_SEQ: [number, number][] = [
  * @param lt 動作を始めてからの秒数
  * @param t  ステージの時刻（歩きのくり返しに使う）
  */
-export function pickFrame(anim: FrameAnim, kind: ActionKind, lt: number, walking: boolean, t: number, speedM: number): FramePick {
+export function pickFrame(
+  anim: FrameAnim,
+  kind: ActionKind,
+  lt: number,
+  walking: boolean,
+  t: number,
+  speedM: number,
+  react: FrameReact = NO_REACT
+): FramePick {
   const acts = anim.set.def.actions;
-  const timed = (action: FrameAction): FramePick => {
+  const timed = (action: FrameAction, at = lt): FramePick => {
     const d = acts[action];
-    if (!d) return { action: 'walk', frame: 0 };
-    let v = Math.max(0, lt);
-    let i = 0;
-    while (i < d.durations.length - 1 && v >= (d.durations[i] ?? 0)) {
-      v -= d.durations[i] ?? 0;
-      i++;
-    }
-    return { action, frame: i };
+    if (!d || !anim.set.sheets[action]) return { action: 'walk', frame: 0 };
+    return { action, frame: indexAt(d.durations, at) };
   };
   switch (kind) {
     case 'attack':
@@ -173,14 +242,47 @@ export function pickFrame(anim: FrameAnim, kind: ActionKind, lt: number, walking
     case 'victory':
       // 両腕を広げたコマ（必殺技の1コマ目）で勝ちほこる
       return { action: 'special', frame: 1 };
+    case 'hit':
+    case 'bigHit': {
+      // ガードで受けた：受け止めたコマ（hitFrame）から、こらえて構えをとくまで
+      if (react.guarded && hasFrameAction(anim, 'guard')) {
+        const d = acts.guard!;
+        const from = d.hitFrame ?? 2;
+        return { action: 'guard', frame: Math.min(d.frames - 1, from + indexAt(d.durations.slice(from), lt)) };
+      }
+      if (hasFrameAction(anim, 'hurt')) {
+        const d = acts.hurt!;
+        if (kind === 'bigHit') {
+          // 強い攻撃でひるんだ：一番のけぞるコマとその次を長く見せる（のけぞり全体 0.95 秒に合わせる）
+          const p = d.peakFrame ?? 1;
+          const dur = d.durations.map((x, i) => (i === p || i === p + 1 ? x + 0.2 : x));
+          return { action: 'hurt', frame: indexAt(dur, lt) };
+        }
+        return timed('hurt');
+      }
+      return { action: 'walk', frame: 0 };
+    }
     default:
       break;
   }
-  if (walking && kind === 'idle' && acts.walk) {
+  if (kind !== 'idle') return { action: 'walk', frame: 0 };
+  // 相手の技をよける（一番よけたコマが、相手の技の当たる時刻にくる）
+  if (react.dodgeLt !== null && hasFrameAction(anim, 'dodge') && react.dodgeLt < frameActionLength(anim, 'dodge')) {
+    return timed('dodge', react.dodgeLt);
+  }
+  // ガードの構え：構えのコマ（holdFrame）まで進めて、相手の攻撃が来るまで止めて待つ
+  if (react.guardHold && hasFrameAction(anim, 'guard')) {
+    const d = acts.guard!;
+    const hold = d.holdFrame ?? 1;
+    return { action: 'guard', frame: Math.min(hold, indexAt(d.durations, lt)) };
+  }
+  if (walking && acts.walk) {
     // 速い個体は足をすばやく、遅い個体はゆっくり運ぶ
     const rate = Math.max(0.6, Math.min(1.8, speedM / 3));
     return { action: 'walk', frame: frameAt(acts.walk, t * rate) };
   }
+  // 立ち止まって相手と向き合う：待機をくり返す
+  if (hasFrameAction(anim, 'idle')) return { action: 'idle', frame: frameAt(acts.idle!, t) };
   return { action: 'walk', frame: 0 };
 }
 
@@ -200,6 +302,13 @@ export function drawFrameAnim(
   const cell = def.cell;
   ctx.save();
   ctx.transform(anim.sx, 0, 0, anim.sy, anim.tx, anim.ty);
+  const fit = def.actions[pick.action]?.fit;
+  if (fit) {
+    // 大きさ・足元が walk とずれている素材を walk にそろえる（frameSprite.ts の fit）
+    const [s, dy] = fit;
+    ctx.translate(def.centerX * (1 - s), def.footY * (1 - s) + dy * s);
+    ctx.scale(s, s);
+  }
   ctx.drawImage(sheet, pick.frame * cell, 0, cell, cell, 0, 0, cell, cell);
   ctx.restore();
   if (!face) return;
