@@ -27,6 +27,11 @@ export interface FrameActionDef {
    * face の値はそろえたあとの（walk の）座標で書く
    */
   fit?: [number, number];
+  /**
+   * 顔パーツを描かないコマの番号（2026-12-17 追加）。ガードで腕・花びら・殻などが顔を覆うコマのように、
+   * 絵の上に顔を重ねると不自然になるコマに使う
+   */
+  noFace?: number[];
   hand?: [number, number][];
 }
 

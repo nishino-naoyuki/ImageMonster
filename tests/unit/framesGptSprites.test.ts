@@ -5,15 +5,17 @@
  * - {ID}.json が読めて、新しい4つの動きの定義（コマ数・時間・顔の位置）がそろっているか
  * - 仕様に無いファイル（名前の打ち間違いなど）が置かれていないか
  * - コマの選び方（pickFrame）：待機・回避・ガード・のけぞりを選び、素材が無ければ歩きの1コマ目にもどすか
+ * - 顔を描かないコマ（noFace）と、顔の傾き・位置の直し（2026-12-17 オーナー指摘の修正。検品報告 26 の 8 章）
  *
  * 素材は git に入っていない（OneDrive で管理、約480MB＋新しい700本）ので、フォルダが無い環境では素材の検査を飛ばす。
  * 仕様：docs/design/25_回避・ガード・のけぞり・待機のコマ割りアニメプロンプト（コピペ用）.md、検品の結果：docs/design/26_回避ガードのけぞり待機アニメ検品報告.md
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { dodgeLead, NEW_ACTION_SKIP, pickFrame, type FrameAnim } from '../../src/proto2d/frames/frameAnim.ts';
+import { dodgeLead, NEW_ACTION_SKIP, pickFrame, showsFace, type FrameAnim } from '../../src/proto2d/frames/frameAnim.ts';
 import type { FrameAction, FrameSheetDef } from '../../src/proto2d/frames/frameSprite.ts';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -37,6 +39,45 @@ function pngHeader(file: string): { width: number; height: number; bitDepth: num
   } finally {
     fs.closeSync(fd);
   }
+}
+/** RGBA 8bit・インターレース無しの PNG を読む（テスト用の最小限） */
+function decodeRgba(file: string): { width: number; height: number; data: Uint8Array } {
+  const b = fs.readFileSync(file);
+  const h = pngHeader(file)!;
+  if (h.bitDepth !== 8 || h.colorType !== 6) throw new Error(`RGBA 8bit ではない: ${file}`);
+  const idat: Buffer[] = [];
+  for (let p = 8; p < b.length; ) {
+    const len = b.readUInt32BE(p);
+    const type = b.toString('ascii', p + 4, p + 8);
+    if (type === 'IDAT') idat.push(b.subarray(p + 8, p + 8 + len));
+    p += 12 + len;
+  }
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const { width: w, height: hh } = h;
+  const stride = w * 4;
+  const data = new Uint8Array(stride * hh);
+  for (let y = 0; y < hh; y++) {
+    const ft = raw[y * (stride + 1)]!;
+    const src = y * (stride + 1) + 1;
+    const o = y * stride;
+    for (let x = 0; x < stride; x++) {
+      const a = x >= 4 ? data[o + x - 4]! : 0;
+      const up = y > 0 ? data[o - stride + x]! : 0;
+      const c = y > 0 && x >= 4 ? data[o - stride + x - 4]! : 0;
+      const v = raw[src + x]!;
+      let r = v;
+      if (ft === 1) r = v + a;
+      else if (ft === 2) r = v + up;
+      else if (ft === 3) r = v + ((a + up) >> 1);
+      else if (ft === 4) {
+        const pp = a + up - c;
+        const pa = Math.abs(pp - a), pb = Math.abs(pp - up), pc = Math.abs(pp - c);
+        r = v + (pa <= pb && pa <= pc ? a : pb <= pc ? up : c);
+      }
+      data[o + x] = r & 255;
+    }
+  }
+  return { width: w, height: hh, data };
 }
 const readDef = (sp: string): FrameSheetDef => JSON.parse(fs.readFileSync(path.join(DIR, sp, `${sp}.json`), 'utf8').replace(/^﻿/, '')) as FrameSheetDef;
 
@@ -89,8 +130,55 @@ describe.skipIf(!HAS_SPRITES)('コマ割り素材（frames_gpt）がそろって
       if (def.actions.guard?.holdFrame !== 1 || def.actions.guard?.hitFrame !== 2) problems.push(`${sp}.json: guard.holdFrame/hitFrame`);
       if (def.actions.hurt?.hitFrame !== 0 || def.actions.hurt?.peakFrame !== 1) problems.push(`${sp}.json: hurt.hitFrame/peakFrame`);
       if (def.actions.idle?.loop !== true) problems.push(`${sp}.json: idle.loop`);
+      for (const [a, d] of Object.entries(def.actions)) {
+        if (d?.noFace && d.noFace.some((i) => !Number.isInteger(i) || i < 0 || i >= d.frames)) problems.push(`${sp}.json: actions.${a}.noFace のコマ番号が範囲外`);
+      }
     }
     expect(problems).toEqual([]);
+  });
+
+  it('オーナー指摘の修正：ガードで顔が隠れる種族は顔を描かず、待機の顔は傾けない', () => {
+    // ゴーレム・植物・機械・ゴースト・機獣のガードは、腕・花びら・殻などが顔を覆う 1〜3 コマ目で顔を描かない
+    for (const sp of ['06', '11', '12', '13', '21']) expect(readDef(sp).actions.guard?.noFace, sp).toEqual([1, 2, 3]);
+    // 軟体・蛇・機械・機獣の待機は、顔を回さない（傾いて見えるため）
+    for (const sp of ['08', '09', '12', '21']) expect(readDef(sp).face.idle?.map((o) => o[2]), sp).toEqual([0, 0, 0, 0, 0, 0]);
+    // サル・植物・機械・ゴーストは新しい動きの絵が walk より 1〜2 割小さいので、大きさを合わせる
+    for (const sp of ['03', '11', '12', '13']) for (const a of NEW_ACTIONS) expect(readDef(sp).actions[a]?.fit?.[0], `${sp} ${a}`).toBeGreaterThan(1.05);
+  });
+
+  it('ゴースト（13）の回避に白いふちが無い', () => {
+    // 輪郭（不透明で 2px 先が透明）の画素のうち白っぽいものの割合。元の絵は 9 割をこえていた（ほかの絵は 1 割未満）
+    for (const el of ELEMENTS) {
+      const img = decodeRgba(path.join(DIR, '13', `13_${el}_dodge.png`));
+      const W = img.width;
+      const A = (x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= 512 ? 0 : img.data[(y * W + x) * 4 + 3]!);
+      for (let k = 0; k < 6; k++) {
+        let edge = 0;
+        let white = 0;
+        for (let y = 0; y < 512; y++) for (let x = k * 512; x < (k + 1) * 512; x++) {
+          if (A(x, y) < 200 || (A(x - 2, y) > 20 && A(x + 2, y) > 20 && A(x, y - 2) > 20 && A(x, y + 2) > 20)) continue;
+          edge++;
+          const q = (y * W + x) * 4;
+          if (img.data[q]! > 225 && img.data[q + 1]! > 225 && img.data[q + 2]! > 225) white++;
+        }
+        expect(white / edge, `${el} ${k}`).toBeLessThan(0.1);
+      }
+    }
+  });
+
+  it('昆虫（07）のガードの 0・5 コマ目は、左の殻の中が抜けていない', () => {
+    // 左の殻のまん中（コマ px で x 100〜170、y 240〜330）の不透明な画素を数える。
+    // 抜けていた元の絵では 0・5 コマ目が 4 コマ目（殻がそろっている）の 1 割ほどしかなかった
+    for (const el of ELEMENTS) {
+      const img = decodeRgba(path.join(DIR, '07', `07_${el}_guard.png`));
+      const shellOpaque = (frame: number) => {
+        let n = 0;
+        for (let y = 240; y < 330; y++) for (let x = 100; x < 170; x++) if (img.data[(y * img.width + frame * 512 + x) * 4 + 3]! > 128) n++;
+        return n;
+      };
+      const ref = shellOpaque(4);
+      for (const f of [0, 5]) expect(shellOpaque(f) / ref, `${el} ${f}`).toBeGreaterThan(0.5);
+    }
   });
 
   it('仕様に無いファイルが置かれていない（名前の打ち間違い・重複など）', () => {
@@ -142,6 +230,17 @@ function fakeAnim(actions: FrameAction[]): FrameAnim {
   };
 }
 const NONE = { dodgeLt: null, guardHold: false, guarded: false };
+
+describe('顔を描かないコマ（noFace）', () => {
+  it('noFace に入っているコマだけ顔を描かない', () => {
+    const anim = fakeAnim(['walk', 'guard']);
+    anim.set.def.actions.guard!.noFace = [1, 2, 3];
+    expect(showsFace(anim, { action: 'guard', frame: 0 })).toBe(true);
+    expect(showsFace(anim, { action: 'guard', frame: 2 })).toBe(false);
+    expect(showsFace(anim, { action: 'guard', frame: 4 })).toBe(true);
+    expect(showsFace(anim, { action: 'walk', frame: 2 })).toBe(true);
+  });
+});
 
 describe('コマの選び方（回避・ガード・のけぞり・待機）', () => {
   const full = fakeAnim(['walk', 'punch', 'special', 'dodge', 'guard', 'hurt', 'idle']);
