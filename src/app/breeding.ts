@@ -124,6 +124,23 @@ export function sireOptions(s: Snap, masters: BreedingMasters, districtName: (id
   return [...own, ...ext];
 }
 
+/**
+ * 交配画面で最初に選んでおく父。そのまま種付けしても所持金がなくならないようにする（DEC-20261217-03）。
+ * 1) 配合できる自牧場の父（無料） 2) 配合料が所持金の半分以内で一番高い（＝評価の高い）父
+ * 3) 払える中で一番安い父 4) 払える父がいなければ一覧の先頭（画面で「お金が足りません」と出す）
+ */
+export function defaultSireKey(sires: SireOption[], mil: number): string | null {
+  const usable = sires.filter((x) => !x.note);
+  const byFee = [...usable].sort((a, b) => a.fee - b.fee);
+  const pick =
+    usable.find((x) => !x.external) ??
+    byFee.filter((x) => x.fee <= mil / 2).at(-1) ??
+    byFee.find((x) => x.fee <= mil) ??
+    usable[0] ??
+    sires[0];
+  return pick?.key ?? null;
+}
+
 export function damOptions(s: Snap): { monster: MonsterEntity; note: string | null }[] {
   const day = s.meta.currentDay;
   return s.monsters

@@ -41,7 +41,8 @@ const masters: GameMasters = { calendar, regions, species: photoMasters.species,
 
 async function newWorld(): Promise<Snap> {
   const db = new ImamonDatabase(`imamon_cycle_${Date.now()}_${Math.random().toString(36).slice(2)}`);
-  const world = await startNewGame({ db, regions, input: { playerName: 'ナオ', centerName: 'イマモン牧場', districtId: 'D13' }, seed: 11 });
+  // 1月からの規則を見るテストなので、開始日（既定は4月1日）を1月1日にする
+  const world = await startNewGame({ db, regions, input: { playerName: 'ナオ', centerName: 'イマモン牧場', districtId: 'D13' }, seed: 11, startDay: 0 });
   return ensureProgress(world, masters);
 }
 

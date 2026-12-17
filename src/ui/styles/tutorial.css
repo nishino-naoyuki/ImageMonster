@@ -1,0 +1,209 @@
+/* チュートリアルの案内パネル（TutorialGuide）。1280×720 の舞台の上に置く。
+   モーダル（s03:60、g-modal:80）より下、画面の部品（40・50）より上 */
+.tut-panel {
+  position: absolute;
+  z-index: 55;
+  display: flex;
+  gap: 14px;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  background: #16264a;
+  border: 4px solid #ffd426;
+  border-radius: 20px;
+  box-shadow: 0 6px 0 #0f1b33;
+  color: #ffffff;
+}
+.tut-panel.is-home {
+  left: 290px;
+  bottom: 128px;
+  width: 700px;
+}
+/* 左のモンスター一覧の空きに縦長で置く */
+.tut-panel.is-training {
+  left: 12px;
+  bottom: 14px;
+  width: 262px;
+  flex-direction: column;
+  gap: 8px;
+}
+/* カレンダーの下の方（先の月）に重ねる */
+.tut-panel.is-tournament {
+  left: 24px;
+  bottom: 18px;
+  width: 640px;
+}
+/* 「種付けする」ボタンの下の空きに、横長で低く置く */
+.tut-panel.is-breeding {
+  left: 24px;
+  bottom: 8px;
+  width: 860px;
+  padding: 7px 14px;
+}
+.tut-face {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 900;
+}
+.tut-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tut-chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 900;
+}
+.tut-chapters li {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #263d6e;
+  color: #b9c7e6;
+}
+.tut-chapters li.is-done {
+  background: #7ed957;
+  color: #0f1b33;
+}
+.tut-chapters li.is-now {
+  background: #ffd426;
+  color: #0f1b33;
+}
+.is-breeding .tut-face {
+  display: none;
+}
+.is-breeding .tut-body {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 3px 12px;
+}
+.is-breeding .tut-text {
+  grid-column: 1 / 3;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.is-breeding .tut-actions {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+.tut-title {
+  margin: 0;
+  color: #ffe066;
+  font-size: 20px;
+}
+.tut-text {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.tut-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tut-btn {
+  min-height: 44px;
+  padding: 4px 18px;
+  border: 3px solid #0f1b33;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #0f1b33;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  box-shadow: 0 3px 0 #0f1b33;
+  cursor: pointer;
+}
+.tut-btn.is-quiet {
+  padding: 4px 10px;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: #b9c7e6;
+  font-size: 14px;
+}
+.tut-btn.is-primary {
+  background: linear-gradient(180deg, #ffe066 0%, #ffc21a 100%);
+}
+.tut-btn:active {
+  transform: translateY(2px);
+}
+.is-training .tut-btn {
+  padding: 4px 8px;
+}
+.tut-pill {
+  position: absolute;
+  z-index: 55;
+  left: 16px;
+  bottom: 14px;
+  min-height: 44px;
+  padding: 4px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 3px solid #ffd426;
+  border-radius: 999px;
+  background: #16264a;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.tut-pill b {
+  color: #ffe066;
+}
+.tut-pill.is-home {
+  bottom: 128px;
+}
+
+/* 押してほしいボタンを光らせる */
+@keyframes tut-pulse {
+  0%,
+  100% {
+    outline-color: #ffffff;
+    outline-offset: 2px;
+  }
+  50% {
+    outline-color: #ff3d7f;
+    outline-offset: 6px;
+  }
+}
+.game-viewport:has(.tut-at-openTraining) .s03-btn.is-training,
+.game-viewport:has(.tut-at-openTournament) .s03-btn.is-tournament,
+.game-viewport:has(.tut-at-advanceWeek) .s03-btn.is-next,
+.game-viewport:has(.tut-at-openBreeding) .s03-btn.is-birth,
+.game-viewport:has(.tut-at-openBreeding) .s03-birth-choice:last-child,
+.game-viewport:has(.tut-at-choosePlan) .g-intensity,
+.game-viewport:has(.tut-at-openTournament) .g-head .g-btn.is-primary,
+.game-viewport:has(.tut-at-enterTournament) .t-entry-btn {
+  outline: 5px solid #ff3d7f;
+  animation: tut-pulse 1.1s ease-in-out infinite;
+}
+.game-viewport:has(.tut-at-choosePlan) .g-intensity {
+  outline-width: 3px;
+  border-radius: 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-viewport .s03-btn,
+  .game-viewport .s03-birth-choice,
+  .game-viewport .g-intensity,
+  .game-viewport .g-btn {
+    animation: none !important;
+  }
+}

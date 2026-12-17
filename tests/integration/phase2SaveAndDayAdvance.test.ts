@@ -54,6 +54,7 @@ describe('Phase 2 Integration: Dexie Save/Load, Backup Recovery, Slot Isolation 
     const dayAuth = new LocalDayAdvanceAuthority();
 
     const initial = await createNewWorld({
+      startDay: 0,
       db,
       slotName: 'テスト箱庭A',
       centerName: 'エドキア牧場',

@@ -303,9 +303,14 @@
   gap: 12px;
   padding: 20px 24px;
   background: #16264a;
+  /* ホーム（文字色が濃紺）の上に出しても読めるように、文字色をここで決める */
+  color: #ffffff;
   border: 4px solid #ffd426;
   border-radius: 20px;
   box-shadow: 0 8px 0 #0f1b33;
+}
+.g-modal button.g-panel {
+  color: inherit;
 }
 .g-modal h2 {
   margin: 0;

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'preact/hooks';
-import { damOptions, executeBreeding, juvenileSlotsUsed, pedigreeLookup, previewPair, sireOptions, type SireOption } from '../../app/breeding.ts';
+import { damOptions, defaultSireKey, executeBreeding, juvenileSlotsUsed, pedigreeLookup, previewPair, sireOptions, type SireOption } from '../../app/breeding.ts';
 import { birthDateLabel, breedingSeasonNote } from '../../core/game/breedingCycle.ts';
 import { CONSTITUTION_LABEL } from '../../app/photoBirth.ts';
 import type { BreedingMasters } from '../../core/genetics/breedingService.ts';
@@ -25,7 +25,7 @@ export function BreedingScreen(props: { snapshot: Snap; masters: AppMasters; onB
   const bm: BreedingMasters = masters;
   const sires = useMemo(() => sireOptions(s, bm, (id) => districtName(masters.regions, id)), [s]);
   const dams = damOptions(s);
-  const [sireKey, setSireKey] = useState<string | null>(sires.find((x) => !x.note)?.key ?? sires[0]?.key ?? null);
+  const [sireKey, setSireKey] = useState<string | null>(() => defaultSireKey(sires, s.meta.playerMil));
   const [damId, setDamId] = useState<string | null>(dams.find((x) => !x.note)?.monster.monsterId ?? dams[0]?.monster.monsterId ?? null);
   const [childName, setChildName] = useState('');
   const [msg, setMsg] = useState<{ title: string; text: string } | null>(null);
@@ -116,6 +116,9 @@ export function BreedingScreen(props: { snapshot: Snap; masters: AppMasters; onB
             <h3>牧場長のアドバイス</h3>
             <div style={{ fontSize: '15px', lineHeight: 1.6 }}>{advice}</div>
             {seasonNote && <div class="g-warn" style={{ fontSize: '15px', marginTop: '4px' }}>{seasonNote}</div>}
+            {sire && sire.fee > s.meta.playerMil && (
+              <div class="g-warn" style={{ fontSize: '15px', marginTop: '4px' }}>お金が足りません（配合料 {fmtMil(sire.fee)}・所持金 {fmtMil(s.meta.playerMil)}）</div>
+            )}
             {pregnancies.length > 0 && (
               <div style={{ fontSize: '14px', marginTop: '6px' }}>
                 {pregnancies.map((p) => (

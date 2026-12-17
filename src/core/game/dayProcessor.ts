@@ -31,6 +31,7 @@ import {
 import { autoEquip, INITIAL_SKILL_IDS, skillById, skillLearnChance, skillLearnDays } from './skills.ts';
 import type { ArchiveRecord, DailyPlan, GameProgress } from './state.ts';
 import { absWeekOf, hashSeed, isTournamentDay, progenyPoints, weekInfo, type Bracket } from './tournament.ts';
+import { defaultTutorial } from './tutorial.ts';
 import { equippedGoodsDef, resolveTournamentDay, type DayTournamentContext, type PlayerTournamentResult } from './tournamentDay.ts';
 
 export interface GameMasters {
@@ -58,7 +59,8 @@ function normalizeMonster(m: MonsterEntity): MonsterEntity {
 export function ensureProgress(snapshot: WorldSnapshot, masters: GameMasters): Snap {
   const monsters = snapshot.monsters.map(normalizeMonster);
   if (snapshot.progress) {
-    const p = snapshot.progress;
+    // 旧セーブ：途中のゲームにチュートリアルは出さない
+    const p = snapshot.progress.tutorial ? snapshot.progress : { ...snapshot.progress, tutorial: defaultTutorial() };
     // 旧セーブ：CPU の出産予定が無ければ用意する（今年の3月最終週より前のときだけ）
     if (p.cpuBirths === undefined) {
       return { ...snapshot, monsters, progress: { ...p, cpuBirths: initialCpuBirths(p.cpu, snapshot.meta.currentDay) } };
@@ -67,7 +69,21 @@ export function ensureProgress(snapshot: WorldSnapshot, masters: GameMasters): S
   }
   const day = snapshot.meta.currentDay;
   const rng = new Mulberry32Rng(hashSeed(snapshot.meta.worldId, 'cpu-world'));
-  const { cpu, seq } = initCpuWorld({ rng, regions: masters.regions, species: masters.species, today: day });
+  const init = initCpuWorld({ rng, regions: masters.regions, species: masters.species, today: day });
+  // 今年の3月最終週を過ぎて始まる（4月1日開始）ときは、その週に生まれたはずの CPU の子を最初から幼年として置く。
+  // 置かないと、翌年の1月に1歳になる CPU がいなくなり、全国の現役が減ってしまう
+  const birthDay = Math.floor(day / DAYS_PER_YEAR) * DAYS_PER_YEAR + BIRTH_DAY_IN_YEAR;
+  const { cpu, seq } =
+    day > birthDay
+      ? spawnCpuBirths({
+          rng: new Mulberry32Rng(hashSeed(snapshot.meta.worldId, 'cpu-birth-init')),
+          cpu: init.cpu,
+          seq: init.seq,
+          counts: estimateCpuRetirements(init.cpu, day),
+          species: masters.species,
+          today: birthDay
+        })
+      : init;
   const careers: GameProgress['careers'] = {};
   for (const m of monsters) careers[m.monsterId] = emptyCareer();
   const progress: GameProgress = {
@@ -97,7 +113,8 @@ export function ensureProgress(snapshot: WorldSnapshot, masters: GameMasters): S
     mediaFirst: {},
     lastMonthlyDay: day,
     pregnancies: [],
-    cpuBirths: initialCpuBirths(cpu, day)
+    cpuBirths: initialCpuBirths(cpu, day),
+    tutorial: defaultTutorial()
   };
   const s: Snap = { ...snapshot, monsters, progress };
   return { ...s, progress: { ...progress, census: buildCensus(s, Math.floor(day / DAYS_PER_YEAR) + 1) } };

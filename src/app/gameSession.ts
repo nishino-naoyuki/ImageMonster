@@ -46,8 +46,10 @@ export async function startNewGame(params: {
   regions: RegionsDistrictsMaster;
   input: NewGameInput;
   seed?: number;
+  /** 開始日（通算日）。省略時は1年目の4月1日（GAME_START_DAY） */
+  startDay?: number;
 }): Promise<WorldSnapshot> {
-  const { db, regions, input, seed } = params;
+  const { db, regions, input, seed, startDay } = params;
   if (!canDecideNewGame(regions, input)) {
     throw new Error('プレイヤー名・施設名・活動拠点（地区）をすべて決めてください');
   }
@@ -61,7 +63,8 @@ export async function startNewGame(params: {
     playerName,
     areaId: found.district.id,
     districtName: found.district.name,
-    ...(seed !== undefined ? { seed } : {})
+    ...(seed !== undefined ? { seed } : {}),
+    ...(startDay !== undefined ? { startDay } : {})
   });
 }
 

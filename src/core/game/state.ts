@@ -4,6 +4,7 @@
  */
 import type { GrowthType, MonsterEntity, StatTuple8 } from '../types/monster.ts';
 import type { Intensity, SponsorTier } from './rules.ts';
+import type { TutorialState } from './tutorial.ts';
 
 /** 成績の記録1件（直近50週ランキング用）。w=通算週、p=ポイント×10、m=賞金、e=ポイント対象大会か */
 export interface ResultEntry {
@@ -232,4 +233,6 @@ export interface GameProgress {
   debugEvent?: string;
   /** ゲーム開始イベントで譲ってもらった子と、譲ってくれた人（イベント画面 EV-G01 で見せる）。旧データには無い */
   starterGift?: { monsterId: string; giver: string };
+  /** チュートリアルの進行（tutorial.ts）。旧データには無い（ensureProgress が「出さない」状態を補う） */
+  tutorial?: TutorialState;
 }
