@@ -12,6 +12,7 @@
  * 位置合わせの計算は src/proto2d/frames/frameAnim.ts の loadFrameAnim と同じ（バトル側のファイルは変えない）。
  */
 import { isPartPaired } from '../../core/appearance/appearanceGenetics.ts';
+import { withFaceLayoutFix } from '../../core/appearance/faceLayoutFix.ts';
 import type {
   AppearancePartCategory,
   BodyAssetDef,
@@ -135,6 +136,8 @@ export function loadWalkerSheet(
   bodies: BodyAssetDef[],
   commonParts: Record<string, CommonPartDef>
 ): Promise<WalkerSheet | null> {
+  // 顔の置き場所の直し（古いセーブのモンスターにも効かせる）
+  appearance = withFaceLayoutFix(appearance);
   const key = appearanceKey(appearance);
   let p = sheetCache.get(key);
   if (!p) {

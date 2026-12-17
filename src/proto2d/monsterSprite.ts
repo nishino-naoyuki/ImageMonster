@@ -4,6 +4,7 @@
  * 素材の追加はしない（ボディ175枚・共通顔パーツのみで動く）。
  */
 import { isPartPaired } from '../core/appearance/appearanceGenetics.ts';
+import { withFaceLayoutFix } from '../core/appearance/faceLayoutFix.ts';
 import type {
   AppearancePartCategory,
   BodyAssetDef,
@@ -119,7 +120,9 @@ export class MonsterSprite {
     bodies: BodyAssetDef[];
     commonParts: Record<string, CommonPartDef>;
   }): Promise<MonsterSprite> {
-    const { snapshot, bodies, commonParts } = params;
+    const { bodies, commonParts } = params;
+    // 顔の置き場所の直し（古いセーブのモンスターにも効かせる。core/appearance/faceLayoutFix.ts）
+    const snapshot = withFaceLayoutFix(params.snapshot);
     const body = bodies.find((b) => b.speciesId === snapshot.speciesId && b.element === snapshot.element);
     if (!body) throw new Error(`ボディ素材がありません: ${snapshot.speciesId}_${snapshot.element}`);
     const bodyImg = await loadImage(ASSET_BASE + body.file);

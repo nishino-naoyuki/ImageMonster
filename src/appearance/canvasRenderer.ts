@@ -1,4 +1,5 @@
 import { isPartPaired } from '../core/appearance/appearanceGenetics.ts';
+import { withFaceLayoutFix } from '../core/appearance/faceLayoutFix.ts';
 import type {
   AppearancePartCategory,
   BodyAssetDef,
@@ -37,7 +38,9 @@ export async function renderMonsterAppearance(params: {
   commonParts: Record<string, CommonPartDef>;
   assetBaseUrl?: string;
 }): Promise<void> {
-  const { canvas, snapshot, body, commonParts, assetBaseUrl = '/assets/appearance/' } = params;
+  const { canvas, body, commonParts, assetBaseUrl = '/assets/appearance/' } = params;
+  // 顔の置き場所の直し（古いセーブのモンスターにも効かせる）
+  const snapshot = withFaceLayoutFix(params.snapshot);
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
