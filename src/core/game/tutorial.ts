@@ -1,7 +1,7 @@
 /**
  * チュートリアルの進行（画面を持たない純粋なロジック）。
  * 新規ゲームの開始時にだけ始まり、実際の画面を順番に案内する：
- *   育成 → 大会 → 1週進める → 種付け → 出産の時期
+ *   育成 → 大会 → 1週進める → 種付け → 出産の時期 → 写真から誕生
  * - 進行状態は GameProgress.tutorial に保存する。旧セーブには ensureProgress が「出さない」状態を補う。
  * - 操作を待つステップ（waitFor）は、プレイヤーがその操作をすると自動で次へ進む。
  *   操作できないとき（怪我・繁殖メスを買わなかった等）に止まらないよう、どのステップも「次へ」で進められる。
@@ -10,6 +10,9 @@
 import type { Snap } from './dayProcessor.ts';
 import { birthDateLabel, dueDayFor, isBreedingSeason } from './breedingCycle.ts';
 import { DAYS_PER_WEEK } from './rules.ts';
+
+/** 写真誕生の幼年枠（app/photoBirth.ts の JUVENILE_SLOT_MAX と同じ。core から app は読めないので値だけ持つ） */
+const JUVENILE_SLOT_MAX = 3;
 
 export type TutorialStepId =
   | 'welcome'
@@ -21,6 +24,7 @@ export type TutorialStepId =
   | 'openBreeding'
   | 'breed'
   | 'birth'
+  | 'photoBirth'
   | 'finish';
 
 /** チュートリアルが見ているプレイヤーの操作 */
@@ -39,8 +43,8 @@ export interface TutorialState {
 
 export interface TutorialStep {
   id: TutorialStepId;
-  /** 大きな区切り（1〜4）。あいさつ・おわりは 0 */
-  chapter: 0 | 1 | 2 | 3 | 4;
+  /** 大きな区切り（1〜5）。あいさつ・おわりは 0 */
+  chapter: 0 | 1 | 2 | 3 | 4 | 5;
   /** 案内を出す画面。ほかの画面にいるときは goTo を出す */
   screens: readonly TutorialScreen[];
   /** 話す人：1 トレーナー／2 牧場長 */
@@ -62,6 +66,7 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
   { id: 'openBreeding', chapter: 4, screens: ['home'], speaker: 2, title: '種付け：画面を開く', waitFor: 'openBreeding', goTo: 'ホームの「誕生」→「交配」を開いてください' },
   { id: 'breed', chapter: 4, screens: ['breeding'], speaker: 2, title: '種付け：父と母を選ぶ', waitFor: 'breed', goTo: 'ホームの「誕生」→「交配」を開いてください' },
   { id: 'birth', chapter: 4, screens: ['home', 'breeding'], speaker: 2, title: '出産の時期', goTo: 'ホームに戻ってください' },
+  { id: 'photoBirth', chapter: 5, screens: ['home', 'breeding'], speaker: 2, title: '写真から誕生', goTo: 'ホームに戻ってください' },
   { id: 'finish', chapter: 0, screens: ['home', 'breeding'], speaker: 1, title: 'チュートリアルはここまで！', goTo: 'ホームに戻ってください' }
 ];
 
@@ -140,7 +145,7 @@ export function tutorialHoldsHomeEvents(s: Snap): boolean {
  */
 export const WEEK_TOKEN_COST: number | null = null;
 
-/** ステップの説明文（箱庭の状態で変わる） */
+/** ステップの説明文（箱庭の状態で変わる）。\n は段落の区切り（画面では改行して見せる） */
 export function tutorialText(s: Snap, id: TutorialStepId, tokenCost: number | null = WEEK_TOKEN_COST): string {
   const day = s.meta.currentDay;
   const inSeason = isBreedingSeason(day);
@@ -148,7 +153,7 @@ export function tutorialText(s: Snap, id: TutorialStepId, tokenCost: number | nu
   const hasDam = s.monsters.some((m) => m.lifeStage === 2 && m.sex === 1);
   switch (id) {
     case 'welcome':
-      return '今日からよろしくお願いします！ 牧場の1年を、実際に動かしながら案内しますね。育成 → 大会 → 1週進める → 種付け の順に見ていきましょう。';
+      return '今日からよろしくお願いします！ 牧場の1年を、実際に動かしながら案内しますね。育成 → 大会 → 1週進める → 種付け → 写真から誕生 の順に見ていきましょう。';
     case 'openTraining':
       return 'まずは育成です。下の「育成」を押してください。';
     case 'choosePlan':
@@ -177,7 +182,15 @@ export function tutorialText(s: Snap, id: TutorialStepId, tokenCost: number | nu
         (inSeason ? `（今種付けすると ${birthDateLabel(dueDayFor(day))}）` : '') +
         '。生まれた子は幼年として牧場で育ち、その次の年の1月に1歳になると大会に出られます。'
       );
+    case 'photoBirth': {
+      const juveniles = s.monsters.filter((m) => m.lifeStage === 0 && m.centerId === s.playerCenter.centerId).length;
+      return (
+        '仲間は写真からも生まれます。「誕生」→「写真から誕生」で、カメラで撮るか、ファイルから写真を選ぶだけです。\n' +
+        '属性は写真の色で、顔つきは写真の雰囲気で決まり、種族は写真ごとに決まります。同じ写真なら同じ姿ですが、能力は生まれるたびに変わります。\n' +
+        `お金はかからず、日付も進みません。幼年枠は交配で生まれた子と共通で${JUVENILE_SLOT_MAX}体まで（今 ${juveniles} / ${JUVENILE_SLOT_MAX}）。写真は読み取ったらすぐ消え、保存されません。`
+      );
+    }
     case 'finish':
-      return '毎週「育成」と「大会」を決めて「次の週へ」。これが基本の流れです。「誕生」の「写真から誕生」では、写真からも仲間を迎えられます。もう一度見たいときは「システム」からどうぞ。';
+      return '毎週「育成」と「大会」を決めて「次の週へ」。これが基本の流れです。春には種付け、いつでも写真から誕生。もう一度見たいときは「システム」からどうぞ。';
   }
 }

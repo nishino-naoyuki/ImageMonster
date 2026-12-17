@@ -1,43 +1,104 @@
-/* チュートリアルの案内パネル（TutorialGuide）。1280×720 の舞台の上に置く。
+/* チュートリアルの案内（TutorialGuide）。1280×720 の舞台の上に置く（スマホでは舞台ごと縮む）。
    モーダル（s03:60、g-modal:80）より下、画面の部品（40・50）より上 */
 .tut-panel {
   position: absolute;
   z-index: 55;
   display: flex;
-  gap: 14px;
+  gap: 18px;
   box-sizing: border-box;
-  padding: 14px 16px;
+  padding: 16px 20px;
   background: #16264a;
-  border: 4px solid #ffd426;
-  border-radius: 20px;
-  box-shadow: 0 6px 0 #0f1b33;
+  border: 5px solid #ffd426;
+  border-radius: 22px;
+  box-shadow: 0 8px 0 #0f1b33, 0 0 0 4px rgba(15, 27, 51, 0.55), 0 18px 40px rgba(0, 0, 0, 0.45);
   color: #ffffff;
 }
-.tut-panel.is-home {
-  left: 290px;
-  bottom: 128px;
-  width: 700px;
+
+/* ── 説明のステップ：画面中央の大きな窓（周りを暗くする） ── */
+.tut-backdrop {
+  position: absolute;
+  z-index: 54;
+  inset: 0;
+  background: rgba(8, 14, 30, 0.6);
 }
-/* 左のモンスター一覧の空きに縦長で置く */
-.tut-panel.is-training {
+/* ホームは下のボタン列を暗くしない（説明に出てくるボタンを光らせて見せる） */
+.tut-backdrop.is-home {
+  bottom: 128px;
+}
+.tut-panel.is-window {
+  left: 50%;
+  top: 50%;
+  width: 980px;
+  max-height: 560px;
+  transform: translate(-50%, -50%);
+  padding: 26px 32px 22px;
+  gap: 28px;
+  border-width: 6px;
+  border-radius: 28px;
+  animation: tut-pop 0.25s ease-out;
+}
+/* ホームはボタン列の上の空きの中央に置く */
+.tut-panel.is-window.is-home {
+  top: calc((720px - 128px) / 2 + 8px);
+  max-height: 470px;
+}
+.is-window .tut-face {
+  font-size: 18px;
+}
+.is-window .tut-title {
+  font-size: 34px;
+}
+.is-window .tut-text {
+  font-size: 22px;
+  line-height: 1.65;
+}
+.is-window .tut-btn {
+  min-height: 56px;
+  font-size: 20px;
+}
+.is-window .tut-btn.is-primary {
+  min-width: 170px;
+}
+@keyframes tut-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -46%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* ── 操作を待つステップ：大きめのパネルを、光らせるボタンと重ならない場所に置く ── */
+/* ホーム：光らせるのは下のボタン列なので、その上に置く */
+.tut-panel.is-guide.is-home {
+  left: 150px;
+  bottom: 140px;
+  width: 980px;
+}
+/* 育成：左のモンスター一覧の空きに縦長で置く（右の練習の表を隠さない。幅はこれ以上広げない） */
+.tut-panel.is-guide.is-training {
   left: 12px;
   bottom: 14px;
   width: 262px;
+  padding: 12px 14px;
   flex-direction: column;
   gap: 8px;
 }
-/* カレンダーの下の方（先の月）に重ねる */
-.tut-panel.is-tournament {
+/* 大会：カレンダーの下の方（先の月）に重ねる */
+.tut-panel.is-guide.is-tournament {
   left: 24px;
   bottom: 18px;
-  width: 640px;
+  width: 700px;
 }
-/* 「種付けする」ボタンの下の空きに、横長で低く置く */
-.tut-panel.is-breeding {
+/* 交配：「種付けする」ボタンの下の空きに、横長で低く置く */
+.tut-panel.is-guide.is-breeding {
   left: 24px;
   bottom: 8px;
   width: 860px;
   padding: 7px 14px;
+  border-width: 4px;
 }
 .tut-face {
   flex: none;
@@ -45,7 +106,7 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 900;
 }
 .tut-body {
@@ -53,7 +114,29 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+}
+.tut-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.tut-badge {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #ff3d7f;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+.tut-count {
+  margin-left: auto;
+  color: #ffe066;
+  font-size: 18px;
+  font-weight: 900;
+  white-space: nowrap;
 }
 .tut-chapters {
   display: flex;
@@ -62,11 +145,11 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 900;
 }
 .tut-chapters li {
-  padding: 2px 9px;
+  padding: 2px 10px;
   border-radius: 999px;
   background: #263d6e;
   color: #b9c7e6;
@@ -79,21 +162,42 @@
   background: #ffd426;
   color: #0f1b33;
 }
-.is-breeding .tut-face {
+.is-window .tut-badge,
+.is-window .tut-chapters {
+  font-size: 15px;
+}
+.is-window .tut-count {
+  font-size: 22px;
+}
+/* 育成の縦長パネルは章の札を出さない（幅が足りない） */
+.is-guide.is-training .tut-chapters {
   display: none;
 }
-.is-breeding .tut-body {
+.is-guide.is-breeding .tut-face,
+.is-guide.is-breeding .tut-chapters,
+.is-guide.is-breeding .tut-badge {
+  display: none;
+}
+.is-guide.is-breeding .tut-body {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 3px 12px;
 }
-.is-breeding .tut-text {
+.is-guide.is-breeding .tut-head {
+  grid-column: 2;
+  grid-row: 1;
+}
+.is-guide.is-breeding .tut-title {
+  grid-column: 1;
+  grid-row: 1;
+}
+.is-guide.is-breeding .tut-text {
   grid-column: 1 / 3;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.45;
 }
-.is-breeding .tut-actions {
+.is-guide.is-breeding .tut-actions {
   grid-column: 3;
   grid-row: 1 / 3;
   flex-wrap: nowrap;
@@ -102,13 +206,17 @@
 .tut-title {
   margin: 0;
   color: #ffe066;
-  font-size: 20px;
+  font-size: 26px;
 }
 .tut-text {
   margin: 0;
-  font-size: 16px;
+  white-space: pre-line;
+  font-size: 19px;
   font-weight: 700;
   line-height: 1.6;
+}
+.is-guide.is-breeding .tut-title {
+  font-size: 20px;
 }
 .tut-actions {
   display: flex;
@@ -117,14 +225,14 @@
   gap: 8px;
 }
 .tut-btn {
-  min-height: 44px;
-  padding: 4px 18px;
+  min-height: 48px;
+  padding: 4px 20px;
   border: 3px solid #0f1b33;
   border-radius: 12px;
   background: #ffffff;
   color: #0f1b33;
   font-family: inherit;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 900;
   box-shadow: 0 3px 0 #0f1b33;
   cursor: pointer;
@@ -135,7 +243,7 @@
   border-color: transparent;
   box-shadow: none;
   color: #b9c7e6;
-  font-size: 14px;
+  font-size: 16px;
 }
 .tut-btn.is-primary {
   background: linear-gradient(180deg, #ffe066 0%, #ffc21a 100%);
@@ -143,25 +251,35 @@
 .tut-btn:active {
   transform: translateY(2px);
 }
-.is-training .tut-btn {
+.is-guide.is-training .tut-btn {
   padding: 4px 8px;
+}
+.is-guide.is-training .tut-title {
+  font-size: 22px;
+}
+.is-guide.is-training .tut-text {
+  font-size: 17px;
+  line-height: 1.55;
+}
+.is-guide.is-breeding .tut-btn {
+  min-height: 44px;
 }
 .tut-pill {
   position: absolute;
   z-index: 55;
   left: 16px;
   bottom: 14px;
-  min-height: 44px;
-  padding: 4px 16px;
+  min-height: 48px;
+  padding: 4px 18px;
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 3px solid #ffd426;
+  border: 4px solid #ffd426;
   border-radius: 999px;
   background: #16264a;
   color: #ffffff;
   font-family: inherit;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 900;
   cursor: pointer;
 }
@@ -169,7 +287,7 @@
   color: #ffe066;
 }
 .tut-pill.is-home {
-  bottom: 128px;
+  bottom: 140px;
 }
 
 /* 押してほしいボタンを光らせる */
@@ -185,6 +303,7 @@
   }
 }
 .game-viewport:has(.tut-at-openTraining) .s03-btn.is-training,
+.game-viewport:has(.tut-at-photoBirth) .s03-btn.is-birth,
 .game-viewport:has(.tut-at-openTournament) .s03-btn.is-tournament,
 .game-viewport:has(.tut-at-advanceWeek) .s03-btn.is-next,
 .game-viewport:has(.tut-at-openBreeding) .s03-btn.is-birth,
@@ -200,6 +319,9 @@
   border-radius: 10px;
 }
 @media (prefers-reduced-motion: reduce) {
+  .tut-panel.is-window {
+    animation: none;
+  }
   .game-viewport .s03-btn,
   .game-viewport .s03-birth-choice,
   .game-viewport .g-intensity,

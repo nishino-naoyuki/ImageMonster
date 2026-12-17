@@ -6,6 +6,7 @@ import { damOptions, executeBreeding, sireOptions } from '../../src/app/breeding
 import { buyOfferedDam, damOfferCandidates, needsDamOffer } from '../../src/app/damOffer.ts';
 import { nextGameEvent } from '../../src/app/gameEvents.ts';
 import { advanceWeekAndSave, startNewGame } from '../../src/app/gameSession.ts';
+import { JUVENILE_SLOT_MAX, countJuveniles } from '../../src/app/photoBirth.ts';
 import { grantStarterGift } from '../../src/app/starterGift.ts';
 import { GAME_START_DAY, isBreedingSeason } from '../../src/core/game/breedingCycle.ts';
 import { isCpuActive } from '../../src/core/game/cpuWorld.ts';
@@ -108,6 +109,24 @@ describe('チュートリアルと箱庭', () => {
     expect(tutorialText(june, 'openBreeding')).toContain('期間外');
     expect(tutorialText(june, 'breed')).toContain('季節が来たら');
     expect(tutorialText(june, 'birth')).not.toContain('今種付けすると');
+  });
+
+  it('出産の時期の次に写真誕生を案内し、幼年枠の今の数を出す', async () => {
+    const { s } = await newGame();
+    const birth = atStep(s, 'birth');
+    const photo = tutorialNext(birth);
+    expect(photo.progress.tutorial?.step).toBe('photoBirth');
+    expect(tutorialNext(photo).progress.tutorial?.step).toBe('finish');
+    const text = tutorialText(photo, 'photoBirth');
+    expect(text).toContain('「誕生」→「写真から誕生」');
+    expect(text).toContain('保存されません');
+    expect(text.split('\n')).toHaveLength(3);
+    // 幼年枠の数は写真誕生の画面（app/photoBirth.ts）と同じ数え方・同じ上限
+    expect(JUVENILE_SLOT_MAX).toBe(3);
+    expect(text).toContain(`今 ${countJuveniles(photo)} / ${JUVENILE_SLOT_MAX}`);
+    const adult = photo.monsters.find((m) => m.centerId === photo.playerCenter.centerId)!;
+    const withBaby: Snap = { ...photo, monsters: [...photo.monsters, { ...adult, monsterId: 'baby-1', lifeStage: 0 }] };
+    expect(tutorialText(withBaby, 'photoBirth')).toContain(`今 ${countJuveniles(photo) + 1} / ${JUVENILE_SLOT_MAX}`);
   });
 
   it('トークンの説明は、トークン制が入るまで出さない', async () => {
