@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { WeekAdvanceOutcome as DayAdvanceOutcome } from '../../app/gameSession.ts';
 import { BATTLE_TIME_LIMIT, BattleEngine, COMMAND_LABEL, simulateBattle, type BattleCommand, type BattleEvent } from '../../core/game/battleEngine.ts';
 import { SKILL_KIND_LABEL, STATUS_LABEL, skillById, type SkillFx } from '../../core/game/skills.ts';
-import type { ScriptedAttack, StageSkillFx } from '../../proto2d/battleStage.ts';
+import type { ScriptedAttack, StageSfx, StageSkillFx } from '../../proto2d/battleStage.ts';
+import { ELEMENT_SE, playSe, preloadSe, setLoopSe } from '../sound.ts';
 import { fighterRecords } from '../../core/game/records.ts';
 import { districtName } from '../../core/game/tournamentDay.ts';
 import type { AppearanceElementId } from '../../core/types/appearance.ts';
@@ -37,6 +38,38 @@ function damageTier(damage: number, maxHp: number, crit: boolean): 0 | 1 | 2 | 3
   const r = damage / Math.max(1, maxHp);
   const t = r < 0.035 ? 0 : r < 0.07 ? 1 : r < 0.13 ? 2 : 3;
   return Math.min(3, t + (crit ? 1 : 0)) as 0 | 1 | 2 | 3;
+}
+
+/** 遠くから撃つ技（属性の音を大きめに鳴らす） */
+const RANGED_FX: readonly StageSkillFx[] = ['ball', 'psywave', 'shot', 'ultShot'];
+
+/**
+ * バトルの演出のきっかけに効果音を当てる（2026-12-17）。crowd は観客の多さ（0〜1、0 なら歓声なし）。
+ * 当たり：軽い＝punch1、重い（大ダメージ以上・カウンター）＝punch2、属性技は属性の音を重ねる。外れ＝空振り
+ */
+function stageSfx(cue: StageSfx, crowd: number): void {
+  switch (cue.kind) {
+    case 'hit': {
+      const heavy = cue.counter || (cue.tier >= 2 && !cue.guarded);
+      playSe(heavy ? 'punchHeavy' : 'punchLight', { vol: cue.guarded ? 0.6 : cue.last ? 1 : 0.75 });
+      const el = cue.element ? ELEMENT_SE[cue.element] : undefined;
+      if (el && cue.last) playSe(el, { vol: RANGED_FX.includes(cue.fx) || cue.fx === 'ultRush' ? 1 : 0.6 });
+      if (crowd > 0 && cue.last && (cue.counter || cue.tier === 3)) playSe(cue.tier === 3 ? 'cheerBig' : 'cheer', { vol: 0.5 + 0.5 * crowd });
+      break;
+    }
+    case 'miss':
+      playSe('whiff');
+      break;
+    case 'counterSlow':
+      playSe('slowmo', { rate: cue.double ? 0.85 : 1 });
+      break;
+    case 'roar':
+      playSe('roar');
+      break;
+    case 'ult':
+      if (crowd > 0) playSe('cheer', { vol: 0.4 + 0.4 * crowd });
+      break;
+  }
 }
 
 /** モンスターの絵を画像（data URL）にする（スプラッシュ画面用） */
@@ -98,6 +131,8 @@ export function BattleScreen(props: {
   const [opening, setOpening] = useState(true);
   useEffect(() => {
     if (openingVideo) return;
+    // 「始まるぞ！」に歓声（2026-12-17 効果音）
+    playSe('cheerBig', { vol: 0.8 });
     const id = window.setTimeout(() => setOpening(false), 3600);
     return () => clearTimeout(id);
   }, [openingVideo]);
@@ -105,6 +140,14 @@ export function BattleScreen(props: {
   const [ending, setEnding] = useState(false);
   /** 優勝したときに「優勝！」の前に流す動画。見終える（飛ばす）と null */
   const [victoryVideo, setVictoryVideo] = useState<SpecialVideoKey | null>(null);
+  // 「優勝！」「敗退…」の画面に効果音（優勝は大きな歓声と拍手、敗退は拍手を小さく）
+  useEffect(() => {
+    if (!ending || victoryVideo) return;
+    const t = outcome?.tournament;
+    if (!t) return;
+    const won = bracketRef.current.format === 'league' ? t.placement.place === 1 : t.placement.band === 1;
+    playSe(won ? 'applauseBig' : 'applause', { vol: won ? 1 : 0.5 });
+  }, [ending, victoryVideo]);
   /** 自牧場モンスターの絵（スプラッシュ用） */
   const [myPortrait, setMyPortrait] = useState<string | null>(null);
   useEffect(() => {
@@ -337,6 +380,11 @@ function FightView(props: { snapshot: Snap; masters: AppMasters; bracket: Bracke
     });
     stage.speed = BASE_TEMPO;
     stageRef.current = stage;
+    // 効果音（2026-12-17）：観客のいる大会は、ざわめきを流し、大きな当たりで歓声
+    const crowd = crowdLevel(b, m);
+    stage.onSfx = (cue) => stageSfx(cue, crowd);
+    preloadSe(['gong', 'ko', 'punchLight', 'punchHeavy', 'whiff', 'slowmo', 'roar', 'fire', 'water', 'wind', 'thunder', 'quake', 'holy', 'cheer', 'cheerBig', 'applause']);
+    if (crowd > 0) setLoopSe('crowd', 0.4 + 0.6 * crowd);
     const myMonster = s.monsters.find((x) => x.monsterId === me.id);
     const myApp = myMonster?.appearance ?? cpuAppearance(masters, me.speciesId, me.attrId);
     let cancelled = false;
@@ -365,7 +413,9 @@ function FightView(props: { snapshot: Snap; masters: AppMasters; bracket: Bracke
       .catch(() => !cancelled && setReady(true));
     return () => {
       cancelled = true;
+      stage.onSfx = null;
       stage.stop();
+      setLoopSe(null);
     };
   }, []);
 
@@ -556,6 +606,7 @@ function FightView(props: { snapshot: Snap; masters: AppMasters; bracket: Bracke
     const t1 = window.setTimeout(() => {
       setIntro('go');
       stageRef.current?.announce('FIGHT!', '#ffd426', 1.0);
+      playSe('gong');
     }, 1100 / speedRef.current);
     const t2 = window.setTimeout(() => setIntro(null), 1900 / speedRef.current);
     return () => {
@@ -587,6 +638,10 @@ function FightView(props: { snapshot: Snap; masters: AppMasters; bracket: Bracke
         stageRef.current?.setHp(disp(0), (r.hp[0] / Math.max(1, r.maxHp[0])) * 100);
         stageRef.current?.setHp(disp(1), (r.hp[1] / Math.max(1, r.maxHp[1])) * 100);
         stageRef.current?.victory(disp(r.winner));
+        // 決着の音：KO なら KO の音、時間切れなどはゴング。観客がいれば歓声と拍手
+        playSe(r.ko ? 'ko' : 'gong');
+        const crowd = crowdLevel(b, m);
+        if (crowd > 0) window.setTimeout(() => playSe('applause', { vol: 0.5 + 0.5 * crowd }), 500);
         setEnded(true);
         return;
       }

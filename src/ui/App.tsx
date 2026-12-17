@@ -44,6 +44,7 @@ import { TrainingScreen } from './screens/TrainingScreen.tsx';
 import { NewGameScreen } from './screens/NewGameScreen.tsx';
 import { PhotoBirthScreen } from './screens/PhotoBirthScreen.tsx';
 import { TitleScreen } from './screens/TitleScreen.tsx';
+import { installUiSounds } from './sound.ts';
 
 /**
  * 画面の切り替え：S01 タイトル → S02 新規箱庭作成 → S03 ホーム（2026-12-11、DEC-20261212-17）。
@@ -109,6 +110,9 @@ export function App() {
     // 譲ってもらったことは、ホームのイベント画面（EV-G01・挿絵つき）で見せる（2026-12-13）
     if (!had || snap !== ensured) void saveWorldSnapshot(imamonDb, snap).then((saved) => setWorldRaw(saved as Snap));
   };
+
+  // ボタンの操作音（決定・選択・キャンセル）。2026-12-17 効果音を追加
+  useEffect(() => installUiSounds(), []);
 
   useEffect(() => {
     const onResize = () => setViewportScale(computeViewportScale());

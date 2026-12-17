@@ -9,6 +9,7 @@ import type { AppMasters } from '../masterLoader.ts';
 import { MonsterCanvas } from './MonsterCanvas.tsx';
 import { useState } from 'preact/hooks';
 import { goodsById } from '../../core/game/goods.ts';
+import { SoundToggle } from './SoundToggle.tsx';
 import '../styles/game.css';
 
 /** S05〜S11 共通の画面枠（上に戻る・題名・日付・所持金） */
@@ -32,6 +33,7 @@ export function GameFrame(props: {
         {subtitle && <span class="g-subtitle">{subtitle}</span>}
         <span class="g-head-spacer" />
         {headRight}
+        <SoundToggle />
         <span class="g-chip">{formatHudDate(snapshot.meta.currentDay)}</span>
         <span class="g-chip is-mil">{snapshot.meta.playerMil.toLocaleString()} MIL</span>
       </header>

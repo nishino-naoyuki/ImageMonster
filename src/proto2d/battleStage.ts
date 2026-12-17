@@ -161,6 +161,18 @@ const RING_CY = 478;
 const INK = '#0f1b33';
 /** 状態異常の見た目（2026-12-13 DEC-20261213-10）：体の色・頭の上の札・まわりの粒 */
 export type StageStatus = 'poison' | 'burn' | 'fear' | 'para' | 'conf' | 'bind';
+
+/**
+ * 効果音を鳴らすきっかけ（2026-12-17 追加）。ステージは音を鳴らさず、onSfx に知らせるだけ（鳴らすのはゲーム画面側）。
+ * hit：技が当たった瞬間（連続で当たる技は1回ごと。last は最後の1発）。miss：外れた技が届いた瞬間。
+ * counterSlow：カウンターのスロー演出が始まった。roar：咆哮。ult：必殺技のカットインが出た
+ */
+export type StageSfx =
+  | { kind: 'hit'; fx: StageSkillFx; element: AppearanceElementId | null; tier: 0 | 1 | 2 | 3; guarded: boolean; counter: boolean; last: boolean }
+  | { kind: 'miss' }
+  | { kind: 'counterSlow'; double: boolean }
+  | { kind: 'roar' }
+  | { kind: 'ult'; element: AppearanceElementId | null };
 const STATUS_LOOK: Record<StageStatus, { label: string; color: string }> = {
   poison: { label: '毒', color: '#a04cff' },
   burn: { label: 'やけど', color: '#ff6a1f' },
@@ -393,6 +405,8 @@ export class BattleStage {
   private raf = 0;
   private running = false;
   private onHud: (h: HudState) => void;
+  /** 効果音のきっかけを受け取る（無ければ何もしない。2026-12-17） */
+  onSfx: ((cue: StageSfx) => void) | null = null;
   private autoTimers: number[] = [];
   /** ゲーム本編で位置を渡されたか（渡されたらスタミナゲージも描く） */
   private fieldMode = false;
@@ -572,7 +586,10 @@ export class BattleStage {
       evade: r.evade !== false
     };
     if (r.counter) {
-      if (this.counterCam?.side !== from || this.counterCam.hitAge !== null) this.counterCam = { side: from, age: 0, hitAge: null };
+      if (this.counterCam?.side !== from || this.counterCam.hitAge !== null) {
+        this.counterCam = { side: from, age: 0, hitAge: null };
+        this.onSfx?.({ kind: 'counterSlow', double: this.doubleCounter });
+      }
       this.excite = Math.min(1, this.excite + 0.3);
     }
     const ult = action === 'special';
@@ -583,6 +600,7 @@ export class BattleStage {
       if (ult) {
         this.caption = { name: r.skillName, sub: r.skillSub ?? '', side: from, color: colorOf(el), age: 0, life: ULT_CUTIN_HOLD + 0.2, ult };
         this.ultTag = tag;
+        this.onSfx?.({ kind: 'ult', element: el });
       } else this.tags.push(tag);
       this.banner = null;
     } else if (r.banner) this.banner = { text: r.banner, age: 0, life: 1.6, color: colorOf(el) };
@@ -606,7 +624,10 @@ export class BattleStage {
     const atkImpact = IMPACTS[a.action]?.[0]?.t ?? 0.3;
     this.counterQueue = { from: (1 - attacker) as 0 | 1, kind: counterKind, r: counter, startAt: atkImpact - COUNTER_DODGE, ...(reCounter ? { then: reCounter } : {}) };
     // 通常技：相手が技を出そうとするところからスロー・アップで見せる（必殺技はカットインのあと、こちらが動き出してから）
-    if (a.action !== 'special') this.counterCam = { side: (1 - attacker) as 0 | 1, age: 0, hitAge: null };
+    if (a.action !== 'special') {
+      this.counterCam = { side: (1 - attacker) as 0 | 1, age: 0, hitAge: null };
+      this.onSfx?.({ kind: 'counterSlow', double: this.doubleCounter });
+    }
     this.launchQueuedCounter();
   }
 
@@ -872,6 +893,7 @@ export class BattleStage {
     const b = this.actors[1 - from];
     if (!a || !b) return;
     if (this.toggles.shake) this.shakeAmp = Math.max(this.shakeAmp, 22);
+    this.onSfx?.({ kind: 'roar' });
     this.rings.push({ x: a.homeX, y: a.groundY, rM: rangeM, age: 0, life: 1.1, color: '#ffb347', label: '咆哮' });
     this.tags = this.tags.filter((x) => x.side !== from);
     this.tags.push({ side: from, name, sub: '妨害　ひるませる', el: a.sprite.snapshot.element, color: '#ffb347', age: 0, life: 1.2 });
@@ -1361,6 +1383,7 @@ export class BattleStage {
         if (last) from.pending = undefined;
         if (last) {
           const h = this.headPoint(to);
+          this.onSfx?.({ kind: 'miss' });
           this.popups.push({ text: pend.missText ?? 'MISS', x: h.x, y: h.y - 60, age: 0, big: false, color: '#9fb0d0' });
           // 外れた技も届いたことが分かるように小さく散らす
           this.waves.push({ x: h.x, y: h.y + 20, age: 0, life: 0.3, r: 60, color: '#9fb0d0' });
@@ -1388,6 +1411,7 @@ export class BattleStage {
     const el = from.cur ? from.cur.el : from.sprite.snapshot.element;
     const col = colorOf(el);
     const pal = palOf(el);
+    this.onSfx?.({ kind: 'hit', fx, element: el ?? null, tier, guarded: !!pend?.guarded, counter: !!pend?.counter, last });
     // カウンターが相手の技より先に当たった：相手の技はここで止まる（結果だけその場で見せる）
     if (pend?.counter && last && to.pending) this.cutOff(to, from);
     // 逆に、カウンターを出している最中に相手の技が先に届いた（速さを上げたときなど）：カウンターの動きは止めない
