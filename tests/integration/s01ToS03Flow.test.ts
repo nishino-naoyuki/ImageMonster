@@ -75,13 +75,14 @@ describe('S02 → S03：箱庭の作成・日送り・再開', () => {
       input: { playerName: ' ナオ ', centerName: 'イマモン牧場', districtId: 'D13' },
       seed: 20261211
     });
-    expect(created.meta.currentDay).toBe(0);
+    // 1年目の4月1日から始まる
+    expect(created.meta.currentDay).toBe(84);
     expect(created.playerCenter.name).toBe('イマモン牧場');
     expect(created.playerCenter.ownerName).toBe('ナオ');
     expect(created.playerCenter.areaId).toBe('D13');
     expect(created.playerCenter.districtName).toBe('エドキア');
     expect(created.facilities.trainingLv).toBe(1);
-    expect(formatHudDate(created.meta.currentDay)).toBe('1年目 1月 第1週 1日目');
+    expect(formatHudDate(created.meta.currentDay)).toBe('1年目 4月 第1週 1日目');
 
     let snap = created;
     const allEvents: string[] = [];
@@ -91,19 +92,19 @@ describe('S02 → S03：箱庭の作成・日送り・再開', () => {
       snap = out.snapshot;
       allEvents.push(...out.events);
     }
-    expect(snap.meta.currentDay).toBe(7);
-    expect(formatHudDate(7)).toBe('1年目 1月 第2週 1日目');
-    expect(allEvents).toContain('第1年 1月 第2週 開始');
+    expect(snap.meta.currentDay).toBe(91);
+    expect(formatHudDate(91)).toBe('1年目 4月 第2週 1日目');
+    expect(allEvents).toContain('第1年 4月 第2週 開始');
 
     // 同じ状態からの二重実行は拒否される（連打対策）
-    const dup = await advanceDayAndSave({ db, snapshot: { ...snap, meta: { ...snap.meta, currentDay: 6 } }, dayAuthority });
+    const dup = await advanceDayAndSave({ db, snapshot: { ...snap, meta: { ...snap.meta, currentDay: 90 } }, dayAuthority });
     expect(dup.applied).toBe(false);
 
     db.close();
     const reopened = new ImamonDatabase(db.name);
     const loaded = await loadWorldSnapshot(reopened, created.meta.worldId);
     expect(loaded?.recoveredFromBackup).toBe(false);
-    expect(loaded?.snapshot.meta.currentDay).toBe(7);
+    expect(loaded?.snapshot.meta.currentDay).toBe(91);
     expect(loaded?.snapshot.playerCenter.ownerName).toBe('ナオ');
     expect(loaded?.snapshot.meta.rngState).toBe(snap.meta.rngState);
   });

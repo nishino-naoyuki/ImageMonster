@@ -15,6 +15,11 @@ export const BREEDING_SEASON_LAST_WEEK = 20;
 /** 出産の週（3月最終週＝12週）。その週の1日目に生まれる */
 export const BIRTH_WEEK = 12;
 export const BIRTH_DAY_IN_YEAR = (BIRTH_WEEK - 1) * DAYS_PER_WEEK;
+/**
+ * ゲームの開始日：1年目の4月1日（第13週の1日目）。1年目は1〜3月が無く、種付け期間の初日から始まる。
+ * 最初の出産は2年目の3月最終週になる。
+ */
+export const GAME_START_DAY = (BREEDING_SEASON_FIRST_WEEK - 1) * DAYS_PER_WEEK;
 /** 引退できる月 */
 export const RETIRE_MONTH = 12;
 /** CPU がまとめて引退する日（12月最終週の7日目＝1年の最後の日） */

@@ -4,6 +4,7 @@ import { enteredIds, ensureProgress, withEntry, type GameMasters, type Snap } fr
 import { needsEntry } from '../app/tournamentEntry.ts';
 import type { DailyPlan } from '../core/game/state.ts';
 import { weekInfo, type Bracket } from '../core/game/tournament.ts';
+import { isTutorialActive, startTutorial, tutorialAct, tutorialHoldsHomeEvents, tutorialNext, tutorialSkip } from '../core/game/tutorial.ts';
 import { grantStarterGift } from '../app/starterGift.ts';
 import { needsDamOffer } from '../app/damOffer.ts';
 import { DamOfferModal } from './components/DamOfferModal.tsx';
@@ -13,6 +14,7 @@ import { nextGameEvent } from '../app/gameEvents.ts';
 import { GameEventModal } from './components/GameEventModal.tsx';
 import { isDebugMode } from '../app/debugEdit.ts';
 import { DebugPanel } from './components/DebugPanel.tsx';
+import { TutorialGuide } from './components/TutorialGuide.tsx';
 import { BirthScene } from './components/BirthScene.tsx';
 import { JUVENILE_SLOT_MAX, countJuveniles, registerPhotoBirth, type PhotoBirthCandidate } from '../app/photoBirth.ts';
 import type { WorldMetaRecord } from '../core/ports/authorities.ts';
@@ -91,7 +93,7 @@ export function App() {
   const [debugOpen, setDebugOpen] = useState(false);
   const gameMasters = (m: AppMasters): GameMasters => ({ calendar: m.calendar, regions: m.regions, species: m.species, attributes: m.attributes });
   /** 進行データ付きにしてから持つ（旧セーブ・新規箱庭にはここで付く） */
-  const setWorld = (w: WorldSnapshot | null) => {
+  const setWorld = (w: WorldSnapshot | null, newGame = false) => {
     if (!w) {
       setWorldRaw(null);
       return;
@@ -101,7 +103,8 @@ export function App() {
     const ensured = ensureProgress(w, gameMasters(masters));
     // ゲーム開始イベント：現役モンスターを譲ってもらう（DEC-20261212-19）
     const gift = grantStarterGift(ensured, masters);
-    const snap = gift.snapshot;
+    // チュートリアルは新規ゲームの開始時にだけ始める
+    const snap = newGame ? startTutorial(gift.snapshot) : gift.snapshot;
     setWorldRaw(snap);
     // 譲ってもらったことは、ホームのイベント画面（EV-G01・挿絵つき）で見せる（2026-12-13）
     if (!had || snap !== ensured) void saveWorldSnapshot(imamonDb, snap).then((saved) => setWorldRaw(saved as Snap));
@@ -188,7 +191,7 @@ export function App() {
   const handleDecideNewGame = async (input: NewGameInput) => {
     if (!masters) return;
     const created = await startNewGame({ db: imamonDb, regions: masters.regions, input });
-    setWorld(created);
+    setWorld(created, true);
     setScreen('home');
     await refreshWorldList();
   };
@@ -201,6 +204,28 @@ export function App() {
     return p;
   };
 
+  /** チュートリアルだけを進める。すぐ画面に反映し、保存は順番を待つ */
+  const updateTutorial = (next: Snap) => {
+    if (next === world) return;
+    setWorldRaw(next);
+    void serial(() => saveWorldSnapshot(imamonDb, next));
+  };
+  // 画面を開いただけで進むステップ（育成・大会・交配を開く）
+  useEffect(() => {
+    if (!world) return;
+    if (screen === 'training') updateTutorial(tutorialAct(world, 'openTraining'));
+    else if (screen === 'tournament') updateTutorial(tutorialAct(world, 'openTournament'));
+    else if (screen === 'breeding') updateTutorial(tutorialAct(world, 'openBreeding'));
+  }, [screen, world?.progress.tutorial]);
+
+  /** 1週進め終えたら、チュートリアルの「1週進める」を済ませて保存する（大会の途中で止まったときはまだ） */
+  const advanceWeekWithTutorial = async (params: Parameters<typeof advanceWeekAndSave>[0]): Promise<WeekAdvanceOutcome> => {
+    const out = await advanceWeekAndSave(params);
+    if (!out.applied || out.battle) return out;
+    const next = tutorialAct(out.snapshot as Snap, 'advanceWeek');
+    return next === out.snapshot ? out : { ...out, snapshot: await saveWorldSnapshot(imamonDb, next) };
+  };
+
   /** 大会の前までに起きたできごと（バトル後にまとめて見せる） */
   const preBattleEvents = useRef<string[]>([]);
 
@@ -209,7 +234,7 @@ export function App() {
     const w = base ?? world;
     if (!w || !masters) throw new Error('箱庭が読み込まれていません');
     const gm = gameMasters(masters);
-    const out = await serial(() => advanceWeekAndSave({ db: imamonDb, snapshot: w, dayAuthority: dayAuthorityRef.current, calendar: masters.calendar, masters: gm }));
+    const out = await serial(() => advanceWeekWithTutorial({ db: imamonDb, snapshot: w, dayAuthority: dayAuthorityRef.current, calendar: masters.calendar, masters: gm }));
     if (out.applied) setWorldRaw(out.snapshot as Snap);
     if (out.battle) {
       preBattleEvents.current = out.events;
@@ -231,7 +256,7 @@ export function App() {
     const gm = gameMasters(masters);
     const w = world;
     const finished = [...finishedBrackets.current.filter((b) => b.key !== bracket.key), bracket];
-    const out = await serial(() => advanceWeekAndSave({ db: imamonDb, snapshot: w, dayAuthority: dayAuthorityRef.current, calendar: masters.calendar, masters: gm, playerBracket: finished }));
+    const out = await serial(() => advanceWeekWithTutorial({ db: imamonDb, snapshot: w, dayAuthority: dayAuthorityRef.current, calendar: masters.calendar, masters: gm, playerBracket: finished }));
     if (out.applied) setWorldRaw(out.snapshot as Snap);
     if (out.battle) {
       finishedBrackets.current = finished;
@@ -250,7 +275,8 @@ export function App() {
     if (message) setToast(message);
   };
 
-  const withPlan = (w: Snap, monsterId: string, plan: DailyPlan): Snap => ({ ...w, progress: { ...w.progress, plans: { ...w.progress.plans, [monsterId]: plan } } });
+  const withPlan = (w: Snap, monsterId: string, plan: DailyPlan): Snap =>
+    tutorialAct({ ...w, progress: { ...w.progress, plans: { ...w.progress.plans, [monsterId]: plan } } }, 'choosePlan');
 
   const handleTrainingDecide = async (monsterId: string, plan: DailyPlan) => {
     if (!world) return null;
@@ -365,6 +391,7 @@ export function App() {
               onBackToTitle={backToTitle}
               onOpenPhotoBirth={() => setScreen('photoBirth')}
               onOpen={openFromHome}
+              onRestartTutorial={() => updateTutorial(startTutorial(world))}
               pendingEvents={homeEvents}
               onPendingShown={() => setHomeEvents(null)}
               tournamentAlert={(() => {
@@ -373,12 +400,14 @@ export function App() {
                 return hasActive && needsEntry(w) && enteredIds(world.progress, w.absWeek).length === 0 ? '今週 未登録' : null;
               })()}
               overlay={
-                needsDamOffer(world) ? (
+                !tutorialHoldsHomeEvents(world) && needsDamOffer(world) ? (
                   <DamOfferModal snapshot={world} masters={masters} onDone={handleUpdate} />
                 ) : needsYearEndReview(world) ? (
                   <YearEndReviewModal snapshot={world} masters={masters} onDone={handleUpdate} />
                 ) : (() => {
                     const ev = nextGameEvent(world, masters);
+                    // 案内の最初の週は、開始イベント（G01）とデバッグで出したイベントだけ出す
+                    if (ev && ev.id !== 'G01' && !world.progress.debugEvent && tutorialHoldsHomeEvents(world)) return null;
                     return ev ? <GameEventModal key={ev.key} snapshot={world} masters={masters} event={ev} onDone={handleUpdate} /> : null;
                   })()
               }
@@ -429,7 +458,8 @@ export function App() {
               }}
               onSetEntry={async (absWeek, monsterId, on) => {
                 const entries = withEntry(world.progress, absWeek, monsterId, on);
-                await handleUpdate({ ...world, progress: { ...world.progress, entries } }, on ? 'エントリーしました' : 'エントリーを取り消しました');
+                const next = { ...world, progress: { ...world.progress, entries } };
+                await handleUpdate(on ? tutorialAct(next, 'enterTournament') : next, on ? 'エントリーしました' : 'エントリーを取り消しました');
               }}
             />
           )}
@@ -458,7 +488,7 @@ export function App() {
             />
           )}
 
-          {screen === 'breeding' && world && <BreedingScreen snapshot={world} masters={masters} onBack={() => setScreen('home')} onUpdate={handleUpdate} />}
+          {screen === 'breeding' && world && <BreedingScreen snapshot={world} masters={masters} onBack={() => setScreen('home')} onUpdate={(next, message) => handleUpdate(tutorialAct(next, 'breed'), message)} />}
 
           {screen === 'management' && world && <ManagementScreen snapshot={world} masters={masters} onBack={() => setScreen('home')} onUpdate={handleUpdate} />}
 
@@ -501,6 +531,10 @@ export function App() {
 
           {screen === 'home' && world && (world.progress.birthScenes?.length ?? 0) > 0 && (
             <BirthScene key={world.progress.birthScenes!.join(',')} snapshot={world} masters={masters} onDone={(next) => handleUpdate(next, '')} />
+          )}
+
+          {world && isTutorialActive(world.progress.tutorial) && screen !== 'title' && screen !== 'newGame' && screen !== 'battle' && (
+            <TutorialGuide snapshot={world} screen={screen} onNext={() => updateTutorial(tutorialNext(world))} onSkip={() => updateTutorial(tutorialSkip(world))} />
           )}
 
           {debugMode && world && screen !== 'title' && screen !== 'newGame' && screen !== 'battle' && (

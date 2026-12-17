@@ -164,6 +164,8 @@ export function HomeScreen(props: {
   onBackToTitle: () => void;
   onOpenPhotoBirth: () => void;
   onOpen: (target: HomeTarget) => void;
+  /** システム →「チュートリアルをもう一度見る」 */
+  onRestartTutorial: () => void;
   /** ホームに戻ったときに出す「できごと」 */
   pendingEvents?: { date: string; lines: string[] } | null;
   onPendingShown?: () => void;
@@ -434,6 +436,16 @@ export function HomeScreen(props: {
                 }}
               >
                 技・必殺技の一覧
+              </button>
+              <button
+                type="button"
+                class="s03-modal-btn"
+                onClick={() => {
+                  setSystemOpen(false);
+                  props.onRestartTutorial();
+                }}
+              >
+                チュートリアルをもう一度見る
               </button>
               <button type="button" class="s03-modal-btn" onClick={onBackToTitle}>
                 タイトルへ戻る

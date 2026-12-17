@@ -31,7 +31,8 @@ let cached: Snap | null = null;
 async function base(): Promise<Snap> {
   if (cached) return cached;
   const db = new ImamonDatabase(`imamon_ev_${Date.now()}_${Math.random().toString(36).slice(2)}`);
-  const world = await startNewGame({ db, regions, input: { playerName: 'ナオ', centerName: 'イマモン牧場', districtId: 'D13' }, seed: 11 });
+  // 1月からの規則を見るテストなので、開始日（既定は4月1日）を1月1日にする
+  const world = await startNewGame({ db, regions, input: { playerName: 'ナオ', centerName: 'イマモン牧場', districtId: 'D13' }, seed: 11, startDay: 0 });
   const s = ensureProgress(world, masters);
   const gifted = grantStarterGift(s, photoMasters).snapshot;
   // ゲーム開始イベント（G01）は別のテストで見る。ほかのテストでは済ませておく

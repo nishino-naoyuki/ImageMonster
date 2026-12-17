@@ -6,6 +6,7 @@ import type {
 } from '../../core/ports/authorities.ts';
 import type { PedigreeEntry } from '../../core/genetics/pedigreeService.ts';
 import type { GameProgress } from '../../core/game/state.ts';
+import { GAME_START_DAY } from '../../core/game/breedingCycle.ts';
 import { DIRECTOR_SALARY, INITIAL_STAFF_RANK, INITIAL_TRAINER_SCORE, TRAINER_SALARY } from '../../core/game/rules.ts';
 import type { MonsterEntity, PedigreeNode } from '../../core/types/monster.ts';
 import type {
@@ -103,6 +104,8 @@ export async function createNewWorld(params: {
   districtName: string;
   seed?: number;
   masterHash?: string;
+  /** 開始日（通算日）。省略時は1年目の4月1日 */
+  startDay?: number;
 }): Promise<WorldSnapshot> {
   const {
     db = imamonDb,
@@ -112,7 +115,8 @@ export async function createNewWorld(params: {
     areaId,
     districtName,
     seed = (Date.now() >>> 0) || 1234567,
-    masterHash = 'v0.172-initial'
+    masterHash = 'v0.172-initial',
+    startDay = GAME_START_DAY
   } = params;
 
   const worldId = `w-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
@@ -125,7 +129,7 @@ export async function createNewWorld(params: {
     ruleVersion: RULE_VERSION,
     masterHash,
     rngState: seed >>> 0,
-    currentDay: 0,
+    currentDay: startDay,
     dayPhase: 2,
     lastTxId: `${worldId}:init`,
     playerMil: 150000, // 初期資金 150,000 MIL（§6.2）

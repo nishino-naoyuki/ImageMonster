@@ -1,0 +1,140 @@
+import 'fake-indexeddb/auto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { damOptions, executeBreeding, sireOptions } from '../../src/app/breeding.ts';
+import { buyOfferedDam, damOfferCandidates, needsDamOffer } from '../../src/app/damOffer.ts';
+import { nextGameEvent } from '../../src/app/gameEvents.ts';
+import { advanceWeekAndSave, startNewGame } from '../../src/app/gameSession.ts';
+import { grantStarterGift } from '../../src/app/starterGift.ts';
+import { GAME_START_DAY, isBreedingSeason } from '../../src/core/game/breedingCycle.ts';
+import { isCpuActive } from '../../src/core/game/cpuWorld.ts';
+import { ensureProgress, type GameMasters, type Snap } from '../../src/core/game/dayProcessor.ts';
+import { startTutorial, tutorialAct, tutorialHoldsHomeEvents, tutorialNext, tutorialSkip, tutorialText, type TutorialStepId } from '../../src/core/game/tutorial.ts';
+import { parseNicksCsv } from '../../src/core/master/masterValidator.ts';
+import type { PhotoMonsterMasters } from '../../src/core/photo/photoMonsterGenerator.ts';
+import type { CalendarMaster, RegionsDistrictsMaster } from '../../src/core/types/master.ts';
+import { dayToCalendarDate } from '../../src/core/types/world.ts';
+import { LocalDayAdvanceAuthority } from '../../src/infra/authorities/localAuthorities.ts';
+import { ImamonDatabase } from '../../src/infra/db/imamonDb.ts';
+import { loadWorldSnapshot, saveWorldSnapshot } from '../../src/infra/db/worldRepository.ts';
+
+const PUBLIC = path.resolve('public');
+const readJson = (rel: string) => JSON.parse(fs.readFileSync(path.join(PUBLIC, rel), 'utf8'));
+const regions = readJson('master/regions_districts.json') as RegionsDistrictsMaster;
+const calendar = readJson('master/calendar.json') as CalendarMaster;
+const photoMasters: PhotoMonsterMasters = {
+  species: readJson('master/species.json').species,
+  attributes: readJson('master/attributes.json').attributes,
+  speciesDefaults: readJson('master/appearance/species_defaults.json').speciesDefaults,
+  speciesLayouts: readJson('master/appearance/face_layouts.json').speciesLayouts,
+  commonParts: readJson('master/appearance/common_parts.json').parts,
+  partCompatibility: readJson('master/appearance/part_compatibility.json')
+};
+const masters: GameMasters = { calendar, regions, species: photoMasters.species, attributes: photoMasters.attributes };
+
+/** App の新規ゲームと同じ手順（開始日は既定のまま） */
+async function newGame() {
+  const db = new ImamonDatabase(`imamon_tut_${Date.now()}_${Math.random().toString(36).slice(2)}`);
+  const world = await startNewGame({ db, regions, input: { playerName: 'ナオ', centerName: 'イマモン牧場', districtId: 'D13' }, seed: 5 });
+  return { db, s: startTutorial(grantStarterGift(ensureProgress(world, masters), photoMasters).snapshot) };
+}
+const atStep = (s: Snap, step: TutorialStepId): Snap => ({ ...s, progress: { ...s.progress, tutorial: { ...s.progress.tutorial!, step } } });
+
+describe('4月1日開始', () => {
+  it('1年目4月1日（種付け期間の初日）から始まり、3月生まれの CPU の子が幼年でいる', async () => {
+    const { s } = await newGame();
+    expect(s.meta.currentDay).toBe(GAME_START_DAY);
+    expect(dayToCalendarDate(s.meta.currentDay)).toMatchObject({ year: 1, month: 4, weekInMonth: 1, dayOfWeek: 1 });
+    expect(isBreedingSeason(s.meta.currentDay)).toBe(true);
+    expect(isBreedingSeason(s.meta.currentDay - 1)).toBe(false);
+    // 全国の現役の数は変わらず、幼年が足されている。出産の二重予約はない
+    const active = s.progress.cpu.filter((c) => isCpuActive(c, s.meta.currentDay));
+    expect(active).toHaveLength(2173);
+    const babies = s.progress.cpu.filter((c) => c.birthDay === 77);
+    expect(babies.length).toBeGreaterThan(0);
+    expect(babies.every((c) => isCpuActive(c, 350) && !isCpuActive(c, 349))).toBe(true);
+    expect(new Set(s.progress.cpu.map((c) => c.id)).size).toBe(s.progress.cpu.length);
+    expect(s.progress.cpuBirths).toEqual([]);
+  });
+});
+
+describe('チュートリアルと箱庭', () => {
+  it('最初の週はイベントを待たせ、週を進めると種付けの案内と繁殖メスの販売が出る', async () => {
+    const { db, s } = await newGame();
+    expect(nextGameEvent(s, { ...masters, ...photoMasters })?.id).toBe('G01');
+    expect(needsDamOffer(s)).toBe(true);
+    expect(tutorialHoldsHomeEvents(s)).toBe(true);
+    let cur = tutorialNext(s);
+    for (const a of ['openTraining', 'choosePlan', 'openTournament', 'enterTournament'] as const) cur = tutorialAct(cur, a);
+    expect(cur.progress.tutorial?.step).toBe('advanceWeek');
+    expect(tutorialHoldsHomeEvents(cur)).toBe(true);
+    const out = await advanceWeekAndSave({ db, snapshot: cur, dayAuthority: new LocalDayAdvanceAuthority(), calendar, masters });
+    expect(out.battle).toBeNull();
+    cur = tutorialAct(out.snapshot as Snap, 'advanceWeek');
+    expect(cur.progress.tutorial?.step).toBe('openBreeding');
+    expect(dayToCalendarDate(cur.meta.currentDay)).toMatchObject({ month: 4, weekInMonth: 2 });
+    expect(tutorialHoldsHomeEvents(cur)).toBe(false);
+    expect(needsDamOffer(cur)).toBe(true);
+  }, 60000);
+
+  it('案内の途中でも、始めた週が過ぎたらイベントを待たせない。スキップしたらすぐ出す', async () => {
+    const { s } = await newGame();
+    expect(tutorialHoldsHomeEvents({ ...s, meta: { ...s.meta, currentDay: GAME_START_DAY + 7 } })).toBe(false);
+    expect(tutorialHoldsHomeEvents(tutorialSkip(s))).toBe(false);
+  });
+
+  it('4月に買ったメスで種付けでき、出産は翌年3月最終週と案内する', async () => {
+    const { s } = await newGame();
+    const bought = buyOfferedDam(s, damOfferCandidates(s, photoMasters)[0]!);
+    if (!bought.ok) throw new Error(bought.error);
+    const cur = atStep(bought.snapshot, 'breed');
+    expect(tutorialText(cur, 'breed')).toContain('記録室');
+    const bm = { ...photoMasters, nicksMatrix: parseNicksCsv(fs.readFileSync(path.join(PUBLIC, 'master/imamon_nicks_balanced.csv'), 'utf8')) };
+    const r = executeBreeding(cur, sireOptions(cur, bm, (id) => id)[0]!, damOptions(cur)[0]!.monster, bm, 'コドモ', 1);
+    if (!r.ok) throw new Error(r.error);
+    const after = tutorialAct(r.snapshot, 'breed');
+    expect(after.progress.tutorial?.step).toBe('birth');
+    expect(tutorialText(after, 'birth')).toContain('2年目 3月 第4週');
+  });
+
+  it('メスを買わなかったとき・種付け期間外でも、できないことを伝えて「次へ」で進める', async () => {
+    const { s } = await newGame();
+    const breed = atStep(s, 'breed');
+    expect(tutorialText(breed, 'breed')).toContain('メスが繁殖牧場にいない');
+    expect(tutorialNext(breed).progress.tutorial?.step).toBe('birth');
+    expect(tutorialText(breed, 'birth')).toContain('2年目 3月 第4週');
+    const june: Snap = { ...breed, meta: { ...breed.meta, currentDay: 20 * 7 } };
+    expect(tutorialText(june, 'openBreeding')).toContain('期間外');
+    expect(tutorialText(june, 'breed')).toContain('季節が来たら');
+    expect(tutorialText(june, 'birth')).not.toContain('今種付けすると');
+  });
+
+  it('トークンの説明は、トークン制が入るまで出さない', async () => {
+    const { s } = await newGame();
+    expect(tutorialText(s, 'advanceWeek')).not.toContain('トークン');
+    expect(tutorialText(s, 'advanceWeek', 1)).toContain('トークンを1つ使います');
+  });
+
+  it('進行は保存して再開でき、スキップ後に読み直しても出ない', async () => {
+    const { db, s } = await newGame();
+    const mid = tutorialAct(tutorialNext(s), 'openTraining');
+    await saveWorldSnapshot(db, mid);
+    const a = await loadWorldSnapshot(db, s.meta.worldId);
+    expect(ensureProgress(a!.snapshot, masters).progress.tutorial).toEqual({ status: 'active', step: 'choosePlan', startDay: GAME_START_DAY });
+    await saveWorldSnapshot(db, tutorialSkip(mid));
+    const b = await loadWorldSnapshot(db, s.meta.worldId);
+    expect(b!.recoveredFromBackup).toBe(false);
+    expect(ensureProgress(b!.snapshot, masters).progress.tutorial?.status).toBe('skipped');
+  });
+
+  it('旧セーブ（tutorial なし・進行データなし）には「出さない」状態を補い、ほかは変えない', async () => {
+    const { s } = await newGame();
+    const { tutorial: _t, ...old } = s.progress;
+    const filled = ensureProgress({ ...s, progress: old }, masters);
+    expect(filled.progress.tutorial?.status).toBe('none');
+    expect({ ...filled.progress, tutorial: undefined }).toEqual({ ...old, tutorial: undefined });
+    const { progress: _p, ...bare } = s;
+    expect(ensureProgress(bare, masters).progress.tutorial?.status).toBe('none');
+  });
+});

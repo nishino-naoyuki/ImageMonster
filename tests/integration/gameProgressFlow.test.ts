@@ -50,7 +50,8 @@ function fakePhoto(r: number, g: number, b: number, salt: string): PhotoAnalysis
 
 async function setup() {
   const db = new ImamonDatabase(`imamon_game_${Date.now()}_${Math.random().toString(36).slice(2)}`);
-  const world = await startNewGame({ db, regions, input: { playerName: 'ナオ', centerName: 'イマモン牧場', districtId: 'D13' }, seed: 7 });
+  // 1月からの規則を見るテストなので、開始日（既定は4月1日）を1月1日にする
+  const world = await startNewGame({ db, regions, input: { playerName: 'ナオ', centerName: 'イマモン牧場', districtId: 'D13' }, seed: 7, startDay: 0 });
   const c = createPhotoBirthCandidate({ analysis: fakePhoto(230, 50, 40, 'g1'), snapshot: world, masters: photoMasters, birthUtcMs: 1 });
   const reg = await registerPhotoBirth({ db, snapshot: world, candidate: c, name: 'ホムラ', masters: photoMasters });
   return { db, snapshot: reg, monsterId: c.monster.monsterId };
