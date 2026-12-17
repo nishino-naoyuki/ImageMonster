@@ -1,0 +1,7 @@
+.sim-canvas { width: min(96vw, 1000px); aspect-ratio: 1000 / 520; background: linear-gradient(#5b7d9a 0%, #44627b 78%, #3a5368 78%); border-radius: 12px; display: block; }
+.sim-sides { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 10px 0; }
+.sim-side { border: 1px solid #3d5774; border-radius: 10px; padding: 8px 12px; }
+.sim-side h2 { margin: 0 0 6px; font-size: 15px; }
+.sim-side .fr-bar { margin-bottom: 6px; }
+.sim-note { color: #b9c9da; font-size: 13px; }
+.fr-bar button.on { background: #3f6a96; border-color: #9fd3ff; }

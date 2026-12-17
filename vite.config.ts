@@ -51,7 +51,8 @@ export default defineConfig({
         proto3d: path.resolve('proto3d.html'),
         battle2d: path.resolve('battle2d.html'),
         cutout: path.resolve('cutout.html'),
-        frames: path.resolve('frames.html')
+        frames: path.resolve('frames.html'),
+        sim: path.resolve('sim.html')
       }
     }
   },
