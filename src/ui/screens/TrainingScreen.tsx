@@ -275,7 +275,7 @@ export function TrainingScreen(props: {
       </div>
 
       {talkOpen && (
-        <StaffTalk role={1} name={activeTrainer(s.staff)?.name} modal onClose={() => setTalkOpen(false)}>
+        <StaffTalk role={1} staff={activeTrainer(s.staff)} modal onClose={() => setTalkOpen(false)}>
           <span class="stalk-line">{comment}</span>
           <span class="stalk-line">今週の行動：{planLabel(plan)}</span>
           {(plan.kind === 'auto' || plan.kind === 'train' || plan.kind === 'skill') && !injured && (

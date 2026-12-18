@@ -46,7 +46,10 @@
   min-height: 214px;
   box-sizing: border-box;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px;
   padding: 24px 400px 30px 56px;
   margin: 0;
   border: none;
@@ -74,9 +77,22 @@
 .stalk-line.is-warn {
   color: #ffd27a;
 }
+.stalk-band.is-actions {
+  cursor: default;
+}
+.stalk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.stalk-actions .g-btn {
+  min-height: 64px;
+  min-width: 220px;
+  font-size: 26px;
+}
 .stalk-next {
   position: absolute;
-  right: 26px;
+  right: 400px;
   bottom: 14px;
   z-index: 3;
   color: #ffd426;
@@ -85,12 +101,16 @@
   line-height: 1;
   animation: stalk-blink 1s ease-in-out infinite;
 }
+/* 名前プレートは立ち絵の下の方（画面の下の端）に置き、帯の文字と重ねない（2026-12-18 ユーザー指示） */
 .stalk-plate {
   position: absolute;
-  right: 64px;
-  bottom: 168px;
+  right: 202px;
+  bottom: 14px;
+  transform: translateX(50%);
   z-index: 3;
-  min-width: 230px;
+  min-width: 260px;
+  max-width: 372px;
+  white-space: nowrap;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;

@@ -47,8 +47,9 @@ function EventPicture(props: { ev: GameEvent; monster: MonsterEntity | null; mas
 }
 
 /**
- * ホームのイベント画面（DEC-20261213-07）。挿絵 → 文 → 大きな選択肢ボタン（縦並び）→ 結果。
- * スマホで押しやすいよう、ボタンは横いっぱい・高さ 56px 以上、個体や能力はタップで選ぶチップにする。
+ * ホームのイベント画面（DEC-20261213-07）。挿絵 → 文 → 大きな選択肢ボタン → 結果。
+ * 全画面で出す（2026-12-18 ユーザー指示、DEC-20261218-15）：挿絵を画面いっぱいに広げ、題名は左上、
+ * 文は画面の下の暗い帯に白い大きな文字で、選択肢は帯の右に縦に並べる。個体や能力はタップで選ぶチップにする。
  */
 export function GameEventModal(props: { snapshot: Snap; masters: AppMasters; event: GameEvent; onDone: (next: Snap, message: string) => Promise<void> }) {
   const { snapshot: s, masters, event: ev } = props;
@@ -100,24 +101,28 @@ export function GameEventModal(props: { snapshot: Snap; masters: AppMasters; eve
   const pickedMonster = picking?.pick === 'monsterAndStat' ? s.monsters.find((m) => m.monsterId === selected[0]) ?? null : null;
 
   return (
-    <div class="g-modal-backdrop ge-backdrop">
-      <div class="ge-sheet" role="dialog" aria-modal="true" aria-label={ev.title}>
-        <EventPicture ev={ev} monster={shown} masters={masters} />
+    <div class="ge-full" role="dialog" aria-modal="true" aria-label={ev.title}>
+      <EventPicture ev={ev} monster={shown} masters={masters} />
+      <div class="ge-head">
         <h2 class="ge-title">{ev.title}</h2>
+        <span class="ge-mil">所持金 {fmtMil(s.meta.playerMil)}</span>
+      </div>
 
-        {result ? (
-          <>
+      {result ? (
+        <div class="ge-band">
+          <div class="ge-band-main">
             <p class="ge-text">{result.message}</p>
-            <div class="ge-choices">
-              <button type="button" class="ge-choice is-primary" disabled={busy} onClick={() => void finish()}>
-                OK
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
+          </div>
+          <div class="ge-choices">
+            <button type="button" class="ge-choice is-primary" disabled={busy} onClick={() => void finish()}>
+              OK
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div class="ge-band">
+          <div class="ge-band-main">
             <p class="ge-text">{ev.text}</p>
-            <p class="ge-mil">所持金 {fmtMil(s.meta.playerMil)}</p>
 
             {picking && (
               <div class="ge-pick">
@@ -152,8 +157,9 @@ export function GameEventModal(props: { snapshot: Snap; masters: AppMasters; eve
             )}
 
             {error && <p class="ge-error">{error}</p>}
+          </div>
 
-            <div class="ge-choices">
+          <div class="ge-choices">
               {ev.choices.map((c) => {
                 const confirming = picking?.id === c.id;
                 const label = confirming ? (multi ? `この${selected.length}体で決定` : '決定') : c.label;
@@ -176,10 +182,9 @@ export function GameEventModal(props: { snapshot: Snap; masters: AppMasters; eve
                   もどる
                 </button>
               )}
-            </div>
-          </>
-        )}
-      </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

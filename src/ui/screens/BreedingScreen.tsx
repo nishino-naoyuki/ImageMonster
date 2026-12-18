@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import { damOptions, defaultSireKey, executeBreeding, juvenileSlotsUsed, pedigreeLookup, previewPair, sireOptions, type SireOption } from '../../app/breeding.ts';
 import { birthDateLabel, breedingSeasonNote } from '../../core/game/breedingCycle.ts';
 import { CONSTITUTION_LABEL } from '../../app/photoBirth.ts';
@@ -30,7 +30,8 @@ export function BreedingScreen(props: { snapshot: Snap; masters: AppMasters; onB
   const [sireKey, setSireKey] = useState<string | null>(() => defaultSireKey(sires, s.meta.playerMil));
   const [damId, setDamId] = useState<string | null>(dams.find((x) => !x.note)?.monster.monsterId ?? dams[0]?.monster.monsterId ?? null);
   const [childName, setChildName] = useState('');
-  const [msg, setMsg] = useState<{ title: string; text: string } | null>(null);
+  /** 種付けボタンを押したあと、牧場長が画面下の帯で話す（確認 → 結果。2026-12-18 ユーザー指示、DEC-20261218-15） */
+  const [breedTalk, setBreedTalk] = useState<{ mode: 'confirm' } | { mode: 'done' | 'error'; lines: string[] } | null>(null);
   /** 父母を並べて見る画面 */
   const [showParents, setShowParents] = useState(false);
   /** 牧場長のアドバイス（画面下の帯、2026-12-18）。開いたときに出す。チュートリアルの案内中は案内を優先して閉じておく */
@@ -66,17 +67,39 @@ export function BreedingScreen(props: { snapshot: Snap; masters: AppMasters; onB
     return lines;
   })();
 
+  const breeding = useRef(false);
   const doBreed = async () => {
-    if (!sire || !dam) return;
+    if (!sire || !dam || breeding.current) return;
+    breeding.current = true;
+    try {
+      await breedNow(sire, dam);
+    } finally {
+      breeding.current = false;
+    }
+  };
+  const breedNow = async (sire: SireOption, dam: MonsterEntity) => {
     const r = executeBreeding(s, sire, dam, bm, childName, Date.now());
     if (!r.ok) {
-      setMsg({ title: '配合できません', text: r.error });
+      setBreedTalk({ mode: 'error', lines: ['すみません、この組み合わせでは種付けできません。', r.error] });
       return;
     }
     setChildName('');
     await props.onUpdate(r.snapshot, r.message);
-    setMsg({ title: '種付けしました！', text: `${dam.name} に ${sire.monster.name} を種付けしました。子は ${birthDateLabel(r.dueDay)} に生まれ、幼年枠に入ります。` });
+    setBreedTalk({
+      mode: 'done',
+      lines: [`${dam.name} に ${sire.monster.name} を種付けしました！`, `子は ${birthDateLabel(r.dueDay)} に生まれて、幼年枠に入ります。`, '元気な子が生まれるといいですね。']
+    });
   };
+
+  /** 種付けの前に牧場長が確かめる言葉 */
+  const confirmLines: string[] = (() => {
+    if (!sire || !dam) return [];
+    const lines = [`${dam.name} に ${sire.monster.name} を種付けしますね。`];
+    const top = preview?.speciesInheritanceProbs[0];
+    if (top) lines.push(`生まれそうなのは ${top.speciesName}（${Math.round(top.probPct)}%）あたりです。`);
+    lines.push(sire.fee > 0 ? `配合料 ${fmtMil(sire.fee)} がかかります。よろしいですか？` : '自牧場の父なので配合料はかかりません。よろしいですか？');
+    return lines;
+  })();
 
   const cell = (m: MonsterEntity | undefined, label: string, extra?: string | null) => (
     <div class="g-panel is-clickable" style={{ flex: 1, display: 'flex', gap: '10px', alignItems: 'center' }} onClick={() => m && setShowParents(true)} title="クリックで父と母をくわしく見る">
@@ -157,7 +180,10 @@ export function BreedingScreen(props: { snapshot: Snap; masters: AppMasters; onB
               type="button"
               class="g-btn is-primary is-big"
               disabled={!!seasonNote || !preview?.canBreed || !!sire?.note || dams.find((x) => x.monster.monsterId === damId)?.note != null || juveniles >= JUVENILE_MAX}
-              onClick={() => void doBreed()}
+              onClick={() => {
+                setAdviceOpen(false);
+                setBreedTalk({ mode: 'confirm' });
+              }}
             >
               種付けする{sire && sire.fee > 0 ? `（${fmtMil(sire.fee)}）` : ''}
             </button>
@@ -194,8 +220,8 @@ export function BreedingScreen(props: { snapshot: Snap; masters: AppMasters; onB
           </div>
         </Modal>
       )}
-      {adviceOpen && (
-        <StaffTalk role={2} name={director?.name} onClose={() => setAdviceOpen(false)}>
+      {adviceOpen && !breedTalk && (
+        <StaffTalk role={2} staff={director} onClose={() => setAdviceOpen(false)}>
           {advice.map((line, i) => (
             <span key={i} class="stalk-line">
               {line}
@@ -209,10 +235,31 @@ export function BreedingScreen(props: { snapshot: Snap; masters: AppMasters; onB
           )}
         </StaffTalk>
       )}
-      {msg && (
-        <Modal title={msg.title} onClose={() => setMsg(null)}>
-          <p style={{ textAlign: 'center', lineHeight: 1.6 }}>{msg.text}</p>
-        </Modal>
+      {breedTalk && (
+        <StaffTalk
+          role={2}
+          staff={director}
+          modal
+          onClose={() => setBreedTalk(null)}
+          actions={
+            breedTalk.mode === 'confirm' ? (
+              <>
+                <button type="button" class="g-btn is-primary" onClick={() => void doBreed()}>
+                  種付けする
+                </button>
+                <button type="button" class="g-btn" onClick={() => setBreedTalk(null)}>
+                  やめる
+                </button>
+              </>
+            ) : undefined
+          }
+        >
+          {(breedTalk.mode === 'confirm' ? confirmLines : breedTalk.lines).map((line, i) => (
+            <span key={i} class={`stalk-line ${breedTalk.mode === 'error' && i > 0 ? 'is-warn' : ''}`}>
+              {line}
+            </span>
+          ))}
+        </StaffTalk>
       )}
     </GameFrame>
   );
