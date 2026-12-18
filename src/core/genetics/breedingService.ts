@@ -173,6 +173,14 @@ const STABILITY_WIDTHS: Record<1 | 2 | 3 | 4 | 5, number> = {
 
 const STABILITY_WEIGHTS = [10, 23, 35, 22, 10] as const;
 const GEN_POTENTIAL_TOTAL_WEIGHTS = [70, 16, 8, 3, 2] as const;
+/**
+ * 写真でしか生まれない種族（プロト）。配合では受け継がず、血統の別の祖先の種族になる（DEC-20261218-04）
+ */
+export const PHOTO_ONLY_SPECIES_IDS: ReadonlySet<string> = new Set(['24']);
+/** 種族を受け継げる祖先（写真限定の種族を除く） */
+function speciesSlots(slots62: readonly AncestorSlot[]): AncestorSlot[] {
+  return slots62.map((s) => (s.entry && PHOTO_ONLY_SPECIES_IDS.has(s.entry.speciesId) ? { ...s, entry: null } : s));
+}
 const SPECIES_GEN_PROBS = [0.9, 0.05, 0.03, 0.015, 0.005] as const; // 1代:父母各45%=計90%
 const ATTR_GEN_PROBS = [0.8, 0.08, 0.06, 0.04, 0.02] as const; // 1代:父母各40%=計80%
 
@@ -309,10 +317,11 @@ export function previewBreedingPair(params: {
   // 通常種族・属性継承の期待確率集計（欠損世代を除外して再正規化）
   const calcTraitProbs = <T extends string | number>(
     genBaseProbs: readonly number[],
-    extract: (s: AncestorSlot) => T
+    extract: (s: AncestorSlot) => T,
+    slots: readonly AncestorSlot[] = slots62
   ): Map<T, number> => {
     const slotsByGen: AncestorSlot[][] = [[], [], [], [], []];
-    for (const s of slots62) {
+    for (const s of slots) {
       if (s.entry) slotsByGen[s.generation - 1]!.push(s);
     }
     const activeGenWeight = slotsByGen.reduce(
@@ -333,7 +342,7 @@ export function previewBreedingPair(params: {
     return out;
   };
 
-  const spProbMap = calcTraitProbs(SPECIES_GEN_PROBS, (s) => s.entry!.speciesId);
+  const spProbMap = calcTraitProbs(SPECIES_GEN_PROBS, (s) => s.entry!.speciesId, speciesSlots(slots62));
   const speciesInheritanceProbs = [...spProbMap.entries()]
     .map(([speciesId, p]) => ({
       speciesId,
@@ -436,9 +445,17 @@ export function breedMonsters(params: {
   }
 
   if (!triggeredRareRecipe) {
-    const spSlot = drawSlotByGenerationWeights(slots62, SPECIES_GEN_PROBS, rng);
-    childSpeciesId = spSlot.entry!.speciesId;
-    speciesSourceLabel = `${spSlot.pathLabel}（${spSlot.entry!.name}）`;
+    const eligible = speciesSlots(slots62);
+    if (eligible.some((s) => s.entry)) {
+      const spSlot = drawSlotByGenerationWeights(eligible, SPECIES_GEN_PROBS, rng);
+      childSpeciesId = spSlot.entry!.speciesId;
+      speciesSourceLabel = `${spSlot.pathLabel}（${spSlot.entry!.name}）`;
+    } else {
+      // 祖先がみな写真限定の種族のとき（ふつうは起きない）は、基本種から選ぶ
+      const basic = masters.species.filter((x) => !x.isRare);
+      childSpeciesId = basic[rng.nextInt(0, basic.length - 1)]!.id;
+      speciesSourceLabel = '基本種（祖先がみな写真限定の種族）';
+    }
   }
 
   const childSpeciesDef = speciesMap.get(childSpeciesId);

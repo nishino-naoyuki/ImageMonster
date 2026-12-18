@@ -1,3 +1,4 @@
+import { INITIAL_SKILL_IDS, autoEquip, photoSkillFor } from '../core/game/skills.ts';
 import { generateSyntheticPedigree } from '../core/genetics/syntheticPedigree.ts';
 import type { PedigreeEntry } from '../core/genetics/pedigreeService.ts';
 import { digestToSeed32, hexToBytes } from '../core/photo/hashUtils.ts';
@@ -128,6 +129,8 @@ export function createPhotoBirthCandidate(params: {
   dexBoost?: { rareRate: number; factorBonusBySpecies: Record<string, number> };
   /** 写真の子の能力の上限（プレイヤーの写真誕生のときだけ。photoPotCapOf で求める、DEC-20261218-03） */
   photoPotCap?: number;
+  /** 写真技を持たせる（プレイヤーの写真誕生のときだけ、DEC-20261218-04） */
+  withPhotoSkill?: boolean;
 }): PhotoBirthCandidate {
   const { analysis, snapshot, masters } = params;
   const birthUtcMs = params.birthUtcMs ?? Date.now();
@@ -152,8 +155,12 @@ export function createPhotoBirthCandidate(params: {
     }
   });
 
+  const photoSkill = params.withPhotoSkill ? photoSkillFor(monster.attrId) : undefined;
+  const skillIds = photoSkill ? [...INITIAL_SKILL_IDS, photoSkill.id] : monster.skillIds;
   const named: MonsterEntity = {
     ...monster,
+    skillIds,
+    equippedSkillIds: photoSkill ? autoEquip(skillIds, []) : monster.equippedSkillIds,
     name:
       params.provisionalName ??
       masters.species.find((s) => s.id === monster.speciesId)?.name ??

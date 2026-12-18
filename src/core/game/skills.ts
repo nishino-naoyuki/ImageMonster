@@ -79,6 +79,8 @@ export interface SkillDef {
   difficulty: SkillDifficulty;
   /** 一覧・画面に出す短い説明 */
   desc: string;
+  /** 写真技：写真から生まれた子だけが生まれつき持つ。練習では覚えられず、子にも受け継がない（DEC-20261218-04） */
+  photoOnly?: boolean;
 }
 
 export type SkillDifficulty = 1 | 2 | 3 | 4 | 5;
@@ -183,9 +185,47 @@ function attrSkills(): SkillDef[] {
   return out;
 }
 
+/**
+ * 写真技（DEC-20261218-04）【仮決め】：写真から生まれた子が属性ごとに1つ生まれつき持つ。
+ * 通常技の枠に入り、通常技（最大75）より強く、必殺技（110〜140）より弱い。追加効果も出やすい。
+ */
+const PHOTO_SKILL_NAMES = ['フォトフレア', 'フォトスプラッシュ', 'フォトブルーム', 'フォトスパーク', 'フォトクエイク', 'フォトフラッシュ', 'フォトシャドウ'];
+export const PHOTO_SKILL_BASE_ID = 180;
+function photoSkills(): SkillDef[] {
+  return PHOTO_SKILL_NAMES.map((name, attrId) => {
+    const st = ATTR_STATUS[attrId] ?? null;
+    return {
+      id: PHOTO_SKILL_BASE_ID + attrId,
+      name,
+      kind: 'spec' as const,
+      power: 88,
+      accuracy: 0.05,
+      range: 'far' as const,
+      stamina: 12,
+      attrId,
+      ultimate: false,
+      maxRange: 9,
+      optRange: 5,
+      fx: 'shot' as const,
+      prep: 0.45,
+      recov: 0.6,
+      flinch: 50,
+      ...(st ? { status: { kind: st, chance: 0.4 } } : {}),
+      difficulty: 5 as const,
+      desc: `写真から生まれた子だけが持つ${ATTR_NAMES[attrId]}属性の技。練習では覚えられず、子にも受け継がない`,
+      photoOnly: true
+    };
+  });
+}
+
+/** その属性の写真技 */
+export function photoSkillFor(attrId: number): SkillDef | undefined {
+  return skillById(PHOTO_SKILL_BASE_ID + attrId);
+}
+
 const COMMON_ULT: SkillDef = { id: 9, name: 'ギガインパクト', kind: 'phys', power: 115, accuracy: 0.05, range: 'near', stamina: 0, attrId: null, ultimate: true, maxRange: 3.5, optRange: 1.5, fx: 'ultRush', prep: 0.8, recov: 1.4, flinch: 90, difficulty: 4, desc: '全身でぶつかる無属性の必殺技。近づかないと届かない' };
 
-export const SKILLS: readonly SkillDef[] = [...COMMON, COMMON_ULT, ...attrSkills()];
+export const SKILLS: readonly SkillDef[] = [...COMMON, COMMON_ULT, ...attrSkills(), ...photoSkills()];
 const BY_ID = new Map(SKILLS.map((s) => [s.id, s]));
 
 export function skillById(id: number): SkillDef | undefined {
@@ -200,9 +240,9 @@ export function ultimateSkills(): SkillDef[] {
 /** 生まれたときに覚えている技【仮決め】：たいあたり・ひっかき */
 export const INITIAL_SKILL_IDS = [1, 2] as const;
 
-/** その個体が習得できる技（共通技＋自身の属性の技） */
+/** その個体が習得できる技（共通技＋自身の属性の技）。写真技は練習では覚えられない */
 export function learnableSkills(attrId: number): SkillDef[] {
-  return SKILLS.filter((s) => s.attrId === null || s.attrId === attrId);
+  return SKILLS.filter((s) => !s.photoOnly && (s.attrId === null || s.attrId === attrId));
 }
 
 /** 装備の自動補完：通常技4・必殺技1まで、覚えた順に装備する */

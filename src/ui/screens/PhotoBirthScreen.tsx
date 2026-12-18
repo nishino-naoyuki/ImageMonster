@@ -215,7 +215,7 @@ export function PhotoBirthScreen(props: {
       // 結果はここで決まる。以降の演出は結果に影響しない
       // 図鑑の報酬：A 水準の割合と、7属性そろった種族の因子ボーナス（DEC-20261218-02）
       const dexBoost = snapshot.progress ? dexPhotoBoost(dexOf(snapshot.progress), masters.species.map((sp) => sp.id)) : undefined;
-      const c = createPhotoBirthCandidate({ analysis: result, snapshot, masters, forceProto: FORCE_RARE, dexBoost, photoPotCap: photoPotCapOf(snapshot) });
+      const c = createPhotoBirthCandidate({ analysis: result, snapshot, masters, forceProto: FORCE_RARE, dexBoost, photoPotCap: photoPotCapOf(snapshot), withPhotoSkill: true });
       const isRare = isRareBirth(c, masters.species);
       const wait = ANALYZE_MIN_MS - (Date.now() - started);
       if (wait > 0) await sleep(wait);

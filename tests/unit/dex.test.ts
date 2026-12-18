@@ -134,3 +134,20 @@ describe('写真の子の能力の上限（牧場長のランク、DEC-20261218-
     expect([0, 1, 2, 3, 4, 5].map(at)).toEqual([700, 710, 720, 730, 740, 750]);
   });
 });
+
+describe('写真技（DEC-20261218-04）', () => {
+  it('属性ごとに1つあり、練習では覚えられず、通常技より強く必殺技より弱い', async () => {
+    const { SKILLS, learnableSkills, photoSkillFor } = await import('../../src/core/game/skills.ts');
+    for (let a = 0; a < 7; a++) {
+      const k = photoSkillFor(a)!;
+      expect(k.photoOnly).toBe(true);
+      expect(k.attrId).toBe(a);
+      expect(k.ultimate).toBe(false);
+      expect(learnableSkills(a).some((x) => x.id === k.id)).toBe(false);
+      const normals = SKILLS.filter((x) => !x.ultimate && !x.photoOnly).map((x) => x.power);
+      const ults = SKILLS.filter((x) => x.ultimate).map((x) => x.power);
+      expect(k.power).toBeGreaterThan(Math.max(...normals));
+      expect(k.power).toBeLessThan(Math.min(...ults));
+    }
+  });
+});

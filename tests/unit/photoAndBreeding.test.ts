@@ -341,6 +341,42 @@ describe('5-Gen Pedigree, Lineage, Nicks, Inbreeding & Rare Recipes (TST-U03..U0
   });
 });
 
+describe('プロトは写真でしか生まれない（DEC-20261218-04）', () => {
+  const masters = loadMasters();
+  it('プロトどうしの配合でもプロトは生まれず、種族の継承確率にも出ない', () => {
+    const rgba = new Uint8Array(64).fill(90);
+    const { color, impression } = analyzeRgbaPixels(rgba, 4, 4);
+    const analysis = { photoHashHex: sha256Hex(rgba), byteLength: 64, color, impression };
+    const mk = (id: string, sex: 0 | 1) => ({
+      ...generateMonsterFromPhoto({
+        analysis,
+        context: { worldId: 'w', centerId: 'c', monsterId: id, name: id, birthDay: 0, birthUtcMs: id.length },
+        masters,
+        options: { forceProto: true }
+      }).monster,
+      sex
+    });
+    const father = mk('pf', 0);
+    const mother = mk('pmm', 1);
+    expect(father.speciesId).toBe('24');
+    const map = new Map<string, PedigreeEntry>([father, mother].map((m) => [m.monsterId, monsterToPedigreeEntry(m)]));
+    const lookup = (id: string) => map.get(id);
+    const preview = previewBreedingPair({ father, mother, lookup, masters });
+    expect(preview.speciesInheritanceProbs.some((p) => p.speciesId === '24')).toBe(false);
+    for (let i = 0; i < 30; i++) {
+      const bred = breedMonsters({
+        father,
+        mother,
+        childContext: { worldId: 'w', centerId: 'c', monsterId: `c${i}`, name: 'C', birthDay: 1, birthUtcMs: 100 + i },
+        lookup,
+        masters,
+        rng: new Mulberry32Rng(i + 1)
+      });
+      expect(bred.child.speciesId).not.toBe('24');
+    }
+  });
+});
+
 describe('Synthetic 5-Gen Pedigree Generation for Founders', () => {
   const masters = loadMasters();
 
