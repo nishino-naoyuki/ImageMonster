@@ -14,6 +14,7 @@ import {
   type PhotoBirthCandidate
 } from '../../app/photoBirth.ts';
 import { dexOf, dexPhotoBoost } from '../../core/game/dex.ts';
+import { PHOTO_COIN_COST, PHOTO_COIN_DAILY, PHOTO_COIN_MAX, PHOTO_COIN_PRICE_YEN, photoCoinsOf } from '../../core/game/photoCoins.ts';
 import type { PedigreeEntry } from '../../core/genetics/pedigreeService.ts';
 import { toMonsterPublicView } from '../../core/types/monster.ts';
 import type { WorldSnapshot } from '../../core/types/world.ts';
@@ -154,8 +155,10 @@ export function PhotoBirthScreen(props: {
   masters: AppMasters;
   onBack: () => void;
   onRegister: (candidate: PhotoBirthCandidate, name: string) => Promise<void>;
+  /** 写真コインを1回分使って保存する（足りなければ false、DEC-20261218-06） */
+  onSpendCoin: () => Promise<boolean>;
 }) {
-  const { snapshot, masters, onBack, onRegister } = props;
+  const { snapshot, masters, onBack, onRegister, onSpendCoin } = props;
   const [phase, setPhase] = useState<Phase>('select');
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -171,11 +174,15 @@ export function PhotoBirthScreen(props: {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const [buyOpen, setBuyOpen] = useState(false);
   const cameraRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const juveniles = countJuveniles(snapshot);
   const slotFree = hasFreeJuvenileSlot(snapshot);
+  // 写真コイン（1回1枚・ログインした日に1枚・30枚まで、DEC-20261218-06）
+  const coins = photoCoinsOf(snapshot.progress);
+  const coinOk = coins >= PHOTO_COIN_COST;
 
   // プレビュー用 URL はこの画面だけで使い、離れたら必ず解放する
   useEffect(() => {
@@ -204,7 +211,7 @@ export function PhotoBirthScreen(props: {
   }, [phase]);
 
   const startAnalysis = async () => {
-    if (!file || busy || !slotFree) return;
+    if (!file || busy || !slotFree || !coinOk) return;
     setBusy(true);
     setError(null);
     setPhase('analyzing');
@@ -217,6 +224,8 @@ export function PhotoBirthScreen(props: {
       const dexBoost = snapshot.progress ? dexPhotoBoost(dexOf(snapshot.progress), masters.species.map((sp) => sp.id)) : undefined;
       const c = createPhotoBirthCandidate({ analysis: result, snapshot, masters, forceProto: FORCE_RARE, dexBoost, photoPotCap: photoPotCapOf(snapshot), withPhotoSkill: true });
       const isRare = isRareBirth(c, masters.species);
+      // 結果が決まったところでコインを使う（読み込みに失敗したときは使わない）。使ったことはすぐ保存する
+      if (!(await onSpendCoin())) throw new Error('写真コインが足りません');
       const wait = ANALYZE_MIN_MS - (Date.now() - started);
       if (wait > 0) await sleep(wait);
       // 誕生の動画（交配の誕生と同じもの。期待度で動画が変わり、レアはスター）。タップで飛ばせる
@@ -246,7 +255,8 @@ export function PhotoBirthScreen(props: {
       setFlash(false);
       setRare(false);
       setPhase('select');
-      setError(
+      const noCoin = e instanceof Error && e.message === '写真コインが足りません';
+      setError(noCoin ? '写真コインが足りません' :
         `写真を読み込めませんでした（${e instanceof Error ? e.message : String(e)}）。PNG / JPEG / WebP をお試しください`
       );
     } finally {
@@ -314,6 +324,12 @@ export function PhotoBirthScreen(props: {
             <circle cx="16" cy="16" r="8.5" fill="#ffd426" stroke="#c98a00" stroke-width="2" />
           </svg>
           {snapshot.meta.playerMil.toLocaleString()} MIL
+        </div>
+        <div class="s04-pd s04-hud-box is-coin" title="写真から誕生は1回1枚。ログインした日に1枚もらえます（30枚まで）">
+          写真コイン <span class="s04-coin-num">{coins} / {PHOTO_COIN_MAX}</span>
+          <button type="button" class="s04-coin-buy" onClick={() => setBuyOpen(true)} disabled={busy}>
+            買う
+          </button>
         </div>
       </header>
 
@@ -426,14 +442,21 @@ export function PhotoBirthScreen(props: {
             </div>
           )}
 
+          {slotFree && !coinOk && phase === 'select' && (
+            <div class="s04-full" role="alert">
+              写真コインがありません。ログインした日に{PHOTO_COIN_DAILY}枚もらえます
+            </div>
+          )}
+
           <button
             type="button"
             class="s04-btn s04-btn-blue s04-main-btn"
-            disabled={!file || busy || !slotFree}
+            disabled={!file || busy || !slotFree || !coinOk}
             onClick={() => void startAnalysis()}
           >
             <EggIcon />
             {phase === 'select' ? '解析スタート' : 'ドキドキ…'}
+            {phase === 'select' && <span class="s04-coin-cost">コイン{PHOTO_COIN_COST}枚</span>}
           </button>
         </>
       )}
@@ -571,6 +594,31 @@ export function PhotoBirthScreen(props: {
         <button type="button" class="s04-notice is-error" role="alert" onClick={() => setError(null)}>
           {error}
         </button>
+      )}
+
+      {buyOpen && (
+        <div class="s03-modal-backdrop" onClick={(e) => e.target === e.currentTarget && setBuyOpen(false)}>
+          <div class="s03-modal" role="dialog" aria-modal="true" aria-labelledby="s04-buy-title">
+            <h2 id="s04-buy-title" class="s03-modal-title">
+              写真コインを買う
+            </h2>
+            <p class="s03-modal-text">
+              {PHOTO_COIN_PRICE_YEN === null ? '価格：未定' : `1枚 ${PHOTO_COIN_PRICE_YEN.toLocaleString()}円`}
+              <br />
+              購入は準備中です。
+              <br />
+              写真コインはログインした日に{PHOTO_COIN_DAILY}枚もらえます（{PHOTO_COIN_MAX}枚まで持てます）。
+            </p>
+            <div class="s03-modal-actions">
+              <button type="button" class="s03-modal-btn" disabled>
+                購入（準備中）
+              </button>
+              <button type="button" class="s03-modal-btn is-primary" onClick={() => setBuyOpen(false)}>
+                閉じる
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {confirmLeave && (

@@ -85,6 +85,9 @@ export function DebugPanel(props: { snapshot: Snap; masters: AppMasters | null; 
           所持金 <Num value={edit.playerMil} step={1000} onChange={(v) => setEdit({ ...edit, playerMil: v })} /> MIL
         </label>
         <label>
+          写真コイン <Num value={edit.photoCoins} onChange={(v) => setEdit({ ...edit, photoCoins: v })} /> 枚（30枚まで）
+        </label>
+        <label>
           日付 <Num value={d.year} onChange={(v) => setDate(v, d.weekOfYear)} />年目 第<Num value={d.weekOfYear} onChange={(v) => setDate(d.year, v)} />週
           <span class="g-muted">（{d.month}月・先へ進めるだけ。飛ばした間の処理はしない）</span>
         </label>

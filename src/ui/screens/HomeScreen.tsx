@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { formatHudWeek, type DayAdvanceOutcome } from '../../app/gameSession.ts';
 import { JUVENILE_SLOT_MAX, countJuveniles } from '../../app/photoBirth.ts';
+import { PHOTO_COIN_MAX, photoCoinsOf } from '../../core/game/photoCoins.ts';
 import { dayToCalendarDate, type WorldSnapshot } from '../../core/types/world.ts';
 import {
   S03_BACKGROUND,
@@ -386,7 +387,7 @@ export function HomeScreen(props: {
               誕生
             </h2>
             <p class="s03-modal-text">
-              幼年枠 {juveniles} / {JUVENILE_SLOT_MAX}
+              幼年枠 {juveniles} / {JUVENILE_SLOT_MAX}　写真コイン {photoCoinsOf(snapshot.progress)} / {PHOTO_COIN_MAX}
               {juveniles >= JUVENILE_SLOT_MAX && (
                 <>
                   <br />

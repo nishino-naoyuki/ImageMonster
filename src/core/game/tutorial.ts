@@ -7,6 +7,7 @@
  *   操作できないとき（怪我・繁殖メスを買わなかった等）に止まらないよう、どのステップも「次へ」で進められる。
  * - 文言は【仮決め】。
  */
+import { PHOTO_COIN_COST, PHOTO_COIN_DAILY, PHOTO_COIN_MAX } from './photoCoins.ts';
 import type { Snap } from './dayProcessor.ts';
 import { birthDateLabel, dueDayFor, isBreedingSeason } from './breedingCycle.ts';
 import { DAYS_PER_WEEK } from './rules.ts';
@@ -209,7 +210,7 @@ export function tutorialText(s: Snap, id: TutorialStepId, tokenCost: number | nu
           ? '「カメラで撮る」か「ファイルから選ぶ」で写真を選び、「解析スタート」を押します。\n生まれたら名前を付けて「幼年枠に登録する」を押しましょう。やめるときは「次へ」で先へ進めます。\n'
           : '今は幼年枠がいっぱいなので、写真から誕生は枠が空いてから試してみましょう。\n「次へ」で進みます。\n') +
         '属性は写真の色で、顔つきは写真の雰囲気で決まり、種族は写真ごとに決まります。同じ写真なら同じ姿ですが、能力は生まれるたびに変わります。\n' +
-        `お金はかからず、日付も進みません。幼年枠は交配で生まれた子と共通で${JUVENILE_SLOT_MAX}体まで（今 ${juveniles} / ${JUVENILE_SLOT_MAX}）。写真は読み取ったらすぐ消え、保存されません。`
+        `1回に写真コインを${PHOTO_COIN_COST}枚使います（ログインした日に${PHOTO_COIN_DAILY}枚もらえて、${PHOTO_COIN_MAX}枚まで持てます）。お金はかからず、日付も進みません。幼年枠は交配で生まれた子と共通で${JUVENILE_SLOT_MAX}体まで（今 ${juveniles} / ${JUVENILE_SLOT_MAX}）。写真は読み取ったらすぐ消え、保存されません。`
       );
     case 'finish':
       return '毎週「育成」と「大会」を決めて「次の週へ」。これが基本の流れです。春には種付け、写真から誕生はいつでもできます。もう一度見たいときは「システム」からどうぞ。';

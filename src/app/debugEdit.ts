@@ -4,6 +4,7 @@
  * 日付は先へ進めるだけ（戻すと日送りの二重進行防止に引っかかるため）。日付を飛ばした間の育成・大会・CPU の処理は行わない。
  */
 import type { Snap } from '../core/game/dayProcessor.ts';
+import { photoCoinsOf, setPhotoCoins } from '../core/game/photoCoins.ts';
 import type { LifeStage, MonsterEntity, StatTuple8 } from '../core/types/monster.ts';
 
 export function isDebugMode(): boolean {
@@ -32,6 +33,8 @@ export interface DebugMonsterEdit {
 
 export interface DebugEdit {
   playerMil: number;
+  /** 写真コイン（DEC-20261218-06） */
+  photoCoins: number;
   currentDay: number;
   monsters: DebugMonsterEdit[];
 }
@@ -42,6 +45,7 @@ export function debugEditOf(s: Snap): DebugEdit {
   const day = s.meta.currentDay;
   return {
     playerMil: s.meta.playerMil,
+    photoCoins: photoCoinsOf(s.progress),
     currentDay: day,
     monsters: s.monsters.map((m) => ({
       monsterId: m.monsterId,
@@ -80,5 +84,5 @@ export function applyDebugEdit(s: Snap, e: DebugEdit): Snap {
     };
   });
   const meta = { ...s.meta, playerMil: Math.floor(clamp(e.playerMil, -1e9, 1e10)), currentDay: day, ...(day !== s.meta.currentDay ? { lastTxId: `${s.meta.worldId}:day:${day}` } : {}) };
-  return { ...s, meta, monsters };
+  return setPhotoCoins({ ...s, meta, monsters }, e.photoCoins);
 }

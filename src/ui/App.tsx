@@ -8,6 +8,7 @@ import type { DailyPlan } from '../core/game/state.ts';
 import { weekInfo, type Bracket } from '../core/game/tournament.ts';
 import { isTutorialActive, startTutorial, tutorialAct, tutorialHoldsHomeEvents, tutorialNext, tutorialSkip } from '../core/game/tutorial.ts';
 import { grantStarterGift } from '../app/starterGift.ts';
+import { PHOTO_COIN_MAX, claimDailyPhotoCoin, spendPhotoCoin } from '../core/game/photoCoins.ts';
 import { needsDamOffer } from '../app/damOffer.ts';
 import { DamOfferModal } from './components/DamOfferModal.tsx';
 import { needsYearEndReview } from '../app/yearEndReview.ts';
@@ -111,7 +112,11 @@ export function App() {
     // チュートリアルは新規ゲームの開始時にだけ始める
     const started = newGame ? startTutorial(gift.snapshot) : gift.snapshot;
     // 図鑑：旧セーブ・新規ゲームは今いる子とアーカイブをまとめて登録する（知らせは出さない、DEC-20261218-02）
-    const snap = syncDex(started, { announce: Boolean(started.progress.dex) });
+    const synced = syncDex(started, { announce: Boolean(started.progress.dex) });
+    // 写真コイン：ログインした日に1枚（上限30、DEC-20261218-06）
+    const coin = claimDailyPhotoCoin(synced, new Date());
+    const snap = coin.snapshot;
+    if (coin.granted > 0) setToast(`今日の写真コインを${coin.granted}枚もらいました（${snap.progress.photoCoins?.balance ?? 0} / ${PHOTO_COIN_MAX}枚）`);
     setWorldRaw(snap);
     // 譲ってもらったことは、ホームのイベント画面（EV-G01・挿絵つき）で見せる（2026-12-13）
     if (!had || snap !== ensured) void saveWorldSnapshot(imamonDb, snap).then((saved) => setWorldRaw(saved as Snap));
@@ -302,6 +307,32 @@ export function App() {
     setRecordsBack('home');
     setRecordsTab('dex');
     setScreen(t);
+  };
+
+  /** 開いたまま日付が変わったとき：画面に戻ってきたら今日の1枚を配る（DEC-20261218-06） */
+  useEffect(() => {
+    if (!world) return;
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      const coin = claimDailyPhotoCoin(world, new Date());
+      if (coin.snapshot === world) return;
+      setWorldRaw(coin.snapshot);
+      void serial(() => saveWorldSnapshot(imamonDb, coin.snapshot));
+      if (coin.granted > 0) setToast(`今日の写真コインを${coin.granted}枚もらいました（${coin.snapshot.progress.photoCoins?.balance ?? 0} / ${PHOTO_COIN_MAX}枚）`);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [world]);
+
+  /** 写真から誕生1回分のコインを使って、すぐ保存する（足りなければ false、DEC-20261218-06） */
+  const handleSpendPhotoCoin = async (): Promise<boolean> => {
+    if (!world) return false;
+    const next = spendPhotoCoin(world);
+    if (!next) return false;
+    setWorldRaw(next);
+    const saved = (await serial(() => saveWorldSnapshot(imamonDb, next))) as Snap;
+    setWorldRaw({ ...saved, progress: saved.progress ?? next.progress });
+    return true;
   };
 
   const handleRegisterPhotoBirth = async (candidate: PhotoBirthCandidate, name: string) => {
@@ -555,6 +586,7 @@ export function App() {
               masters={masters}
               onBack={() => setScreen('home')}
               onRegister={handleRegisterPhotoBirth}
+              onSpendCoin={handleSpendPhotoCoin}
             />
           )}
 

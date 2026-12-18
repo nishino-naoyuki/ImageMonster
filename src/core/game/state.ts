@@ -4,6 +4,7 @@
  */
 import type { GrowthType, MonsterEntity, StatTuple8 } from '../types/monster.ts';
 import type { DexState } from './dex.ts';
+import type { PhotoCoinState } from './photoCoins.ts';
 import type { Intensity, SponsorTier } from './rules.ts';
 import type { TutorialState } from './tutorial.ts';
 
@@ -238,4 +239,6 @@ export interface GameProgress {
   tutorial?: TutorialState;
   /** モンスター図鑑（dex.ts、DEC-20261218-02）。旧データには無い（syncDex が作る） */
   dex?: DexState;
+  /** 写真コイン（photoCoins.ts、DEC-20261218-06）。旧データには無い（ログインの配布で作る） */
+  photoCoins?: PhotoCoinState;
 }

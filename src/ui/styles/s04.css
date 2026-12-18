@@ -1154,3 +1154,46 @@
 @keyframes s04-rare-text {
   to { background-position: 300% 0; }
 }
+
+/* 写真コイン（DEC-20261218-06） */
+.s04-coin-buy {
+  margin-left: 4px;
+  padding: 4px 12px;
+  border: 2px solid #0f1b33;
+  border-radius: 999px;
+  background: #ffd426;
+  color: #0f1b33;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.s04-coin-buy:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.s04-hud-box.is-coin {
+  gap: 6px;
+  font-size: 16px;
+}
+
+.s04-coin-num {
+  color: #ffe066;
+  font-size: 20px;
+}
+
+/* 解析スタートの右上に「コイン1枚」の札 */
+.s04-coin-cost {
+  position: absolute;
+  top: -14px;
+  right: -8px;
+  padding: 2px 10px;
+  border: 2px solid #0f1b33;
+  border-radius: 999px;
+  background: #ffd426;
+  color: #0f1b33;
+  font-size: 15px;
+  white-space: nowrap;
+}
