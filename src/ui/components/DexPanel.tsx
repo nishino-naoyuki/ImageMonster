@@ -38,8 +38,18 @@ function dateText(day: number): string {
 
 const VIA_LABEL: Record<DexEntry['via'], string> = { photo: '写真から誕生', breed: '交配で誕生', gift: '譲ってもらった・買った', unknown: '記録なし' };
 
-function hintFor(masters: AppMasters, speciesId: string, attrId: number): string {
+/**
+ * 希少種は、その種族を一度でも仲間にする（誕生・迎える）までは名前も姿も「？？？」にする（2026-12-18 ユーザー指示）。
+ * 大会で見かけただけでは明かさない。
+ */
+export function isHiddenRare(masters: AppMasters, dex: { owned: Record<string, unknown> }, speciesId: string): boolean {
   const sp = masters.species.find((x) => x.id === speciesId);
+  return !!sp?.isRare && !DEX_ATTR_IDS.some((a) => dex.owned[dexKey(speciesId, a)]);
+}
+
+function hintFor(masters: AppMasters, speciesId: string, attrId: number, hidden = false): string {
+  const sp = masters.species.find((x) => x.id === speciesId);
+  if (hidden) return speciesId === PROTO_ID ? '写真からごくまれにしか生まれない、なぞの種族です。生まれると名前と姿がわかります。' : '特殊配合でしか生まれない、なぞの希少種です。一度生まれると名前と姿がわかります。';
   if (speciesId === PROTO_ID) return `写真から 1/256 でしか生まれない幻の種族です。${ATTR_PHOTO_HINT[attrId]}写真で${attrName(masters, attrId)}属性になります。`;
   if (sp?.isRare) return `特殊配合でしか生まれません。${attrName(masters, attrId)}属性の子を血統に入れておくと、この属性で生まれやすくなります。`;
   return `${ATTR_PHOTO_HINT[attrId]}写真から${attrName(masters, attrId)}属性の子が生まれやすくなります。種族は写真ごとに決まります。`;
@@ -131,8 +141,9 @@ export function DexPanel(props: { snapshot: Snap; masters: AppMasters; onOpenDet
   });
 
   const picked = pick ? { ...pick, key: dexKey(pick.sp, pick.attr) } : null;
+  const pickedHidden = picked ? isHiddenRare(masters, dex, picked.sp) : false;
   const pickedEntry = picked ? dex.owned[picked.key] : undefined;
-  const pickedSeen = picked ? dex.seen[picked.key] : undefined;
+  const pickedSeen = picked && !pickedHidden ? dex.seen[picked.key] : undefined;
 
   return (
     <div class="dex-root">
@@ -192,17 +203,19 @@ export function DexPanel(props: { snapshot: Snap; masters: AppMasters; onOpenDet
               </tr>
             </thead>
             <tbody>
-              {rows.map((sp) => (
+              {rows.map((sp) => {
+                const hidden = isHiddenRare(masters, dex, sp.id);
+                return (
                 <tr key={sp.id} class={completed.has(sp.id) ? 'is-complete' : ''}>
                   <th class="dex-sp">
                     {completed.has(sp.id) && <span class="dex-crown" title={`7属性コンプ：写真誕生で因子 +${Math.round(DEX_SPECIES_FACTOR_BONUS * 100)}%`}>★</span>}
-                    {sp.name}
+                    {hidden ? '？？？' : sp.name}
                     {sp.isRare && <span class="dex-rare">希少</span>}
                   </th>
                   {DEX_ATTR_IDS.map((a) => {
                     const k = dexKey(sp.id, a);
                     const e = dex.owned[k];
-                    const seen = dex.seen[k] !== undefined;
+                    const seen = !hidden && dex.seen[k] !== undefined;
                     const state = e ? 'owned' : seen ? 'seen' : 'unknown';
                     const isPick = picked?.key === k;
                     return (
@@ -211,6 +224,7 @@ export function DexPanel(props: { snapshot: Snap; masters: AppMasters; onOpenDet
                           type="button"
                           class={`dex-cell is-${state} is-${ATTR_CLASS[a]} ${isPick ? 'is-pick' : ''} ${dex.fresh.includes(k) ? 'is-fresh' : ''}`}
                           title={e || seen ? `${sp.name}（${attrName(masters, a)}）` : '？？？'}
+                          aria-label={e || seen ? `${sp.name}（${attrName(masters, a)}）` : `？？？（${attrName(masters, a)}）`}
                           onClick={() => setPick({ sp: sp.id, attr: a })}
                         >
                           {state === 'unknown' ? (
@@ -230,7 +244,8 @@ export function DexPanel(props: { snapshot: Snap; masters: AppMasters; onOpenDet
                     );
                   })}
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -272,7 +287,7 @@ export function DexPanel(props: { snapshot: Snap; masters: AppMasters; onOpenDet
               ) : (
                 <div class="dex-detail-body">
                   <div class="g-muted">{pickedSeen !== undefined ? `${dateText(pickedSeen)} に大会で見かけました。まだ仲間にしていません。` : 'まだ見たことがありません。'}</div>
-                  <div class="dex-hint">ヒント：{hintFor(masters, picked.sp, picked.attr)}</div>
+                  <div class="dex-hint">ヒント：{hintFor(masters, picked.sp, picked.attr, pickedHidden)}</div>
                 </div>
               )}
             </>

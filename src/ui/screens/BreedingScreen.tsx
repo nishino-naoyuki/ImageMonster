@@ -3,7 +3,9 @@ import { damOptions, defaultSireKey, executeBreeding, juvenileSlotsUsed, pedigre
 import { birthDateLabel, breedingSeasonNote } from '../../core/game/breedingCycle.ts';
 import { CONSTITUTION_LABEL } from '../../app/photoBirth.ts';
 import type { BreedingMasters } from '../../core/genetics/breedingService.ts';
-import type { Snap } from '../../core/game/dayProcessor.ts';
+import { activeDirector, type Snap } from '../../core/game/dayProcessor.ts';
+import { isTutorialActive } from '../../core/game/tutorial.ts';
+import { StaffTalk } from '../components/StaffTalk.tsx';
 import { JUVENILE_MAX, STAT_NAMES } from '../../core/game/rules.ts';
 import { emptyCareer } from '../../core/game/economy.ts';
 import { build5GenAncestorSlots } from '../../core/genetics/pedigreeService.ts';
@@ -31,6 +33,9 @@ export function BreedingScreen(props: { snapshot: Snap; masters: AppMasters; onB
   const [msg, setMsg] = useState<{ title: string; text: string } | null>(null);
   /** 父母を並べて見る画面 */
   const [showParents, setShowParents] = useState(false);
+  /** 牧場長のアドバイス（画面下の帯、2026-12-18）。開いたときに出す。チュートリアルの案内中は案内を優先して閉じておく */
+  const [adviceOpen, setAdviceOpen] = useState(() => !isTutorialActive(s.progress.tutorial));
+  const director = activeDirector(s.staff);
   const sire: SireOption | undefined = sires.find((x) => x.key === sireKey);
   const dam: MonsterEntity | undefined = dams.find((x) => x.monster.monsterId === damId)?.monster;
   const juveniles = juvenileSlotsUsed(s);
@@ -38,15 +43,27 @@ export function BreedingScreen(props: { snapshot: Snap; masters: AppMasters; onB
   const pregnancies = s.progress.pregnancies ?? [];
   const preview = useMemo(() => (sire && dam ? previewPair(s, sire, dam, bm) : null), [sire?.key, dam?.monsterId, s]);
 
-  const advice = (() => {
-    if (!preview) return '父と母を選んでください。';
-    if (!preview.canBreed) return preview.restrictionErrors.join('／');
-    const parts: string[] = [];
-    if (preview.nicks.category === 'double' || preview.nicks.category === 'single') parts.push('血統の相性が良く、能力の伸びが期待できます。');
-    if (preview.nicks.category === 'reverse') parts.push('血統の相性があまり良くありません。');
-    if (preview.inbreeding.crosses.length > 0) parts.push('近い血が重なっています。体質が弱くなるおそれがあります。');
-    if (parts.length === 0) parts.push('ふつうの組み合わせです。');
-    return parts.join('');
+  /** 牧場長のアドバイス（帯に1行ずつ出す） */
+  const advice: string[] = (() => {
+    if (!preview) return ['父と母を選んでください。組み合わせの相性を見てみましょう。'];
+    if (!preview.canBreed) return preview.restrictionErrors;
+    const lines: string[] = [];
+    const nicks = preview.nicks.category;
+    lines.push(
+      nicks === 'double'
+        ? '血統の相性は抜群です！ 能力の伸びがかなり期待できますよ。'
+        : nicks === 'single'
+          ? '血統の相性が良いですね。能力の伸びが期待できます。'
+          : nicks === 'reverse'
+            ? 'うーん、血統の相性はあまり良くないですね。'
+            : '血統の相性はふつうです。'
+    );
+    const crosses = preview.inbreeding.crosses.length;
+    lines.push(crosses > 0 ? `近い血が${crosses}か所で重なっています。体質が弱くなるおそれがあります。` : '近い血の重なりはありません。安心して付けられます。');
+    const top = preview.speciesInheritanceProbs[0];
+    if (top) lines.push(`生まれそうなのは ${top.speciesName}（${Math.round(top.probPct)}%）あたりでしょう。`);
+    if (sire) lines.push(sire.fee > 0 ? `配合料は ${fmtMil(sire.fee)} かかります。` : '自牧場の父なので、配合料はかかりません。');
+    return lines;
   })();
 
   const doBreed = async () => {
@@ -112,22 +129,20 @@ export function BreedingScreen(props: { snapshot: Snap; masters: AppMasters; onB
               {preview ? preview.speciesInheritanceProbs.slice(0, 3).map((x) => `${x.speciesName} ${Math.round(x.probPct)}%`).join('　') : '―'}
             </div>
           </div>
-          <div class="g-panel">
-            <h3>牧場長のアドバイス</h3>
-            <div style={{ fontSize: '15px', lineHeight: 1.6 }}>{advice}</div>
-            {seasonNote && <div class="g-warn" style={{ fontSize: '15px', marginTop: '4px' }}>{seasonNote}</div>}
-            {sire && sire.fee > s.meta.playerMil && (
-              <div class="g-warn" style={{ fontSize: '15px', marginTop: '4px' }}>お金が足りません（配合料 {fmtMil(sire.fee)}・所持金 {fmtMil(s.meta.playerMil)}）</div>
-            )}
-            {pregnancies.length > 0 && (
-              <div style={{ fontSize: '14px', marginTop: '6px' }}>
-                {pregnancies.map((p) => (
-                  <div key={p.damId}>
-                    出産待ち：{p.damName} × {p.sireName} → {birthDateLabel(p.dueDay)}
-                  </div>
-                ))}
-              </div>
-            )}
+          <div class="g-panel" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '18px' }}>
+              {seasonNote && <div class="g-warn">{seasonNote}</div>}
+              {sire && sire.fee > s.meta.playerMil && <div class="g-warn">お金が足りません（配合料 {fmtMil(sire.fee)}・所持金 {fmtMil(s.meta.playerMil)}）</div>}
+              {pregnancies.map((p) => (
+                <div key={p.damId}>
+                  出産待ち：{p.damName} × {p.sireName} → {birthDateLabel(p.dueDay)}
+                </div>
+              ))}
+              {!seasonNote && !(sire && sire.fee > s.meta.playerMil) && pregnancies.length === 0 && <div class="g-muted">組み合わせを選ぶと、牧場長が相性を教えてくれます。</div>}
+            </div>
+            <button type="button" class="g-btn" onClick={() => setAdviceOpen(true)}>
+              牧場長のアドバイス
+            </button>
           </div>
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
             <input
@@ -178,6 +193,21 @@ export function BreedingScreen(props: { snapshot: Snap; masters: AppMasters; onB
             <ParentCard snapshot={s} masters={masters} label="母（♀）" monster={dam} external={false} place="自牧場" />
           </div>
         </Modal>
+      )}
+      {adviceOpen && (
+        <StaffTalk role={2} name={director?.name} onClose={() => setAdviceOpen(false)}>
+          {advice.map((line, i) => (
+            <span key={i} class="stalk-line">
+              {line}
+            </span>
+          ))}
+          {seasonNote && <span class="stalk-line is-warn">{seasonNote}</span>}
+          {sire && sire.fee > s.meta.playerMil && (
+            <span class="stalk-line is-warn">
+              お金が足りません（配合料 {fmtMil(sire.fee)}・所持金 {fmtMil(s.meta.playerMil)}）
+            </span>
+          )}
+        </StaffTalk>
       )}
       {msg && (
         <Modal title={msg.title} onClose={() => setMsg(null)}>

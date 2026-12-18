@@ -10,7 +10,8 @@
 import { PHOTO_COIN_COST, PHOTO_COIN_DAILY, PHOTO_COIN_MAX } from './photoCoins.ts';
 import type { Snap } from './dayProcessor.ts';
 import { birthDateLabel, dueDayFor, isBreedingSeason } from './breedingCycle.ts';
-import { DAYS_PER_WEEK } from './rules.ts';
+import { DAYS_PER_WEEK, isCompetitionAge } from './rules.ts';
+import type { WeekInfo } from './tournament.ts';
 
 /** 写真誕生の幼年枠（app/photoBirth.ts の JUVENILE_SLOT_MAX・countJuveniles と同じ。core から app は読めないので同じ数え方を持つ） */
 const JUVENILE_SLOT_MAX = 3;
@@ -53,6 +54,77 @@ export interface TutorialState {
   step: TutorialStepId;
   /** 始めた日（通算日） */
   startDay: number;
+  /** 大会の初回案内（一回限り、2026-12-18）で見終えたもの。「もう一度見る」で空に戻る。旧データには無い */
+  seenEvents?: EventTutorialId[];
+  /** 案内中の大会の初回案内（step は EVENT_TUTORIALS の何番目か）。旧データには無い */
+  event?: { id: EventTutorialId; step: number };
+}
+
+// ───────────────────────── 大会の初回案内（2026-12-18） ─────────────────────────
+
+/**
+ * 大会の週を初めて迎えたときに一度だけ出す案内。話すのは牧場長。
+ * - 月例地区大会：大会の趣旨を説明してから、実際に登録まで案内する（大会を開く → 登録する）。
+ * - 夏・秋・冬・春の地区予選：大会の説明だけ。
+ * 基本のチュートリアルを最後まで見た（またはスキップした）あとにだけ出す。旧セーブ（status none）には出さない。
+ */
+export type EventTutorialId = 'monthly' | 'summer' | 'autumn' | 'winter' | 'spring';
+
+export interface EventTutorialStep {
+  key: 'intro' | 'rules' | 'open' | 'enter' | 'after';
+  screens: readonly TutorialScreen[];
+  title: string;
+  waitFor?: TutorialAction;
+  /** 光らせるボタン（tutorial.css の tut-at-○○ と同じ名前） */
+  highlight?: TutorialStepId;
+  goTo: string;
+}
+
+function qualifierSteps(title: string): EventTutorialStep[] {
+  return [
+    { key: 'intro', screens: ['home', 'tournament'], title, goTo: 'ホームに戻ってください' },
+    { key: 'rules', screens: ['home', 'tournament'], title: `${title.replace('初めての', '')}：賞金とポイント`, goTo: 'ホームに戻ってください' }
+  ];
+}
+
+export const EVENT_TUTORIALS: Record<EventTutorialId, readonly EventTutorialStep[]> = {
+  monthly: [
+    { key: 'intro', screens: ['home', 'tournament'], title: '初めての月例地区大会', goTo: 'ホームに戻ってください' },
+    { key: 'rules', screens: ['home', 'tournament'], title: '月例大会：出かたと賞金', goTo: 'ホームに戻ってください' },
+    { key: 'open', screens: ['home'], title: '月例大会：大会画面を開く', waitFor: 'openTournament', highlight: 'openTournament', goTo: 'ホームの「大会」を開いてください' },
+    { key: 'enter', screens: ['tournament'], title: '月例大会：登録する', waitFor: 'enterTournament', highlight: 'enterTournament', goTo: 'ホームの「大会」を開いてください' },
+    { key: 'after', screens: ['home', 'tournament'], title: '月例大会：登録できました', goTo: 'ホームに戻ってください' }
+  ],
+  summer: qualifierSteps('初めての夏の地区大会'),
+  autumn: qualifierSteps('初めての秋の地区大会'),
+  winter: qualifierSteps('初めての冬の地区大会'),
+  spring: qualifierSteps('初めての春の大会')
+};
+
+/** その週の大会に対応する初回案内（無ければ null） */
+export function eventTutorialFor(week: Pick<WeekInfo, 'kind' | 'season'>): EventTutorialId | null {
+  if (week.kind === 'monthly') return 'monthly';
+  if (week.kind === 'qualifier' && week.season) return week.season;
+  return null;
+}
+
+/** 案内中の大会の初回案内のステップ（無ければ null）。基本のチュートリアルの案内中は出さない */
+export function currentEventTutorial(t: TutorialState | undefined): { id: EventTutorialId; index: number; step: EventTutorialStep } | null {
+  if (!t?.event || isTutorialActive(t)) return null;
+  const step = EVENT_TUTORIALS[t.event.id][t.event.step];
+  return step ? { id: t.event.id, index: t.event.step, step } : null;
+}
+
+function finishEvent(t: TutorialState): TutorialState {
+  if (!t.event) return t;
+  const seen = t.seenEvents ?? [];
+  const { event, ...rest } = t;
+  return { ...rest, seenEvents: seen.includes(event.id) ? seen : [...seen, event.id] };
+}
+
+function nextEventStep(t: TutorialState): TutorialState {
+  if (!t.event) return t;
+  return EVENT_TUTORIALS[t.event.id][t.event.step + 1] ? { ...t, event: { ...t.event, step: t.event.step + 1 } } : finishEvent(t);
 }
 
 export interface TutorialStep {
@@ -132,13 +204,108 @@ export function startTutorial(s: Snap): Snap {
 
 /** 操作を箱庭に反映する。進まないときは同じ参照を返す（保存が要るかの判定に使う） */
 export function tutorialAct(s: Snap, action: TutorialAction): Snap {
-  return s.progress.tutorial ? withTutorial(s, applyTutorialAction(s.progress.tutorial, action)) : s;
+  const t = s.progress.tutorial;
+  if (!t) return s;
+  if (isTutorialActive(t)) return withTutorial(s, applyTutorialAction(t, action));
+  const ev = currentEventTutorial(t);
+  if (!ev) return s;
+  // 大会の初回案内は、週を進めたら（その週の大会が済んだら）終わりにする
+  if (action === 'advanceWeek') return withTutorial(s, finishEvent(t));
+  return ev.step.waitFor === action ? withTutorial(s, nextEventStep(t)) : s;
 }
 export function tutorialNext(s: Snap): Snap {
-  return s.progress.tutorial ? withTutorial(s, nextTutorialStep(s.progress.tutorial)) : s;
+  const t = s.progress.tutorial;
+  if (!t) return s;
+  if (isTutorialActive(t)) return withTutorial(s, nextTutorialStep(t));
+  return currentEventTutorial(t) ? withTutorial(s, nextEventStep(t)) : s;
 }
 export function tutorialSkip(s: Snap): Snap {
-  return s.progress.tutorial ? withTutorial(s, skipTutorial(s.progress.tutorial)) : s;
+  const t = s.progress.tutorial;
+  if (!t) return s;
+  if (isTutorialActive(t)) return withTutorial(s, skipTutorial(t));
+  return currentEventTutorial(t) ? withTutorial(s, finishEvent(t)) : s;
+}
+
+/** 大会に出られる現役（現役・1歳以上・治療中でない・疲労100未満） */
+function eligibleActives(s: Snap) {
+  return s.monsters.filter((m) => m.lifeStage === 1 && isCompetitionAge(s.meta.currentDay, m.birthDay) && m.injuryDaysLeft === 0 && m.fatigue < 100);
+}
+
+function enteredThisWeek(s: Snap): boolean {
+  const v = s.progress.entries[String(Math.floor(s.meta.currentDay / DAYS_PER_WEEK))];
+  return v !== undefined && (Array.isArray(v) ? v.length > 0 : true);
+}
+
+/**
+ * 今週の大会の初回案内を始める（ホームを開いたときに呼ぶ）。始めないときは同じ参照を返す。
+ * - 基本のチュートリアルを見終えた（スキップした）箱庭だけ。旧セーブ（none）・案内中は始めない。
+ * - 月例ですでに今週の登録が済んでいるときは、登録の案内を飛ばして最後の説明だけ出す。
+ */
+export function startEventTutorial(s: Snap, week: Pick<WeekInfo, 'kind' | 'season'>): Snap {
+  const t = s.progress.tutorial;
+  if (!t || (t.status !== 'done' && t.status !== 'skipped') || t.event) return s;
+  const id = eventTutorialFor(week);
+  if (!id || (t.seenEvents ?? []).includes(id)) return s;
+  const step = id === 'monthly' && enteredThisWeek(s) ? EVENT_TUTORIALS.monthly.length - 1 : 0;
+  return withTutorial(s, { ...t, event: { id, step } });
+}
+
+/** 大会の初回案内の文言（実際のルール：tournament.ts・tournamentDay.ts・calendar.json に合わせる）。\n は段落の区切り */
+export function eventTutorialText(s: Snap, id: EventTutorialId, key: EventTutorialStep['key']): string {
+  const eligibleNote = '出られるのは1歳以上の現役で、治療中・疲労100の子は出られません。';
+  const fixedNote = 'ここで得たポイントも直近50週のランキングに入ります。';
+  const qualifierPrize =
+    '賞金は優勝 60,000／準優勝 40,000／ベスト4 25,000／ベスト8 20,000／ベスト16 15,000 MIL、それより下も 10,000 MIL もらえます。\n' +
+    `ポイントは優勝 50・準優勝 30・ベスト4 20・ベスト8 10・ベスト16 5。${fixedNote}\n` +
+    eligibleNote;
+  const qualifierIntro = (name: string) => `今週の最終日は「${name}」です。地区の現役全員が自動で出場します（登録はいりません）。ランキング上位8体はシードになります。\n`;
+  switch (id) {
+    case 'monthly':
+      if (key === 'intro')
+        return (
+          '今週の最終日は「月例地区大会」です！ 1・2・4・5・7・8・10月の最終週に開かれる、地区のランキングを決める大会です。\n' +
+          '毎週の通常地区大会は賞金だけですが、月例ではランキングのポイントがもらえます。ポイントは直近50週の合計で順位が決まり、16体ごとのランク（A〜G）・地区予選のシード・世界大会の代表選びに使われます。'
+        );
+      if (key === 'rules')
+        return (
+          '出るには登録が必要で、自分のランクの大会に出ます。\n' +
+          '賞金は「参加数 × ランクの単価（A 5,625〜G 3,375 MIL）」を上位半分で分けます。ポイントはランクが高いほど増えます（A 2倍・B 1.5倍・C 1.2倍）。優勝するとスポンサー（地方企業）が付きます。\n' +
+          `試合のたびに疲労が10たまり、怪我をすることもあります。${eligibleNote}`
+        );
+      if (key === 'open')
+        return eligibleActives(s).length > 0
+          ? 'さっそく登録してみましょう。下の「大会」を押してください。'
+          : `今は出られる現役がいないので、登録はまた今度にしましょう。${eligibleNote}「次へ」で進みます。`;
+      if (key === 'enter')
+        return eligibleActives(s).length > 0
+          ? 'カレンダーで今週（月例）を選び、出す子を選んで「バトルに登録」を押してください。来週より先の大会にも前もって登録できます。'
+          : `今は出られる現役がいません。${eligibleNote}「次へ」で進みます。`;
+      return '大会は今週の最終日です。「次の週へ」を押すと大会の日にバトルが始まり、作戦を指示しながら戦えます。ランキングは大会画面の「ランキング・成績」で見られます。来月の月例も忘れずに登録しましょう！';
+    case 'summer':
+      if (key === 'rules') return qualifierPrize;
+      return (
+        qualifierIntro('夏の全国大会 地区予選') +
+        '夏は地区で優勝した1体だけが、翌週（6月第5週）の「夏の全国大会」に出られます。全国大会は優勝 300,000 MIL。出場するだけでスポンサー（中堅企業）の条件になります。疲れを抜いて臨みましょう。'
+      );
+    case 'autumn':
+      if (key === 'rules') return qualifierPrize;
+      return (
+        qualifierIntro('秋の地区予選') +
+        '決勝に残った上位2体は、翌週（9月第4週）の「秋の地域大会」に進みます。地域大会は優勝 150,000／準優勝 90,000／ベスト4 45,000／ベスト8 22,500 MIL（1勝もできないと賞金なし）。'
+      );
+    case 'winter':
+      if (key === 'rules') return qualifierPrize;
+      return (
+        qualifierIntro('冬の全国大会 地区予選') +
+        '上位2体は翌週（11月第4週）の「冬の地域予選」へ。そこで地域ごとの枠（全国32枠を地域の現役数で分けます）に入ると、12月第5週の「冬の全国大会」に出られます。地域予選は優勝 100,000 MIL、全国大会は優勝 300,000 MIL です。'
+      );
+    case 'spring':
+      if (key === 'rules') return `${qualifierPrize}1月に1歳になったばかりの子も出られます。`;
+      return (
+        qualifierIntro('春の地区予選') +
+        '決勝に残った上位2体は、翌週（3月第4週）の「春の地域大会」に進みます。地域大会は優勝 150,000／準優勝 90,000／ベスト4 45,000／ベスト8 22,500 MIL（1勝もできないと賞金なし）。'
+      );
+  }
 }
 
 /**

@@ -224,6 +224,80 @@
 }
 
 /* 日送りの演出 */
+/* 週を進めたときの帯（2026-12-18）：左からシュッと入って中央で一瞬止まり、右へ抜ける。タップの邪魔をしない */
+.s03-weekband {
+  position: absolute;
+  z-index: 58;
+  left: 0;
+  right: 0;
+  top: 250px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+.s03-weekband::before {
+  content: '';
+  position: absolute;
+  inset: 18px 0;
+  background: linear-gradient(90deg, rgba(15, 27, 51, 0) 0%, rgba(15, 27, 51, 0.82) 18%, rgba(15, 27, 51, 0.82) 82%, rgba(15, 27, 51, 0) 100%);
+  border-top: 4px solid #ffd426;
+  border-bottom: 4px solid #ffd426;
+  animation: s03-weekband-bg 1.1s ease forwards;
+}
+.s03-weekband span {
+  position: relative;
+  color: #ffffff;
+  font-size: 52px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-shadow: 0 4px 0 #0f1b33, 0 0 18px rgba(255, 212, 38, 0.55);
+  animation: s03-weekband 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes s03-weekband {
+  0% {
+    transform: translateX(-900px);
+    opacity: 0;
+  }
+  25% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  65% {
+    transform: translateX(14px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(900px);
+    opacity: 0;
+  }
+}
+@keyframes s03-weekband-bg {
+  0% {
+    transform: scaleY(0);
+  }
+  18% {
+    transform: scaleY(1);
+  }
+  80% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s03-weekband span,
+  .s03-weekband::before {
+    animation: none;
+  }
+}
+
 .s03-daypop {
   position: absolute;
   z-index: 50;

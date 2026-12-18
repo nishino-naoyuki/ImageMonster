@@ -263,6 +263,9 @@
   font-size: 26px;
 }
 .tut-text {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   margin: 0;
   font-size: 19px;
   font-weight: 700;

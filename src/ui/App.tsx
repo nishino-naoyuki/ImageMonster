@@ -6,7 +6,7 @@ import { DexNewsModal } from './components/DexPanel.tsx';
 import { needsEntry } from '../app/tournamentEntry.ts';
 import type { DailyPlan } from '../core/game/state.ts';
 import { weekInfo, type Bracket } from '../core/game/tournament.ts';
-import { isTutorialActive, startTutorial, tutorialAct, tutorialHoldsHomeEvents, tutorialNext, tutorialSkip } from '../core/game/tutorial.ts';
+import { currentEventTutorial, isTutorialActive, startEventTutorial, startTutorial, tutorialAct, tutorialHoldsHomeEvents, tutorialNext, tutorialSkip } from '../core/game/tutorial.ts';
 import { grantStarterGift } from '../app/starterGift.ts';
 import { PHOTO_COIN_MAX, claimDailyPhotoCoin, spendPhotoCoin } from '../core/game/photoCoins.ts';
 import { needsDamOffer } from '../app/damOffer.ts';
@@ -232,7 +232,9 @@ export function App() {
     else if (screen === 'tournament') updateTutorial(tutorialAct(world, 'openTournament'));
     else if (screen === 'breeding') updateTutorial(tutorialAct(world, 'openBreeding'));
     else if (screen === 'photoBirth') updateTutorial(tutorialAct(world, 'openPhotoBirth'));
-  }, [screen, world?.progress.tutorial]);
+    // 大会の週を初めて迎えたときの案内（月例・夏・秋・冬・春、2026-12-18）はホームで始める
+    else if (screen === 'home' && masters) updateTutorial(startEventTutorial(world, weekInfo(masters.calendar, world.meta.currentDay)));
+  }, [screen, world?.progress.tutorial, world?.meta.currentDay]);
 
   /** 1週進め終えたら、チュートリアルの「1週進める」を済ませて保存する（大会の途中で止まったときはまだ） */
   const advanceWeekWithTutorial = async (params: Parameters<typeof advanceWeekAndSave>[0]): Promise<WeekAdvanceOutcome> => {
@@ -541,7 +543,8 @@ export function App() {
                 setBattleBracket(null);
                 const lines = [...preBattleEvents.current, ...after];
                 preBattleEvents.current = [];
-                setHomeEvents(lines.length > 0 && world ? { date: formatHudWeek(world.meta.currentDay), lines } : null);
+                // できごとの窓は出さず、ホームで週の帯を流す合図にだけ使う（大会の結果はバトル画面で見せている、2026-12-18）
+                setHomeEvents(world ? { date: formatHudWeek(world.meta.currentDay), lines } : null);
                 setScreen('home');
               }}
             />
@@ -594,7 +597,7 @@ export function App() {
             <BirthScene key={world.progress.birthScenes!.join(',')} snapshot={world} masters={masters} onDone={(next) => handleUpdate(next, '')} />
           )}
 
-          {world && isTutorialActive(world.progress.tutorial) && screen !== 'title' && screen !== 'newGame' && screen !== 'battle' && (
+          {world && (isTutorialActive(world.progress.tutorial) || currentEventTutorial(world.progress.tutorial)) && screen !== 'title' && screen !== 'newGame' && screen !== 'battle' && (
             <TutorialGuide snapshot={world} screen={screen} onNext={() => updateTutorial(tutorialNext(world))} onSkip={() => updateTutorial(tutorialSkip(world))} />
           )}
 

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { WeekAdvanceOutcome } from '../../app/gameSession.ts';
-import { coachRankFor, directorRank, planOf, TRAINER_STOP_FATIGUE, type Snap } from '../../core/game/dayProcessor.ts';
+import { activeTrainer, coachRankFor, directorRank, planOf, TRAINER_STOP_FATIGUE, type Snap } from '../../core/game/dayProcessor.ts';
+import { StaffTalk } from '../components/StaffTalk.tsx';
 import { restRecovery } from '../../core/game/growth.ts';
 import {
   INTENSITY_FATIGUE,
   INTENSITY_LABEL,
-  injuryProbability,
   RANK_LABEL,
   statRank,
   SKILL_LEARN_DAYS,
@@ -28,10 +28,6 @@ import { SkillLearnModal } from '../components/SkillLearnModal.tsx';
  */
 const STAT_BAR_MAX = 999;
 
-function pct(v: number): string {
-  return `${(v * 100).toFixed(v < 0.01 && v > 0 ? 1 : 0)}%`;
-}
-
 export function TrainingScreen(props: {
   snapshot: Snap;
   masters: AppMasters;
@@ -53,6 +49,8 @@ export function TrainingScreen(props: {
   const [result, setResult] = useState<{ lines: string[]; events: string[] } | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [learnOpen, setLearnOpen] = useState(false);
+  /** トレーナーの一言（ボタンで開くポップアップ、2026-12-18） */
+  const [talkOpen, setTalkOpen] = useState(false);
 
   useEffect(() => {
     if (m) setPlan(planOf(s.progress, m.monsterId));
@@ -76,10 +74,9 @@ export function TrainingScreen(props: {
   const learnable = learnableSkills(m.attrId).filter((k) => !m.skillIds.includes(k.id));
   const sp = s.progress.skillProgress[m.monsterId];
 
-  // 1週間（7日）の疲労の見込み。大会の日（7日目）は練習しない
+  // 1週間（7日）で休ませる日数の見込み（トレーナーの一言に使う）。大会の日（7日目）は練習しない
   const restRec = restRecovery(m.constitution, s.facilities.restLv);
   let f = m.fatigue;
-  let maxRisk = 0;
   let restDays = 0;
   for (let d = 0; d < 6; d++) {
     if (injured || plan.kind === 'rest' || (plan.kind === 'auto' && f >= 50) || ((plan.kind === 'train' || plan.kind === 'skill') && f >= TRAINER_STOP_FATIGUE)) {
@@ -88,10 +85,7 @@ export function TrainingScreen(props: {
       continue;
     }
     f = Math.min(100, f + (plan.kind === 'train' ? INTENSITY_FATIGUE[plan.intensity ?? 1] : plan.kind === 'skill' ? SKILL_LEARN_FATIGUE : 10));
-    maxRisk = Math.max(maxRisk, injuryProbability(f));
   }
-  const fatigueAfter = f;
-  const risk = maxRisk;
   /** 能力の横のランクは能力値の帯（DEC-20261212-45：S900〜/A750〜/B600〜/C450〜/D300〜/E） */
   const yearStart = yearStartStatsOf(s, m);
   const statLabel = (k: number) => RANK_LABEL[statRank(m.currentStats[k]!)];
@@ -147,7 +141,8 @@ export function TrainingScreen(props: {
         const up = gains.map((g, k) => ({ g, k })).filter((x) => x.g > 0.05);
         lines.unshift(up.length > 0 ? `能力アップ：${up.map((x) => `${STAT_NAMES[x.k]} +${x.g.toFixed(1)}`).join('　')}` : '能力は伸びませんでした');
         lines.push(`休んだ日：${rest}日　疲労：${Math.round(lastFatigue)}`);
-        setResult({ lines, events: out.events });
+        // 「できごと」は出さない（ホームの「次の週へ」と同じ、2026-12-18）。この子の練習の結果だけ見せる
+        setResult({ lines, events: [] });
       } else if (out && !out.applied) setResult({ lines: [out.reason ?? '週を進められませんでした'], events: [] });
     } finally {
       setBusy(false);
@@ -264,18 +259,10 @@ export function TrainingScreen(props: {
               </div>
             </div>
           </div>
-          <div class="g-panel">
-            <h3>今週の予想（7日間）</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '15px' }}>
-              <span>行動：{planLabel(plan)}</span>
-              <span>疲労：{Math.round(m.fatigue)} → 週末 {Math.round(fatigueAfter)}{restDays > 0 && plan.kind !== 'rest' ? `（休み ${restDays}日）` : ''}</span>
-              <span class={risk >= 0.02 ? 'g-warn' : ''}>怪我の確率（1日あたり最大）：{pct(risk)}</span>
-            </div>
-          </div>
-          <div class="g-panel" style={{ flex: 1 }}>
-            <h3>トレーナーのひとこと</h3>
-            <div style={{ fontSize: '15px', lineHeight: 1.6 }}>{comment}</div>
-          </div>
+          <button type="button" class="g-btn g-talk-btn" onClick={() => setTalkOpen(true)}>
+            💬 トレーナーの一言
+          </button>
+          <div style={{ flex: 1 }} />
           {picked && (
             <div class="g-picked" key={picked}>
               ✔ {picked}
@@ -287,6 +274,17 @@ export function TrainingScreen(props: {
         </div>
       </div>
 
+      {talkOpen && (
+        <StaffTalk role={1} name={activeTrainer(s.staff)?.name} modal onClose={() => setTalkOpen(false)}>
+          <span class="stalk-line">{comment}</span>
+          <span class="stalk-line">今週の行動：{planLabel(plan)}</span>
+          {(plan.kind === 'auto' || plan.kind === 'train' || plan.kind === 'skill') && !injured && (
+            <span class="stalk-line">
+              {m.name} の疲労は今 {Math.round(m.fatigue)} です。疲労が {plan.kind === 'auto' ? 50 : TRAINER_STOP_FATIGUE} 以上の日は、わたしの判断で休ませますね。
+            </span>
+          )}
+        </StaffTalk>
+      )}
       {learnOpen && (
         <SkillLearnModal
           attrId={m.attrId}

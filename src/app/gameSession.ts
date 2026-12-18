@@ -243,6 +243,12 @@ export function formatHudDate(currentDay: number): string {
 }
 
 /** HUD 用の週表記（例：1年目 1月 第1週） */
+/** 週を進めたときに流す帯の文字（例：1年目 4月 2週目、2026-12-18） */
+export function formatWeekBand(currentDay: number): string {
+  const d = dayToCalendarDate(currentDay);
+  return `${d.year}年目 ${d.month}月 ${d.weekInMonth}週目`;
+}
+
 export function formatHudWeek(currentDay: number): string {
   const d = dayToCalendarDate(currentDay);
   return d.dayOfWeek === 1 ? `${d.year}年目 ${d.month}月 第${d.weekInMonth}週` : `${d.year}年目 ${d.month}月 第${d.weekInMonth}週 ${d.dayOfWeek}日目`;

@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { formatHudWeek, type DayAdvanceOutcome } from '../../app/gameSession.ts';
+import { formatHudWeek, formatWeekBand, type DayAdvanceOutcome } from '../../app/gameSession.ts';
 import { JUVENILE_SLOT_MAX, countJuveniles } from '../../app/photoBirth.ts';
 import { PHOTO_COIN_MAX, photoCoinsOf } from '../../core/game/photoCoins.ts';
 import { dayToCalendarDate, type WorldSnapshot } from '../../core/types/world.ts';
@@ -170,10 +170,10 @@ export function HomeScreen(props: {
   onOpenDetail?: (monsterId: string) => void;
   /** システム →「チュートリアルをもう一度見る」 */
   onRestartTutorial: () => void;
-  /** ホームに戻ったときに出す「できごと」 */
+  /** 大会のあとホームに戻ったとき：週の帯（「○年目 ○月 ○週目」）を流す（できごとの窓は出さない、2026-12-18） */
   pendingEvents?: { date: string; lines: string[] } | null;
   onPendingShown?: () => void;
-  /** 「できごと」を閉じたあとに出すイベント（1年目4月の繁殖メス販売など） */
+  /** ホームに重ねて出すイベント（1年目4月の繁殖メス販売など） */
   overlay?: ComponentChildren;
   /** 大会ボタンに付ける札（今週の大会にまだ誰も登録していないときなど、2026-12-14） */
   tournamentAlert?: string | null;
@@ -182,8 +182,9 @@ export function HomeScreen(props: {
   const [birthMenuOpen, setBirthMenuOpen] = useState(false);
   const juveniles = countJuveniles(snapshot);
   const [busy, setBusy] = useState(false);
-  const [dayPop, setDayPop] = useState<{ key: number; text: string } | null>(null);
-  const [events, setEvents] = useState<{ date: string; lines: string[] } | null>(props.pendingEvents ?? null);
+  const [dayPop, setDayPop] = useState<{ key: number; text: string } | null>(() =>
+    props.pendingEvents ? { key: props.snapshot.meta.currentDay, text: formatWeekBand(props.snapshot.meta.currentDay) } : null
+  );
   useEffect(() => {
     if (props.pendingEvents) props.onPendingShown?.();
   }, []);
@@ -192,16 +193,11 @@ export function HomeScreen(props: {
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // できごとの窓が開いたら通知のチャイム（2026-12-18「イベント開始」）
-  useEffect(() => {
-    if (events) playSe('event');
-  }, [events]);
-
   useEffect(() => {
     if (!dayPop) return;
     // 日付が進んだらクリック音（2026-12-18 ユーザー案「クリック音があればいい」。決定ボタンの音を使う）
     playSe('decide');
-    const t = window.setTimeout(() => setDayPop(null), 1400);
+    const t = window.setTimeout(() => setDayPop(null), 1150);
     return () => window.clearTimeout(t);
   }, [dayPop]);
 
@@ -227,9 +223,8 @@ export function HomeScreen(props: {
         setError(out.reason ?? '日付を進められませんでした');
         return;
       }
-      const date = formatHudWeek(out.snapshot.meta.currentDay);
-      setDayPop({ key: out.snapshot.meta.currentDay, text: date });
-      if (out.events.length > 0) setEvents({ date, lines: out.events });
+      // 「今日のできごと」の窓は出さず、週の帯を左から流す（2026-12-18 ユーザー指示）
+      setDayPop({ key: out.snapshot.meta.currentDay, text: formatWeekBand(out.snapshot.meta.currentDay) });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -269,7 +264,7 @@ export function HomeScreen(props: {
       {/* 散歩するモンスター（DEC-20261213-13） */}
       <RanchWalkers
         snapshot={snapshot}
-        paused={!!events || birthMenuOpen || systemOpen || skillListOpen || !!props.overlay}
+        paused={birthMenuOpen || systemOpen || skillListOpen || !!props.overlay}
         {...(props.onOpenDetail ? { onSelect: props.onOpenDetail } : {})}
       />
 
@@ -342,8 +337,8 @@ export function HomeScreen(props: {
       </nav>
 
       {dayPop && (
-        <div key={dayPop.key} class="s03-daypop" aria-live="polite">
-          {dayPop.text}
+        <div key={dayPop.key} class="s03-weekband" aria-live="polite">
+          <span>{dayPop.text}</span>
         </div>
       )}
 
@@ -359,26 +354,7 @@ export function HomeScreen(props: {
         </button>
       )}
 
-      {!events && !birthMenuOpen && props.overlay}
-
-      {events && (
-        <div class="s03-modal-backdrop" onClick={(e) => e.target === e.currentTarget && setEvents(null)}>
-          <div class="s03-modal" role="dialog" aria-modal="true" aria-labelledby="s03-events-title">
-            <h2 id="s03-events-title" class="s03-modal-title">
-              できごと
-            </h2>
-            <div class="s03-modal-date">{events.date}</div>
-            <ul class="s03-event-list">
-              {events.lines.map((line, i) => (
-                <li key={i}>{line}</li>
-              ))}
-            </ul>
-            <button type="button" class="s03-modal-btn is-primary" onClick={() => setEvents(null)}>
-              OK
-            </button>
-          </div>
-        </div>
-      )}
+      {!birthMenuOpen && props.overlay}
 
       {birthMenuOpen && (
         <div class="s03-modal-backdrop" onClick={(e) => e.target === e.currentTarget && setBirthMenuOpen(false)}>
