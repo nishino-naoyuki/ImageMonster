@@ -408,6 +408,11 @@ export function App() {
               onBackToTitle={backToTitle}
               onOpenPhotoBirth={() => setScreen('photoBirth')}
               onOpen={openFromHome}
+              onOpenDetail={(id) => {
+                setFocusId(id);
+                setDetailBack('home');
+                setScreen('detail');
+              }}
               onRestartTutorial={() => updateTutorial(startTutorial(world))}
               pendingEvents={homeEvents}
               onPendingShown={() => setHomeEvents(null)}

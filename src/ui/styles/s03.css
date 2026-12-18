@@ -412,6 +412,11 @@
   pointer-events: none;
 }
 
+/* モンスターをクリックすると詳細へ（2026-12-18）。下の施設の絵・下絵は押せないので、受けても困らない */
+.s03-walkers.is-clickable {
+  pointer-events: auto;
+}
+
 .s03-walk-stats {
   position: absolute;
   left: 8px;

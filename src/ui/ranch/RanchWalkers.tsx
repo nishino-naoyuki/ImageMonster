@@ -13,6 +13,10 @@
  * - 描くのは MAX_SHOWN 体まで（現役5・幼年4・引退3）。同時に歩くのは MAX_WALKING 体まで。ほかは立ち止まって交代で歩く。
  * - タブが裏に回ったとき・画面外に出たとき・モーダルが開いているときは止める（paused）。
  *
+ * クリック（タップ）すると、そのモンスターの詳細画面へ飛ぶ（2026-12-18 ユーザーの指示）。
+ * 当たり判定は「描いた絵の枠の中」かつ「Canvas のその場所に絵が描かれている（影より濃い）」とき。
+ * 指でも押しやすいよう、押した点のまわり少しまで見る。重なっていたら手前（下）の子を選ぶ。
+ *
  * 確認用の URL パラメータ（デバッグモード ?debug=1 のときだけ効く。ふだんはセーブの自分のモンスターだけが歩く）：
  *   ?walkdemo=12   セーブのモンスターの代わりに、種族・属性をばらばらにした仮のモンスターを 12 体出す（現役・幼年・引退に順に配る）
  *   ?walkstats=1   左下に fps・1回の描画時間・読み込んだ量を出し、歩き回る範囲を枠で示す
@@ -24,6 +28,7 @@ import type { WorldSnapshot } from '../../core/types/world.ts';
 import { isDebugMode } from '../../app/debugEdit.ts';
 import { loadAppMasters, type AppMasters } from '../masterLoader.ts';
 import { ROAD_ROUTES, RouteWalker, WANDER_ZONES, randomPointIn, type Zone } from './walkPaths.ts';
+import { playSe } from '../sound.ts';
 import { BAKE, clearWalkerCache, loadWalkerSheet, walkerStats, type WalkerSheet } from './walkerSprites.ts';
 
 const STAGE_W = 1280;
@@ -167,8 +172,26 @@ function makeWalker(id: string, group: Group, sheet: WalkerSheet, index: number)
   return w;
 }
 
-export function RanchWalkers(props: { snapshot: WorldSnapshot; paused: boolean }) {
+/** 1体の絵が占める枠（ステージ px）。draw() と同じ計算 */
+function walkerBox(w: Walker): { left: number; right: number; top: number; bottom: number } {
+  const s = w.sheet;
+  const depth = Math.min(1, Math.max(0, (w.y - Y_FAR) / (Y_NEAR - Y_FAR)));
+  const size = (DRAW_FAR + (DRAW_NEAR - DRAW_FAR) * depth) * STYLE[w.group].scale;
+  const ks = size / BAKE;
+  const left = w.facing === 1 ? w.x - s.footX * ks : w.x - (BAKE - s.footX) * ks;
+  const right = w.facing === 1 ? w.x + (BAKE - s.footX) * ks : w.x + s.footX * ks;
+  return { left, right, top: w.y - s.footY * ks, bottom: w.y + (BAKE - s.footY) * ks };
+}
+
+/** 押した点のまわり（ステージ px）を見る広さ。指で押しても当たるように */
+const HIT_PAD = 10;
+/** これより濃い画素があれば絵が描かれているとみなす（影は 0.22 ≒ 56 なので拾わない） */
+const HIT_ALPHA = 90;
+
+export function RanchWalkers(props: { snapshot: WorldSnapshot; paused: boolean; onSelect?: (monsterId: string) => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const onSelectRef = useRef(props.onSelect);
+  onSelectRef.current = props.onSelect;
   const walkersRef = useRef<Walker[]>([]);
   const pausedRef = useRef(props.paused);
   pausedRef.current = props.paused;
@@ -380,9 +403,60 @@ export function RanchWalkers(props: { snapshot: WorldSnapshot; paused: boolean }
     };
   }, [showStats]);
 
+  /** 画面上の点（clientX/Y）にいるモンスター。いなければ null */
+  const hitAt = (clientX: number, clientY: number): Walker | null => {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    const r = canvas.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return null;
+    const sx = ((clientX - r.left) / r.width) * STAGE_W;
+    const sy = ((clientY - r.top) / r.height) * STAGE_H;
+    const near = walkersRef.current
+      .filter((w) => !w.id.startsWith('demo-'))
+      .filter((w) => {
+        const b = walkerBox(w);
+        return sx >= b.left - HIT_PAD && sx <= b.right + HIT_PAD && sy >= b.top - HIT_PAD && sy <= b.bottom + HIT_PAD;
+      })
+      .sort((a, b) => b.y - a.y);
+    const front = near[0];
+    if (!front) return null;
+    // 枠の中でも透明なところは外す（Canvas に描いた絵の濃さで見る）
+    try {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return front;
+      const k = canvas.width / STAGE_W;
+      const pad = Math.max(1, Math.round(HIT_PAD * k));
+      const data = ctx.getImageData(Math.round(sx * k) - pad, Math.round(sy * k) - pad, pad * 2 + 1, pad * 2 + 1).data;
+      for (let i = 3; i < data.length; i += 4) {
+        if ((data[i] ?? 0) > HIT_ALPHA) return front;
+      }
+      return null;
+    } catch {
+      return front;
+    }
+  };
+
   return (
     <>
-      <canvas ref={canvasRef} class="s03-walkers" width={STAGE_W} height={STAGE_H} aria-hidden="true" />
+      <canvas
+        ref={canvasRef}
+        class={`s03-walkers${props.onSelect ? ' is-clickable' : ''}`}
+        width={STAGE_W}
+        height={STAGE_H}
+        aria-hidden="true"
+        onPointerMove={(e) => {
+          if (!onSelectRef.current || e.pointerType !== 'mouse') return;
+          (e.currentTarget as HTMLCanvasElement).style.cursor = hitAt(e.clientX, e.clientY) ? 'pointer' : '';
+        }}
+        onClick={(e) => {
+          const select = onSelectRef.current;
+          if (!select) return;
+          const w = hitAt(e.clientX, e.clientY);
+          if (!w) return;
+          playSe('decide');
+          select(w.id);
+        }}
+      />
       {showStats && stats && (
         <div class="s03-walk-stats">
           {stats.fps.toFixed(0)}fps・描画 {stats.drawMs.toFixed(2)}ms・{stats.shown}体（歩き{stats.walking}）・{stats.canvas}

@@ -165,6 +165,8 @@ export function HomeScreen(props: {
   onBackToTitle: () => void;
   onOpenPhotoBirth: () => void;
   onOpen: (target: HomeTarget) => void;
+  /** 歩いているモンスターをクリックしたとき、その子の詳細画面を開く（2026-12-18） */
+  onOpenDetail?: (monsterId: string) => void;
   /** システム →「チュートリアルをもう一度見る」 */
   onRestartTutorial: () => void;
   /** ホームに戻ったときに出す「できごと」 */
@@ -267,6 +269,7 @@ export function HomeScreen(props: {
       <RanchWalkers
         snapshot={snapshot}
         paused={!!events || birthMenuOpen || systemOpen || skillListOpen || !!props.overlay}
+        {...(props.onOpenDetail ? { onSelect: props.onOpenDetail } : {})}
       />
 
       {S03_FACILITY_LAYERS.map((layer) => (
