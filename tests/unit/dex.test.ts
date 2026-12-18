@@ -124,3 +124,13 @@ describe('モンスター図鑑', () => {
     expect(b).toBe(a);
   });
 });
+
+describe('写真の子の能力の上限（牧場長のランク、DEC-20261218-03）', () => {
+  it('E は 700（B+）、S は 750（A）で、1ランクごとに +10', async () => {
+    const { photoPotCapOf } = await import('../../src/app/photoBirth.ts');
+    const at = (rank: number | null) =>
+      photoPotCapOf({ playerCenter: { centerId: 'P' }, staff: rank === null ? [] : [{ role: 2, status: 1, overallRank: rank }] } as unknown as WorldSnapshot);
+    expect(at(null)).toBe(700);
+    expect([0, 1, 2, 3, 4, 5].map(at)).toEqual([700, 710, 720, 730, 740, 750]);
+  });
+});

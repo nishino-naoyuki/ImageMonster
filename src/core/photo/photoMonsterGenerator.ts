@@ -50,6 +50,8 @@ export interface PhotoGenerationOptions {
   enableAppearanceJitter?: boolean;
   /** 種族標準からのずれ幅プリセット（デフォルト 'standard'：サイズ±20%・位置±6・角度±12°・間隔±20%） */
   deviationPreset?: PhotoDeviationPreset;
+  /** 能力ごとの潜在の上限（省略時 PHOTO_POT_CAP）。牧場長のランクで上がる（DEC-20261218-03） */
+  photoPotCap?: number;
   /** A 水準の個体が出る割合（省略時 PHOTO_RARE_RATE）。図鑑の節目の報酬で上がる（DEC-20261218-02） */
   rareRate?: number;
   /** 種族ID → 誕生時の能力因子の確率に足す値（図鑑で7属性そろった種族、DEC-20261218-02） */
@@ -361,7 +363,7 @@ export function generateMonsterFromPhoto(params: {
   for (let i = 0; i < 8; i++) {
     const baseB = speciesBaseStats[i]!;
     const ratio = clamp(1 + nextStandardNormal(potRng) * 0.05, 0.7, 1.3);
-    const pot = round2(rarePhoto ? baseB * ratio * PHOTO_RARE_MULT : Math.min(PHOTO_POT_CAP, baseB * ratio));
+    const pot = round2(rarePhoto ? baseB * ratio * PHOTO_RARE_MULT : Math.min(options.photoPotCap ?? PHOTO_POT_CAP, baseB * ratio));
     potentialStats[i] = pot;
     currentStats[i] = round2(pot * 0.2);
 

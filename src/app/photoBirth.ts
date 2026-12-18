@@ -36,6 +36,17 @@ export const MAIN_PHOTO_BIRTH_OPTIONS: Readonly<PhotoGenerationOptions> = Object
 export const JUVENILE_SLOT_MAX = 3;
 
 /**
+ * 写真の子の能力の上限（能力ごと）。雇っている牧場長の総合ランクで上がる【仮決め DEC-20261218-03】。
+ * E 700（B+）から1ランクごとに +10、S で 750（A の入口）。極端には上げない（ユーザーの指示「牧場長がSだと上限がAになる程度」）
+ */
+export const PHOTO_POT_CAP_BY_DIRECTOR_RANK = [700, 710, 720, 730, 740, 750] as const;
+
+export function photoPotCapOf(snapshot: WorldSnapshot): number {
+  const director = snapshot.staff.find((s) => s.role === 2 && s.status === 1);
+  return PHOTO_POT_CAP_BY_DIRECTOR_RANK[director?.overallRank ?? 0] ?? PHOTO_POT_CAP_BY_DIRECTOR_RANK[0];
+}
+
+/**
  * レア誕生か。写真誕生で出る希少種はプロトだけ（1/256、DEC-20261211-18）。
  * ほかの希少種（ドラゴン・グリフォン等6種）は特殊配合限定で写真誕生では出ない（06 §1.1 ⑤）。
  * 種族マスターの isRare も見ておくので、将来写真誕生で出る希少種が増えても派手な演出になる。
@@ -115,6 +126,8 @@ export function createPhotoBirthCandidate(params: {
   forceProto?: boolean;
   /** 図鑑の報酬（プレイヤーの写真誕生のときだけ渡す。イベントで迎える子・譲渡には使わない、DEC-20261218-02） */
   dexBoost?: { rareRate: number; factorBonusBySpecies: Record<string, number> };
+  /** 写真の子の能力の上限（プレイヤーの写真誕生のときだけ。photoPotCapOf で求める、DEC-20261218-03） */
+  photoPotCap?: number;
 }): PhotoBirthCandidate {
   const { analysis, snapshot, masters } = params;
   const birthUtcMs = params.birthUtcMs ?? Date.now();
@@ -134,6 +147,7 @@ export function createPhotoBirthCandidate(params: {
     options: {
       ...MAIN_PHOTO_BIRTH_OPTIONS,
       ...(params.forceProto ? { forceProto: true } : {}),
+      ...(params.photoPotCap ? { photoPotCap: params.photoPotCap } : {}),
       ...(params.dexBoost ? { rareRate: params.dexBoost.rareRate, factorBonusBySpecies: params.dexBoost.factorBonusBySpecies } : {})
     }
   });
