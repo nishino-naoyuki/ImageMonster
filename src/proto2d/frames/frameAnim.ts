@@ -311,13 +311,18 @@ export function drawFrameAnim(
   }
   ctx.drawImage(sheet, pick.frame * cell, 0, cell, cell, 0, 0, cell, cell);
   ctx.restore();
-  if (!face) return;
+  if (!face || !showsFace(anim, pick)) return;
   const p = facePos(anim, pick);
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(p.rot);
   ctx.drawImage(face.canvas, -face.anchor.x, -face.anchor.y);
   ctx.restore();
+}
+
+/** そのコマに顔パーツを重ねるか（JSON の noFace に入っているコマは、絵が顔を覆っているので重ねない） */
+export function showsFace(anim: FrameAnim, pick: FramePick): boolean {
+  return !anim.set.def.actions[pick.action]?.noFace?.includes(pick.frame);
 }
 
 /** コマ px の点をスプライト座標にする */
