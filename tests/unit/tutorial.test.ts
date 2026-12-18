@@ -12,12 +12,12 @@ import {
 } from '../../src/core/game/tutorial.ts';
 
 const start: TutorialState = { status: 'active', step: 'welcome', startDay: 84 };
-const ACTIONS: TutorialAction[] = ['openTraining', 'choosePlan', 'openTournament', 'enterTournament', 'advanceWeek', 'openBreeding', 'breed'];
+const ACTIONS: TutorialAction[] = ['openTraining', 'choosePlan', 'openTournament', 'enterTournament', 'advanceWeek', 'openBreeding', 'breed', 'openPhotoBirth', 'photoRegister'];
 
 describe('チュートリアルの進行', () => {
-  it('育成 → 大会 → 1週進める → 種付け → 出産の順に並ぶ', () => {
+  it('育成 → 大会 → 1週進める → 種付け → 出産 → 写真から1体誕生の順に並ぶ', () => {
     expect(TUTORIAL_STEPS.map((x) => x.id)).toEqual([
-      'welcome', 'openTraining', 'choosePlan', 'openTournament', 'enterTournament', 'advanceWeek', 'openBreeding', 'breed', 'birth', 'finish'
+      'welcome', 'openTraining', 'choosePlan', 'openTournament', 'enterTournament', 'advanceWeek', 'openBreeding', 'breed', 'birth', 'openPhotoBirth', 'photoRegister', 'finish'
     ]);
     const chapters = TUTORIAL_STEPS.map((x) => x.chapter).filter((c) => c !== 0);
     expect(chapters).toEqual([...chapters].sort());

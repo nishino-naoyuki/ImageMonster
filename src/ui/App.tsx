@@ -214,12 +214,13 @@ export function App() {
     setWorldRaw(next);
     void serial(() => saveWorldSnapshot(imamonDb, next));
   };
-  // 画面を開いただけで進むステップ（育成・大会・交配を開く）
+  // 画面を開いただけで進むステップ（育成・大会・交配・写真誕生を開く）
   useEffect(() => {
     if (!world) return;
     if (screen === 'training') updateTutorial(tutorialAct(world, 'openTraining'));
     else if (screen === 'tournament') updateTutorial(tutorialAct(world, 'openTournament'));
     else if (screen === 'breeding') updateTutorial(tutorialAct(world, 'openBreeding'));
+    else if (screen === 'photoBirth') updateTutorial(tutorialAct(world, 'openPhotoBirth'));
   }, [screen, world?.progress.tutorial]);
 
   /** 1週進め終えたら、チュートリアルの「1週進める」を済ませて保存する（大会の途中で止まったときはまだ） */
@@ -299,7 +300,11 @@ export function App() {
   const handleRegisterPhotoBirth = async (candidate: PhotoBirthCandidate, name: string) => {
     if (!world || !masters) throw new Error('箱庭が読み込まれていません');
     const saved = await registerPhotoBirth({ db: imamonDb, snapshot: world, candidate, name, masters });
-    setWorldRaw({ ...(saved as Snap), progress: world.progress });
+    // チュートリアルの「写真から誕生：1体迎える」は、登録できたら済ませる
+    const base: Snap = { ...(saved as Snap), progress: world.progress };
+    const next = tutorialAct(base, 'photoRegister');
+    setWorldRaw(next);
+    if (next !== base) void serial(() => saveWorldSnapshot(imamonDb, next));
     setScreen('home');
     setToast(`「${name.trim()}」が幼年枠に入りました（幼年枠 ${countJuveniles(saved)} / ${JUVENILE_SLOT_MAX}）`);
   };
