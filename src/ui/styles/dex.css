@@ -1,0 +1,233 @@
+/* モンスター図鑑（DEC-20261218-02） */
+.dex-root {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dex-head {
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.dex-progress {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dex-count {
+  font-size: 18px;
+  font-weight: 900;
+  color: #fff;
+}
+.dex-count b {
+  font-size: 26px;
+  color: #ffe066;
+}
+.dex-pct {
+  margin-left: 10px;
+  font-size: 15px;
+  color: #9be37a;
+}
+.dex-bar {
+  position: relative;
+  height: 14px;
+  border-radius: 7px;
+  background: #0f1b33;
+  border: 2px solid #3b5aa0;
+  overflow: visible;
+}
+.dex-bar-fill {
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #ffd426, #ff9f1a);
+}
+.dex-bar-mark {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 18px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: #9fb1d8;
+}
+.dex-bar-mark.is-got {
+  background: #9be37a;
+}
+.dex-filters {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dex-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+}
+.dex-grid-wrap {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+}
+.dex-grid {
+  border-collapse: separate;
+  border-spacing: 4px;
+  margin: 0;
+}
+.dex-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #16264a;
+}
+.dex-attr {
+  font-size: 14px;
+  font-weight: 900;
+  padding: 2px 0 4px;
+}
+.dex-attr.is-fire { color: #ff7a5c; }
+.dex-attr.is-water { color: #6cb8ff; }
+.dex-attr.is-grass { color: #7fdc6a; }
+.dex-attr.is-lightning { color: #ffe066; }
+.dex-attr.is-earth { color: #d9a066; }
+.dex-attr.is-light { color: #fff6cf; }
+.dex-attr.is-dark { color: #b69cff; }
+.dex-sp {
+  text-align: left;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 900;
+  color: #dbe6ff;
+  padding-right: 6px;
+}
+tr.is-complete .dex-sp {
+  color: #ffe066;
+}
+.dex-crown {
+  color: #ffd426;
+  margin-right: 3px;
+}
+.dex-rare {
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: #7c3aed;
+  color: #fff;
+  font-size: 11px;
+}
+.dex-cell {
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border-radius: 10px;
+  border: 2px solid #2a3f6e;
+  background: #0f1b33;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.dex-cell.is-owned {
+  border-color: #3b5aa0;
+  background: radial-gradient(circle at 50% 40%, #2b4680, #16264a);
+}
+.dex-cell.is-owned.is-fire { box-shadow: inset 0 -4px 0 #ff7a5c; }
+.dex-cell.is-owned.is-water { box-shadow: inset 0 -4px 0 #6cb8ff; }
+.dex-cell.is-owned.is-grass { box-shadow: inset 0 -4px 0 #7fdc6a; }
+.dex-cell.is-owned.is-lightning { box-shadow: inset 0 -4px 0 #ffe066; }
+.dex-cell.is-owned.is-earth { box-shadow: inset 0 -4px 0 #d9a066; }
+.dex-cell.is-owned.is-light { box-shadow: inset 0 -4px 0 #fff6cf; }
+.dex-cell.is-owned.is-dark { box-shadow: inset 0 -4px 0 #b69cff; }
+.dex-cell.is-seen .dex-canvas,
+.dex-detail-figure.is-seen canvas {
+  filter: brightness(0) opacity(0.55);
+}
+.dex-cell.is-pick {
+  border-color: #ffd426;
+  outline: 2px solid #ffd426;
+}
+.dex-cell.is-fresh {
+  animation: dex-fresh 1.2s ease-in-out infinite alternate;
+}
+@keyframes dex-fresh {
+  from { border-color: #ffd426; }
+  to { border-color: #3b5aa0; }
+}
+.dex-q {
+  color: #3b5aa0;
+  font-size: 22px;
+  font-weight: 900;
+}
+.dex-q.is-big {
+  font-size: 72px;
+}
+
+.dex-detail {
+  width: 300px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+.dex-detail-figure {
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 45%, #2b4680, #0f1b33);
+}
+.dex-detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #fff;
+  font-size: 15px;
+}
+.dex-hint {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #0f1b33;
+  color: #ffe9a8;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* 新しく登録したときの知らせ */
+.dex-fresh-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 6px 0 10px;
+}
+.dex-fresh-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 96px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #1b2a4a;
+}
+.dex-fresh-reward {
+  margin: 4px 0 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #3a2a00;
+  border: 2px solid #ffd426;
+  color: #ffe066;
+  font-weight: 900;
+  line-height: 1.6;
+}

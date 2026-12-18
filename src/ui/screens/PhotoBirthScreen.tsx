@@ -12,6 +12,7 @@ import {
   validateMonsterName,
   type PhotoBirthCandidate
 } from '../../app/photoBirth.ts';
+import { dexOf, dexPhotoBoost } from '../../core/game/dex.ts';
 import type { PedigreeEntry } from '../../core/genetics/pedigreeService.ts';
 import { toMonsterPublicView } from '../../core/types/monster.ts';
 import type { WorldSnapshot } from '../../core/types/world.ts';
@@ -211,7 +212,9 @@ export function PhotoBirthScreen(props: {
       const result = await analyzePhotoBlobAndDiscard(file);
       setFile(null); // 元の写真への参照を手放す
       // 結果はここで決まる。以降の演出は結果に影響しない
-      const c = createPhotoBirthCandidate({ analysis: result, snapshot, masters, forceProto: FORCE_RARE });
+      // 図鑑の報酬：A 水準の割合と、7属性そろった種族の因子ボーナス（DEC-20261218-02）
+      const dexBoost = snapshot.progress ? dexPhotoBoost(dexOf(snapshot.progress), masters.species.map((sp) => sp.id)) : undefined;
+      const c = createPhotoBirthCandidate({ analysis: result, snapshot, masters, forceProto: FORCE_RARE, dexBoost });
       const isRare = isRareBirth(c, masters.species);
       const wait = ANALYZE_MIN_MS - (Date.now() - started);
       if (wait > 0) await sleep(wait);

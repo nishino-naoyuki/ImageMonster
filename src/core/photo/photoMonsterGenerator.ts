@@ -50,6 +50,10 @@ export interface PhotoGenerationOptions {
   enableAppearanceJitter?: boolean;
   /** 種族標準からのずれ幅プリセット（デフォルト 'standard'：サイズ±20%・位置±6・角度±12°・間隔±20%） */
   deviationPreset?: PhotoDeviationPreset;
+  /** A 水準の個体が出る割合（省略時 PHOTO_RARE_RATE）。図鑑の節目の報酬で上がる（DEC-20261218-02） */
+  rareRate?: number;
+  /** 種族ID → 誕生時の能力因子の確率に足す値（図鑑で7属性そろった種族、DEC-20261218-02） */
+  factorBonusBySpecies?: Record<string, number>;
 }
 
 export interface PhotoBirthContext {
@@ -352,7 +356,8 @@ export function generateMonsterFromPhoto(params: {
   let factorMask32 = 0;
 
   // 写真の個体の潜在能力は原則 B+ まで（能力ごとに PHOTO_POT_CAP）。約5%だけ A 水準まで出る【仮決め 2026-12-16：高性能な個体は配合で出す】
-  const rarePhoto = potRng.nextFloat() < PHOTO_RARE_RATE;
+  const rarePhoto = potRng.nextFloat() < (options.rareRate ?? PHOTO_RARE_RATE);
+  const factorBonus = options.factorBonusBySpecies?.[speciesId] ?? 0;
   for (let i = 0; i < 8; i++) {
     const baseB = speciesBaseStats[i]!;
     const ratio = clamp(1 + nextStandardNormal(potRng) * 0.05, 0.7, 1.3);
@@ -361,7 +366,7 @@ export function generateMonsterFromPhoto(params: {
     currentStats[i] = round2(pot * 0.2);
 
     // 誕生時能力因子抽選（§6.1 試験式 clamp(0.05 + 0.5*(R-1), 0, 0.30)）
-    const factorProb = clamp(0.05 + 0.5 * (pot / baseB - 1), 0, 0.3);
+    const factorProb = clamp(0.05 + 0.5 * (pot / baseB - 1), 0, 0.3) + factorBonus;
     if (potRng.nextFloat() < factorProb) {
       factorMask32 = (factorMask32 | (1 << i)) >>> 0;
     }

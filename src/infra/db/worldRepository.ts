@@ -7,6 +7,7 @@ import type {
 import type { PedigreeEntry } from '../../core/genetics/pedigreeService.ts';
 import type { GameProgress } from '../../core/game/state.ts';
 import { GAME_START_DAY } from '../../core/game/breedingCycle.ts';
+import { syncDex } from '../../core/game/dex.ts';
 import { DIRECTOR_SALARY, INITIAL_STAFF_RANK, INITIAL_TRAINER_SCORE, TRAINER_SALARY } from '../../core/game/rules.ts';
 import type { MonsterEntity, PedigreeNode } from '../../core/types/monster.ts';
 import type {
@@ -208,13 +209,18 @@ export async function saveWorldSnapshot(
   snapshot: WorldSnapshot,
   createBackup = false
 ): Promise<WorldSnapshot> {
+  // 図鑑：保存のたびに自牧場の新しい個体を登録する（誕生・出産・譲渡・購入のどの道でも漏れないように、DEC-20261218-02）
+  // 節目の報酬で所持金が増えることがあるので、meta はこの後に作る
+  const synced: WorldSnapshot = snapshot.progress
+    ? syncDex(snapshot as WorldSnapshot & { progress: GameProgress }, { announce: Boolean(snapshot.progress.dex) })
+    : snapshot;
   const updatedMeta: WorldMetaRecord = {
-    ...snapshot.meta,
+    ...synced.meta,
     schemaVersion: SCHEMA_VERSION,
     updatedAt: Date.now()
   };
   const nextSnapshot: WorldSnapshot = {
-    ...snapshot,
+    ...synced,
     meta: updatedMeta
   };
   updatedMeta.checksum = computeWorldChecksum(nextSnapshot);

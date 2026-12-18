@@ -113,6 +113,8 @@ export function createPhotoBirthCandidate(params: {
   monsterId?: string;
   /** 開発確認用：プロト（レア）誕生を強制する。本編では使わない */
   forceProto?: boolean;
+  /** 図鑑の報酬（プレイヤーの写真誕生のときだけ渡す。イベントで迎える子・譲渡には使わない、DEC-20261218-02） */
+  dexBoost?: { rareRate: number; factorBonusBySpecies: Record<string, number> };
 }): PhotoBirthCandidate {
   const { analysis, snapshot, masters } = params;
   const birthUtcMs = params.birthUtcMs ?? Date.now();
@@ -129,7 +131,11 @@ export function createPhotoBirthCandidate(params: {
       birthUtcMs
     },
     masters,
-    options: { ...MAIN_PHOTO_BIRTH_OPTIONS, ...(params.forceProto ? { forceProto: true } : {}) }
+    options: {
+      ...MAIN_PHOTO_BIRTH_OPTIONS,
+      ...(params.forceProto ? { forceProto: true } : {}),
+      ...(params.dexBoost ? { rareRate: params.dexBoost.rareRate, factorBonusBySpecies: params.dexBoost.factorBonusBySpecies } : {})
+    }
   });
 
   const named: MonsterEntity = {

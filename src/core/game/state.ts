@@ -3,6 +3,7 @@
  * WorldSnapshot.progress に入る。CPU箱庭（全国の現役）・大会成績・お金の記録・所持グッズなど。
  */
 import type { GrowthType, MonsterEntity, StatTuple8 } from '../types/monster.ts';
+import type { DexState } from './dex.ts';
 import type { Intensity, SponsorTier } from './rules.ts';
 import type { TutorialState } from './tutorial.ts';
 
@@ -235,4 +236,6 @@ export interface GameProgress {
   starterGift?: { monsterId: string; giver: string };
   /** チュートリアルの進行（tutorial.ts）。旧データには無い（ensureProgress が「出さない」状態を補う） */
   tutorial?: TutorialState;
+  /** モンスター図鑑（dex.ts、DEC-20261218-02）。旧データには無い（syncDex が作る） */
+  dex?: DexState;
 }

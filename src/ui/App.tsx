@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { advanceWeekAndSave, findDistrict, formatHudWeek, startNewGame, type NewGameInput, type WeekAdvanceOutcome } from '../app/gameSession.ts';
 import { enteredIds, ensureProgress, withEntry, type GameMasters, type Snap } from '../core/game/dayProcessor.ts';
+import { clearDexFresh, hasDexNews, syncDex } from '../core/game/dex.ts';
+import { DexNewsModal } from './components/DexPanel.tsx';
 import { needsEntry } from '../app/tournamentEntry.ts';
 import type { DailyPlan } from '../core/game/state.ts';
 import { weekInfo, type Bracket } from '../core/game/tournament.ts';
@@ -81,6 +83,8 @@ export function App() {
   const [tournamentBack, setTournamentBack] = useState<'home' | 'detail' | 'training'>('home');
   /** 記録室（S11）から戻る先（大会画面の「ランキング・成績」から来たときは大会へ戻す） */
   const [recordsBack, setRecordsBack] = useState<'home' | 'tournament'>('home');
+  /** 記録室を開いたときのタブ（大会画面の「ランキング・成績」からはランキング、ほかは図鑑） */
+  const [recordsTab, setRecordsTab] = useState<'dex' | 'ranking'>('dex');
   const openTournament = (from: 'home' | 'detail' | 'training', monsterId: string | null) => {
     setFocusId(monsterId);
     setTournamentBack(from);
@@ -105,7 +109,9 @@ export function App() {
     // ゲーム開始イベント：現役モンスターを譲ってもらう（DEC-20261212-19）
     const gift = grantStarterGift(ensured, masters);
     // チュートリアルは新規ゲームの開始時にだけ始める
-    const snap = newGame ? startTutorial(gift.snapshot) : gift.snapshot;
+    const started = newGame ? startTutorial(gift.snapshot) : gift.snapshot;
+    // 図鑑：旧セーブ・新規ゲームは今いる子とアーカイブをまとめて登録する（知らせは出さない、DEC-20261218-02）
+    const snap = syncDex(started, { announce: Boolean(started.progress.dex) });
     setWorldRaw(snap);
     // 譲ってもらったことは、ホームのイベント画面（EV-G01・挿絵つき）で見せる（2026-12-13）
     if (!had || snap !== ensured) void saveWorldSnapshot(imamonDb, snap).then((saved) => setWorldRaw(saved as Snap));
@@ -294,6 +300,7 @@ export function App() {
     setDetailBack('home');
     setTournamentBack('home');
     setRecordsBack('home');
+    setRecordsTab('dex');
     setScreen(t);
   };
 
@@ -301,7 +308,8 @@ export function App() {
     if (!world || !masters) throw new Error('箱庭が読み込まれていません');
     const saved = await registerPhotoBirth({ db: imamonDb, snapshot: world, candidate, name, masters });
     // チュートリアルの「写真から誕生：1体迎える」は、登録できたら済ませる
-    const base: Snap = { ...(saved as Snap), progress: world.progress };
+    // 保存で図鑑の登録が進んでいるので、保存後の進行データを使う（DEC-20261218-02）
+    const base: Snap = { ...(saved as Snap), progress: saved.progress ?? world.progress };
     const next = tutorialAct(base, 'photoRegister');
     setWorldRaw(next);
     if (next !== base) void serial(() => saveWorldSnapshot(imamonDb, next));
@@ -417,7 +425,12 @@ export function App() {
                     const ev = nextGameEvent(world, masters);
                     // 案内の最初の週は、開始イベント（G01）とデバッグで出したイベントだけ出す
                     if (ev && ev.id !== 'G01' && !world.progress.debugEvent && tutorialHoldsHomeEvents(world)) return null;
-                    return ev ? <GameEventModal key={ev.key} snapshot={world} masters={masters} event={ev} onDone={handleUpdate} /> : null;
+                    if (ev) return <GameEventModal key={ev.key} snapshot={world} masters={masters} event={ev} onDone={handleUpdate} />;
+                    // 図鑑に新しく登録した子・節目の報酬の知らせ（DEC-20261218-02）。案内の途中は出さない
+                    if (hasDexNews(world.progress) && !isTutorialActive(world.progress.tutorial)) {
+                      return <DexNewsModal snapshot={world} masters={masters} onDone={() => void handleUpdate({ ...world, progress: clearDexFresh(world.progress) }, '')} onOpenDex={() => { void handleUpdate({ ...world, progress: clearDexFresh(world.progress) }, ''); openFromHome('records'); }} />;
+                    }
+                    return null;
                   })()
               }
             />
@@ -463,6 +476,7 @@ export function App() {
               onBack={() => setScreen(tournamentBack)}
               onOpenRecords={() => {
                 setRecordsBack('tournament');
+                setRecordsTab('ranking');
                 setScreen('records');
               }}
               onSetEntry={async (absWeek, monsterId, on) => {
@@ -505,6 +519,7 @@ export function App() {
             <RecordsScreen
               snapshot={world}
               masters={masters}
+              initialTab={recordsTab}
               onBack={() => setScreen(recordsBack)}
               {...(recordsBack === 'tournament' ? { backLabel: '大会' } : {})}
               onOpenDetail={(id) => {

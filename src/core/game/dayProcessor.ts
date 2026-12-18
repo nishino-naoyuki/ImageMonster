@@ -10,6 +10,7 @@ import type { AttributeDef, CalendarMaster, RegionsDistrictsMaster, SpeciesDef }
 import type { MonsterEntity, StatTuple8 } from '../types/monster.ts';
 import { dayToCalendarDate, type StaffOverallRank, type StaffRecord, type WorldSnapshot } from '../types/world.ts';
 import { BIRTH_DAY_IN_YEAR, nextBirthDay } from './breedingCycle.ts';
+import { markDexSeen } from './dex.ts';
 import { cpuDailyStep, estimateCpuRetirements, initCpuWorld, isCpuActive, spawnCpuBirths } from './cpuWorld.ts';
 import { achievementScore, applyMoney, emptyCareer, generateStaffMarket, monthlySettlement, rollMediaOffers, wearGoods } from './economy.ts';
 import { applyAgingDecline, applyUntrainedDecline, computeTrainingGain, restRecovery, rollInjury } from './growth.ts';
@@ -462,6 +463,8 @@ function applyPlayerTournament(s: Snap, r: PlayerTournamentResult, absWeek: numb
   if (isTitle && r.bracket.kind === 'monthly') achieved.regional = day;
   if (r.bracket.kind === 'national') achieved.midsize = day;
   if (isTitle && r.bracket.kind === 'national') achieved.major = day;
+  // 図鑑：同じ大会に出ていた種族×属性を「見た」にする（DEC-20261218-02）
+  progress = markDexSeen(progress, r.bracket.entrants, day);
   const hall = isTitle && (r.bracket.kind === 'national' || r.bracket.kind === 'world') ? [...progress.hall, { monsterId: id, name: e.name, speciesId: e.speciesId, title: r.bracket.title, day }] : progress.hall;
   progress = {
     ...progress,
