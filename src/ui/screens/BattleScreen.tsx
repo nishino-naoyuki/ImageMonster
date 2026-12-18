@@ -54,6 +54,8 @@ function stageSfx(cue: StageSfx, crowd: number): void {
       playSe(heavy ? 'punchHeavy' : 'punchLight', { vol: cue.guarded ? 0.6 : cue.last ? 1 : 0.75 });
       const el = cue.element ? ELEMENT_SE[cue.element] : undefined;
       if (el && cue.last) playSe(el, { vol: RANGED_FX.includes(cue.fx) || cue.fx === 'ultRush' ? 1 : 0.6 });
+      // 会心の一撃は強い一撃の音を重ねる（2026-12-18「会心の一撃2」）
+      if (cue.crit && cue.last) playSe('crit');
       if (crowd > 0 && cue.last && (cue.counter || cue.tier === 3)) playSe(cue.tier === 3 ? 'cheerBig' : 'cheer', { vol: 0.5 + 0.5 * crowd });
       break;
     }
@@ -349,7 +351,15 @@ function FightView(props: { snapshot: Snap; masters: AppMasters; bracket: Bracke
   // 体力表示（画面の左右＝自分・相手の順、0〜100）。ダメージの数字が出てから少し遅れて減らす（2026-12-14 ユーザー依頼）
   const [shownHp, setShownHp] = useState<[number, number] | null>(null);
   const hpTimers = useRef<number[]>([]);
-  useEffect(() => () => hpTimers.current.forEach((t) => clearTimeout(t)), []);
+  /** 試合が終わったあとに鳴らす音のタイマー（画面を離れたら止める） */
+  const endTimers = useRef<number[]>([]);
+  useEffect(
+    () => () => {
+      hpTimers.current.forEach((t) => clearTimeout(t));
+      endTimers.current.forEach((t) => clearTimeout(t));
+    },
+    []
+  );
   const [speed, setSpeed] = useState(1);
   const speedRef = useRef(1);
   const [, force] = useState(0);
@@ -383,7 +393,7 @@ function FightView(props: { snapshot: Snap; masters: AppMasters; bracket: Bracke
     // 効果音（2026-12-17）：観客のいる大会は、ざわめきを流し、大きな当たりで歓声
     const crowd = crowdLevel(b, m);
     stage.onSfx = (cue) => stageSfx(cue, crowd);
-    preloadSe(['gong', 'ko', 'punchLight', 'punchHeavy', 'whiff', 'slowmo', 'roar', 'fire', 'water', 'wind', 'thunder', 'quake', 'holy', 'cheer', 'cheerBig', 'applause']);
+    preloadSe(['vsCard', 'gong', 'ko', 'punchLight', 'punchHeavy', 'whiff', 'slowmo', 'roar', 'fire', 'water', 'wind', 'thunder', 'quake', 'holy', 'cheer', 'cheerBig', 'applause', 'crit', 'alarm', 'win', 'lose']);
     if (crowd > 0) setLoopSe('crowd', 0.4 + 0.6 * crowd);
     const myMonster = s.monsters.find((x) => x.monsterId === me.id);
     const myApp = myMonster?.appearance ?? cpuAppearance(masters, me.speciesId, me.attrId);
@@ -597,6 +607,11 @@ function FightView(props: { snapshot: Snap; masters: AppMasters; bracket: Bracke
     // クリックするまで出しっぱなし（2026-12-12 ユーザーの依頼）
     syncField();
   }, [ready]);
+  // 対戦前画面が出た瞬間に「対戦カード表示2」を鳴らす（2026-12-18 ユーザー依頼）。演出（g-vs-fx）は音の頭に合わせてある
+  const vsShown = ready && vs && !finalVideo;
+  useEffect(() => {
+    if (vsShown) playSe('vsCard');
+  }, [vsShown]);
 
   // 試合前の演出
   useEffect(() => {
@@ -642,6 +657,9 @@ function FightView(props: { snapshot: Snap; masters: AppMasters; bracket: Bracke
         playSe(r.ko ? 'ko' : 'gong');
         const crowd = crowdLevel(b, m);
         if (crowd > 0) window.setTimeout(() => playSe('applause', { vol: 0.5 + 0.5 * crowd }), 500);
+        // 自牧場の勝ち・負けのファンファーレ（2026-12-18「勝利」「敗北」）。決着の音のあとに鳴らす
+        const won = r.winner === playerSide;
+        endTimers.current.push(window.setTimeout(() => playSe(won ? 'win' : 'lose'), 900));
         setEnded(true);
         return;
       }
@@ -667,6 +685,16 @@ function FightView(props: { snapshot: Snap; masters: AppMasters; bracket: Bracke
     const [v, mx] = engine.stamina(side);
     return v / Math.max(1, mx);
   };
+  // 自牧場の子の体力が半分以下（黄）・5分の1以下（赤）になったら警報（2026-12-18、ユーザー依頼で小さめ・短め）
+  const myTone = hpTone(hp(playerSide));
+  const toneRef = useRef<'' | 'is-mid' | 'is-low'>('');
+  useEffect(() => {
+    const rank = { '': 0, 'is-mid': 1, 'is-low': 2 } as const;
+    // 倒れた（0）ときは KO の音だけにする
+    if (rank[myTone] > rank[toneRef.current] && !ended && hp(playerSide) > 0) playSe('alarm', { dur: myTone === 'is-low' ? 1.6 : 1.0 });
+    toneRef.current = myTone;
+  }, [myTone]);
+
   const real = [playerSide, (1 - playerSide) as 0 | 1] as const;
   const readyIn = engine.commandReadyIn(playerSide);
   const result = engine.result;
@@ -710,8 +738,11 @@ function FightView(props: { snapshot: Snap; masters: AppMasters; bracket: Bracke
       <div style={{ position: 'absolute', left: '50%', top: '14px', transform: 'translateX(-50%)' }}>
         <div class="g-timer">{Math.max(0, Math.ceil(BATTLE_TIME_LIMIT - engine.t))}</div>
       </div>
-      {ready && vs && (
+      {vsShown && (
         <div class="g-vs" onClick={() => setVs(false)}>
+          {/* 後ろの演出：集中線と、真ん中の境目を走る光 */}
+          <div class="g-vs-rays" aria-hidden="true" />
+          <div class="g-vs-sweep" aria-hidden="true" />
           <div class="g-vs-title">
             {b.title}
             {m.round > 0 && b.format === 'tournament' ? `　${m.round === b.rounds ? '決勝' : m.round === b.rounds - 1 ? '準決勝' : `${m.round}回戦`}` : ''}
@@ -765,10 +796,32 @@ function FightView(props: { snapshot: Snap; masters: AppMasters; bracket: Bracke
           ))}
           <div class="g-vs-mark">VS</div>
           <div class="g-vs-hint">タップで試合開始</div>
+          {/* 音（対戦カード表示2）の頭の「ドン」に合わせた演出：白い閃光・衝撃の輪・火花（2026-12-18） */}
+          <div class="g-vs-fx" aria-hidden="true">
+            <div class="g-vs-flash" />
+            <div class="g-vs-ring" />
+            <div class="g-vs-ring is-2" />
+            {VS_SPARKS.map((s, i) => (
+              <i key={i} class="g-vs-spark" style={{ ['--a' as string]: `${s.a}deg`, ['--d' as string]: `${s.d}px`, animationDelay: `${s.t}s` }} />
+            ))}
+          </div>
         </div>
       )}
       {/* バトルログの小窓はスマホで読めないため廃止（2026-12-13 DEC-20261213-10）。出来事はモンスターの頭の上に大きく出す */}
-      {!ready && <div class="g-battle-loading">読み込み中…</div>}
+      {/* 読み込みが終わるまでは画面全体を「NOW LOADING」で隠す。以前は小さな札だけで、対戦前画面の前にバトル画面が一瞬見えていた（2026-12-18 ユーザー依頼） */}
+      {!ready && (
+        <div class="g-battle-loading">
+          <div class="g-loading-spinner" />
+          <div class="g-loading-text">
+            {'NOW LOADING'.split('').map((ch, i) => (
+              <span key={i} style={{ animationDelay: `${i * 0.07}s` }}>
+                {ch === ' ' ? '\u00a0' : ch}
+              </span>
+            ))}
+          </div>
+          <div class="g-loading-sub">対戦の準備をしています…</div>
+        </div>
+      )}
       <div class="g-battle-cmds">
         {!ended ? (
           <>
@@ -825,6 +878,9 @@ function crowdLevel(b: Bracket, m: MatchRec): number {
   const prog = b.format === 'tournament' && b.rounds > 1 ? (m.round - 1) / (b.rounds - 1) : 1;
   return base * (0.55 + 0.45 * prog);
 }
+
+/** 対戦前画面の VS から飛び散る火花（向き・距離・出だしの遅れ） */
+const VS_SPARKS = Array.from({ length: 18 }, (_, i) => ({ a: i * 20 + ((i * 37) % 13), d: 220 + ((i * 53) % 180), t: (i % 3) * 0.03 }));
 
 /** ダメージの数字が出てから体力バーが減るまでの間（ミリ秒） */
 const HP_BAR_DELAY_MS = 350;

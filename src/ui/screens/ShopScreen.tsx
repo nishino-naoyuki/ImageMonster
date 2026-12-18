@@ -4,6 +4,7 @@ import { buyGoods, equipGoods } from '../../core/game/economy.ts';
 import { GOODS, GOODS_DURABILITY, goodsById, goodsImplemented, type GoodsDef } from '../../core/game/goods.ts';
 import { GameFrame, GoodsIcon, Modal, fmtMil } from '../components/GameUi.tsx';
 import type { AppMasters } from '../masterLoader.ts';
+import { playSe } from '../sound.ts';
 
 /** SHOP：戦闘グッズ26種を買う・現役に装備する（1体1個、大会1回で耐久1減る） */
 const CATEGORIES: GoodsDef['category'][] = ['基本能力', '戦術', '防御・持久', '状態異常'];
@@ -21,9 +22,12 @@ export function ShopScreen(props: { snapshot: Snap; masters: AppMasters; onBack:
   const buy = async (id: string) => {
     const r = buyGoods(s, s.progress, id);
     if (!r.ok) {
+      playSe('cancel');
       setMsg(r.error);
       return;
     }
+    // 買えたらレジの音（2026-12-18）
+    playSe('register');
     await props.onUpdate({ ...r.value.snapshot, progress: r.value.progress }, `${goodsById(id)?.name} を買いました`);
   };
 
@@ -49,7 +53,7 @@ export function ShopScreen(props: { snapshot: Snap; masters: AppMasters; onBack:
                   <span>{g.description}</span>
                   {!goodsImplemented(g) && <span class="g-muted">※効果はまだ準備中です</span>}
                   <span class="g-muted">耐久 {GOODS_DURABILITY} 回</span>
-                  <button type="button" class="g-btn is-primary" disabled={s.meta.playerMil < g.price} onClick={() => void buy(g.id)}>
+                  <button type="button" class="g-btn is-primary" data-se="none" disabled={s.meta.playerMil < g.price} onClick={() => void buy(g.id)}>
                     {fmtMil(g.price)} で買う
                   </button>
                 </div>

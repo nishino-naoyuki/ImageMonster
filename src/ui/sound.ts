@@ -1,8 +1,9 @@
 /**
  * 効果音（2026-12-17 ユーザー依頼「sound フォルダの効果音をゲームに入れる」）。
  * 音のファイルは public/sound/ に置く（元の名前は下の SE_FILES のコメント）。
- * Web Audio で鳴らす（同じ音を重ねて鳴らせて、遅れが少ない）。ブラウザは最初のクリック・タップまで音を出せないので、
- * そのときに音の準備を始める。音のオン・オフは localStorage に覚える。
+ * Web Audio で鳴らす（同じ音を重ねて鳴らせて、遅れが少ない）。ファイルはページを開いたときに全部取りに行き、
+ * ブラウザが音を出せるようになる最初のクリック・タップで、使える形（AudioBuffer）にして覚えておく（毎回は読まない）。
+ * 音のオン・オフは localStorage に覚える。
  * ファイルが無い・読めないときは、何も鳴らさずにゲームを続ける。
  */
 
@@ -27,12 +28,23 @@ export type SeId =
   | 'cheerBig'
   | 'applause'
   | 'applauseBig'
-  | 'crowd';
+  | 'crowd'
+  | 'eggCrack'
+  | 'birthNormal'
+  | 'birthGood'
+  | 'birthStar'
+  | 'win'
+  | 'lose'
+  | 'crit'
+  | 'alarm'
+  | 'register'
+  | 'event'
+  | 'vsCard';
 
 /** 効果音のファイル（public/sound/ の中）と、基本の音量 */
 const SE_FILES: Record<SeId, { file: string; vol: number }> = {
   decide: { file: 'decide.mp3', vol: 0.6 }, // 決定ボタンを押す7
-  select: { file: 'select.mp3', vol: 0.5 }, // 選択音
+  select: { file: 'cursor.mp3', vol: 0.55 }, // カーソル移動5（2026-12-18 選択音を差し替え。マップ・ショップなどで選ぶ音）
   cancel: { file: 'cancel.mp3', vol: 0.55 }, // キャンセル1
   gong: { file: 'gong.mp3', vol: 0.7 }, // 試合開始のゴング
   ko: { file: 'ko.mp3', vol: 0.9 }, // KO
@@ -51,8 +63,25 @@ const SE_FILES: Record<SeId, { file: string; vol: number }> = {
   cheerBig: { file: 'stadium_cheer.mp3', vol: 0.5 }, // スタジアムの歓声2
   applause: { file: 'applause1.mp3', vol: 0.6 }, // 歓声と拍手1
   applauseBig: { file: 'applause2.mp3', vol: 0.65 }, // 歓声と拍手2
-  crowd: { file: 'stadium_crowd.mp3', vol: 0.35 } // スタジアムのざわめき（ループ）
+  crowd: { file: 'stadium_crowd.mp3', vol: 0.35 }, // スタジアムのざわめき（ループ）
+  // ここから 2026-12-18 追加（sound/20061218 の音）
+  eggCrack: { file: 'egg_crack.mp3', vol: 0.75 }, // 卵が割れる
+  birthNormal: { file: 'birth_normal.mp3', vol: 0.7 }, // 誕生ー普通
+  birthGood: { file: 'birth_good.mp3', vol: 0.7 }, // 誕生ーGOOD
+  birthStar: { file: 'birth_star.mp3', vol: 0.75 }, // 誕生ー上等（いちばん長く派手なので、スター・レア・ドラゴンに）
+  win: { file: 'win.mp3', vol: 0.7 }, // 勝利（ファンファーレ）
+  lose: { file: 'lose.mp3', vol: 0.6 }, // 敗北
+  crit: { file: 'crit.mp3', vol: 0.8 }, // 会心の一撃2
+  alarm: { file: 'alarm.mp3', vol: 0.2 }, // 警報（体力が半分以下・赤になった。ユーザー依頼で小さめ）
+  register: { file: 'register.mp3', vol: 0.6 }, // レジスターで精算（ショップで買う）
+  event: { file: 'event.mp3', vol: 0.6 }, // イベント開始（できごとの知らせ）
+  vsCard: { file: 'vs_card.mp3', vol: 0.85 } // 対戦カード表示2（対戦前画面）
 };
+
+/** 誕生の動画の種類（期待度）に合わせた誕生の音。スターとドラゴンはいちばん派手な音 */
+export function birthSe(videoKey: string): SeId {
+  return videoKey === 'birth_normal' ? 'birthNormal' : videoKey === 'birth_good' ? 'birthGood' : 'birthStar';
+}
 
 /** 属性（見た目の element）ごとの技の音。闇は合う音が無いので打撃音だけ */
 export const ELEMENT_SE: Partial<Record<string, SeId>> = {
@@ -68,6 +97,8 @@ const STORAGE_KEY = 'imamon.sound.on';
 const BASE = '/sound/';
 /** 同じ音を続けて鳴らすときの最短の間（秒）。連続ヒットで音が割れないように */
 const MIN_GAP = 0.04;
+/** 読み込み待ちの音を、頼まれてから何ミリ秒までなら鳴らすか */
+const LATE_LIMIT_MS = 600;
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
@@ -104,6 +135,19 @@ function ensureCtx(): AudioContext | null {
   return ctx;
 }
 
+/** ファイルの中身（まだ音にしていないもの）。AudioContext はクリック前に作れないので、中身だけ先に取っておく */
+const raws = new Map<SeId, Promise<ArrayBuffer>>();
+
+function fetchRaw(id: SeId): Promise<ArrayBuffer> {
+  const p0 = raws.get(id);
+  if (p0) return p0;
+  const p = fetch(BASE + SE_FILES[id].file).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))));
+  raws.set(id, p);
+  // 失敗したら覚えない（次にもう一度取りに行く）
+  p.catch(() => raws.delete(id));
+  return p;
+}
+
 function load(id: SeId): Promise<AudioBuffer | null> {
   const have = buffers.get(id);
   if (have) return Promise.resolve(have);
@@ -111,51 +155,76 @@ function load(id: SeId): Promise<AudioBuffer | null> {
   if (p0) return p0;
   const c = ensureCtx();
   if (!c) return Promise.resolve(null);
-  const p = fetch(BASE + SE_FILES[id].file)
-    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
-    .then((ab) => c.decodeAudioData(ab))
+  const p = fetchRaw(id)
+    .then((ab) => {
+      // decodeAudioData は中身を使い切るので、取っておいた中身はここで手放す
+      raws.delete(id);
+      return c.decodeAudioData(ab);
+    })
     .then((buf) => {
       buffers.set(id, buf);
       return buf;
     })
-    .catch(() => null);
+    .catch(() => {
+      // 読み込みに失敗したら覚えておかない（次に鳴らすときにもう一度読む）。
+      // 以前は失敗を覚えたままにしていたため、一度読み損ねた音はページを開き直すまで二度と鳴らなかった（2026-12-18）
+      loading.delete(id);
+      return null;
+    });
   loading.set(id, p);
   return p;
 }
 
-/** 音を先に読み込んでおく（試合の前など） */
+/** 音を出せる状態にする（止まっている・iOS で中断されたときに再開する） */
+function wake(c: AudioContext): void {
+  if (c.state !== 'running') void c.resume().catch(() => undefined);
+}
+
+/** 音を先に読み込んでおく（試合の前など）。音を出せる状態になる前は、ファイルの中身だけ取っておく */
 export function preloadSe(ids: readonly SeId[] = Object.keys(SE_FILES) as SeId[]): void {
-  if (!ensureCtx()) return;
-  for (const id of ids) void load(id);
+  for (const id of ids) {
+    if (ctx) void load(id);
+    else if (typeof fetch !== 'undefined') fetchRaw(id).catch(() => undefined);
+  }
 }
 
 /**
- * 効果音を鳴らす。vol は基本の音量に掛ける倍率、rate は再生の速さ（スロー中に低く・遅くするなど）。
- * まだ読み込んでいない音は、読み込めしだい鳴らす（ただし 0.3 秒以上遅れたら鳴らさない）
+ * 効果音を鳴らす。vol は基本の音量に掛ける倍率、rate は再生の速さ（スロー中に低く・遅くするなど）、dur は鳴らす長さ（秒、省くと最後まで）。
+ * まだ読み込んでいない音は、読み込めしだい鳴らす（ただし LATE_LIMIT_MS 以上遅れたら鳴らさない。遅れた打撃音は場違いなので）
  */
-export function playSe(id: SeId, opts: { vol?: number; rate?: number } = {}): void {
+export function playSe(id: SeId, opts: { vol?: number; rate?: number; dur?: number } = {}): void {
   if (!enabled) return;
   const c = ensureCtx();
   if (!c || !master) return;
-  if (c.state === 'suspended') void c.resume().catch(() => undefined);
+  wake(c);
   const now = c.currentTime;
   if (now - (lastPlayed.get(id) ?? -1) < MIN_GAP) return;
   lastPlayed.set(id, now);
+  const askedAt = performance.now();
   const start = (buf: AudioBuffer) => {
     if (!ctx || !master || !enabled) return;
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.playbackRate.value = opts.rate ?? 1;
     const g = ctx.createGain();
-    g.gain.value = SE_FILES[id].vol * (opts.vol ?? 1);
+    const vol = SE_FILES[id].vol * (opts.vol ?? 1);
+    g.gain.value = vol;
     src.connect(g).connect(master);
     src.start();
+    // dur（秒）があれば、そこで小さくして止める（長い警報を短く鳴らすため）
+    if (opts.dur) {
+      const t = ctx.currentTime;
+      g.gain.setValueAtTime(vol, t + Math.max(0, opts.dur - 0.2));
+      g.gain.linearRampToValueAtTime(0, t + opts.dur);
+      src.stop(t + opts.dur + 0.05);
+    }
   };
   const buf = buffers.get(id);
   if (buf) start(buf);
   else {
+    // 待ち時間は実時間で測る（止まっている AudioContext は currentTime が進まず、判定がずれていた）
     void load(id).then((b) => {
-      if (b && ctx && ctx.currentTime - now < 0.3) start(b);
+      if (b && performance.now() - askedAt < LATE_LIMIT_MS) start(b);
     });
   }
 }
@@ -212,7 +281,7 @@ export function setSoundOn(on: boolean): void {
   }
   const c = ensureCtx();
   if (c && master) master.gain.setTargetAtTime(on ? 1 : 0, c.currentTime, 0.05);
-  if (on && c?.state === 'suspended') void c.resume().catch(() => undefined);
+  if (on && c) wake(c);
   listeners.forEach((f) => f(on));
 }
 
@@ -232,12 +301,15 @@ const CANCEL_WORDS = /^(?:◀|✕|×)|キャンセル|やめる|閉じる|戻る
 export function installUiSounds(): () => void {
   if (typeof document === 'undefined') return () => undefined;
   let primed = false;
+  // ページを開いたらすぐ全部の音のファイルを取りに行く（2026-12-18）。
+  // 以前は最初のクリックで取りに行っていたので、最初のころの音が読み込み待ちで鳴らないことがあった
+  preloadSe();
   const onDown = () => {
     const c = ensureCtx();
-    if (c?.state === 'suspended') void c.resume().catch(() => undefined);
+    if (c) wake(c);
     if (!primed && c) {
       primed = true;
-      // 最初の操作で全部の音を読み込んでおく（読み込み待ちで最初の音が鳴らないことを減らす）
+      // 最初の操作で全部の音を使える形にしておく
       preloadSe();
       if (wantLoop) setLoopSe(wantLoop.id, wantLoop.vol);
     }

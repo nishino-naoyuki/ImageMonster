@@ -13,6 +13,7 @@ import '../styles/s03.css';
 import { SkillListModal } from '../components/SkillListModal.tsx';
 import { RanchWalkers } from '../ranch/RanchWalkers.tsx';
 import { ranchBackgroundUrl } from '../ranch/ranchBackground.ts';
+import { playSe } from '../sound.ts';
 
 /**
  * S03 ホーム（メイン画面）。2026-12-11 作り直し。
@@ -188,8 +189,15 @@ export function HomeScreen(props: {
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // できごとの窓が開いたら通知のチャイム（2026-12-18「イベント開始」）
+  useEffect(() => {
+    if (events) playSe('event');
+  }, [events]);
+
   useEffect(() => {
     if (!dayPop) return;
+    // 日付が進んだらクリック音（2026-12-18 ユーザー案「クリック音があればいい」。決定ボタンの音を使う）
+    playSe('decide');
     const t = window.setTimeout(() => setDayPop(null), 1400);
     return () => window.clearTimeout(t);
   }, [dayPop]);
@@ -302,7 +310,7 @@ export function HomeScreen(props: {
       </header>
 
       <nav class="s03-nav" aria-label="メインメニュー">
-        <button type="button" class="s03-btn is-next" disabled={busy} onClick={() => void advance()}>
+        <button type="button" class="s03-btn is-next" data-se="none" disabled={busy} onClick={() => void advance()}>
           <NextDayIcon />
           次の週へ
         </button>

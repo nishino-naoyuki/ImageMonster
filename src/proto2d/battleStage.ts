@@ -165,10 +165,10 @@ export type StageStatus = 'poison' | 'burn' | 'fear' | 'para' | 'conf' | 'bind';
 /**
  * 効果音を鳴らすきっかけ（2026-12-17 追加）。ステージは音を鳴らさず、onSfx に知らせるだけ（鳴らすのはゲーム画面側）。
  * hit：技が当たった瞬間（連続で当たる技は1回ごと。last は最後の1発）。miss：外れた技が届いた瞬間。
- * counterSlow：カウンターのスロー演出が始まった。roar：咆哮。ult：必殺技のカットインが出た
+ * （hit の crit は会心の一撃。2026-12-18 追加）。counterSlow：カウンターのスロー演出が始まった。roar：咆哮。ult：必殺技のカットインが出た
  */
 export type StageSfx =
-  | { kind: 'hit'; fx: StageSkillFx; element: AppearanceElementId | null; tier: 0 | 1 | 2 | 3; guarded: boolean; counter: boolean; last: boolean }
+  | { kind: 'hit'; fx: StageSkillFx; element: AppearanceElementId | null; tier: 0 | 1 | 2 | 3; guarded: boolean; counter: boolean; last: boolean; crit: boolean }
   | { kind: 'miss' }
   | { kind: 'counterSlow'; double: boolean }
   | { kind: 'roar' }
@@ -1411,7 +1411,7 @@ export class BattleStage {
     const el = from.cur ? from.cur.el : from.sprite.snapshot.element;
     const col = colorOf(el);
     const pal = palOf(el);
-    this.onSfx?.({ kind: 'hit', fx, element: el ?? null, tier, guarded: !!pend?.guarded, counter: !!pend?.counter, last });
+    this.onSfx?.({ kind: 'hit', fx, element: el ?? null, tier, guarded: !!pend?.guarded, counter: !!pend?.counter, last, crit: !!pend?.crit });
     // カウンターが相手の技より先に当たった：相手の技はここで止まる（結果だけその場で見せる）
     if (pend?.counter && last && to.pending) this.cutOff(to, from);
     // 逆に、カウンターを出している最中に相手の技が先に届いた（速さを上げたときなど）：カウンターの動きは止めない

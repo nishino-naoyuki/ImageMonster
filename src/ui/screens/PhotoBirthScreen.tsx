@@ -19,6 +19,7 @@ import { analyzePhotoBlobAndDiscard } from '../../infra/photo/browserPhotoAnalyz
 import { MonsterCanvas } from '../components/MonsterCanvas.tsx';
 import { SpecialVideo } from '../components/SpecialVideo.tsx';
 import { birthVideoKey, type SpecialVideoKey } from '../specialVideo.ts';
+import { birthSe, playSe } from '../sound.ts';
 import type { AppMasters } from '../masterLoader.ts';
 import '../styles/s03.css';
 import '../styles/s04.css';
@@ -223,8 +224,11 @@ export function PhotoBirthScreen(props: {
       // ここまでは通常もレアも同じ見え方。ヒビが入る段階から分かれる
       setRare(isRare);
       setPhase('cracking');
+      // 卵にヒビ → 割れる音、白く光って生まれる瞬間に誕生の音（期待度で3種類。2026-12-18）
+      playSe('eggCrack');
       await sleep(isRare ? RARE_CRACK_MS : CRACK_MS);
       setFlash(true);
+      playSe(isRare ? 'birthStar' : birthSe(birthVideoKey(c.monster, masters.species)));
       await sleep(isRare ? RARE_FLASH_SWITCH_MS : FLASH_SWITCH_MS);
       setCandidate(c);
       setName(c.monster.name);

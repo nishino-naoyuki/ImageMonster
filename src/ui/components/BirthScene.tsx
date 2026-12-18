@@ -6,6 +6,7 @@ import type { AppMasters } from '../masterLoader.ts';
 import '../styles/birth-scene.css';
 import { birthVideoKey } from '../specialVideo.ts';
 import { SpecialVideo } from './SpecialVideo.tsx';
+import { birthSe, playSe } from '../sound.ts';
 import { Portrait, attrName, sexMark, speciesName } from './GameUi.tsx';
 
 /**
@@ -37,6 +38,8 @@ export function BirthScene(props: { snapshot: Snap; masters: AppMasters; onDone:
   useEffect(() => {
     setReady(false);
     if (!videoDone) return;
+    // 動画のあとの閃光で子が飛び出すところに誕生の音（期待度で3種類。2026-12-18）
+    if (child) playSe(birthSe(birthVideoKey(child, masters.species)));
     const t = window.setTimeout(() => setReady(true), AFTER_VIDEO_MS);
     return () => window.clearTimeout(t);
   }, [idx, videoDone]);

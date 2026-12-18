@@ -499,3 +499,148 @@
   flex: none;
   white-space: nowrap;
 }
+
+/*
+ * 対戦前画面の演出（2026-12-18 ユーザー依頼「音に合わせたかっこいいエフェクト」）。
+ * 「対戦カード表示2」は鳴った瞬間がいちばん強い（約0.6秒の強い音のあと、2秒かけて消える）ので、
+ * 画面が出た瞬間に VS を叩きつけ、白い閃光・画面の揺れ・衝撃の輪・火花を重ね、残りの響きのあいだ集中線を回す。
+ * 中心は VS の文字の位置（上から34%）。
+ */
+.g-vs {
+  --vs-y: 34%;
+  animation: g-vs-shake 0.45s linear both;
+}
+@keyframes g-vs-shake {
+  0% { transform: translate(0, 0); }
+  10% { transform: translate(-14px, 8px); }
+  20% { transform: translate(12px, -10px); }
+  30% { transform: translate(-10px, 6px); }
+  45% { transform: translate(8px, -4px); }
+  60% { transform: translate(-5px, 3px); }
+  80% { transform: translate(2px, -1px); }
+  100% { transform: none; }
+}
+/* 左右の子は音に合わせて素早く入る */
+.g-vs-side.is-left {
+  animation: g-vs-left 0.3s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+.g-vs-side.is-right {
+  animation: g-vs-right 0.3s 0.04s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+.g-vs:has(.has-info) .g-vs-main {
+  animation: g-opening-pop 0.4s 0.12s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+/* VS は鳴った瞬間に叩きつけ、そのあとは光りながら脈打つ */
+.g-vs-mark {
+  z-index: 3;
+  animation:
+    g-vs-mark 0.22s cubic-bezier(0.3, 1.6, 0.5, 1) both,
+    g-vs-mark-pulse 1.2s 0.6s ease-in-out infinite;
+}
+@keyframes g-vs-mark-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgba(255, 212, 38, 0));
+  }
+  50% {
+    filter: drop-shadow(0 0 18px rgba(255, 240, 150, 0.95));
+  }
+}
+/* 集中線（VS から放射状。響きのあいだ強く、そのあと薄く回り続ける） */
+.g-vs-rays {
+  position: absolute;
+  left: 50%;
+  top: var(--vs-y);
+  width: 2400px;
+  height: 2400px;
+  margin: -1200px 0 0 -1200px;
+  pointer-events: none;
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.22) 0deg 3deg, rgba(255, 255, 255, 0) 3deg 12deg);
+  mask-image: radial-gradient(circle, transparent 0 90px, #000 220px);
+  -webkit-mask-image: radial-gradient(circle, transparent 0 90px, #000 220px);
+  animation:
+    g-vs-rays-in 2.3s ease-out both,
+    g-vs-rays-spin 24s linear infinite;
+}
+@keyframes g-vs-rays-in {
+  0% { opacity: 1; }
+  100% { opacity: 0.35; }
+}
+@keyframes g-vs-rays-spin {
+  to { transform: rotate(360deg); }
+}
+/* 左右の境目（斜めの線）を走る光 */
+.g-vs-sweep {
+  position: absolute;
+  left: 50%;
+  top: -20%;
+  width: 26px;
+  height: 140%;
+  margin-left: -13px;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, #fff 45%, #ffd426 55%, transparent 100%);
+  background-size: 100% 40%;
+  background-repeat: no-repeat;
+  transform: rotate(25deg);
+  filter: blur(2px);
+  mix-blend-mode: screen;
+  animation: g-vs-sweep 0.7s 0.05s ease-out both;
+}
+@keyframes g-vs-sweep {
+  from { background-position: 0 -60%; opacity: 1; }
+  to { background-position: 0 160%; opacity: 0.2; }
+}
+/* 前に重ねる演出 */
+.g-vs-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.g-vs-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  animation: g-vs-flash 0.4s ease-out both;
+}
+@keyframes g-vs-flash {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+.g-vs-ring {
+  position: absolute;
+  left: 50%;
+  top: var(--vs-y);
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 50%;
+  border: 12px solid #ffd426;
+  box-shadow: 0 0 24px rgba(255, 212, 38, 0.8);
+  animation: g-vs-ring 0.7s 0.02s cubic-bezier(0.1, 0.8, 0.3, 1) both;
+}
+.g-vs-ring.is-2 {
+  border-color: #fff;
+  border-width: 6px;
+  animation-delay: 0.16s;
+}
+@keyframes g-vs-ring {
+  0% { transform: scale(0.2); opacity: 1; }
+  100% { transform: scale(7); opacity: 0; }
+}
+.g-vs-spark {
+  position: absolute;
+  left: 50%;
+  top: var(--vs-y);
+  width: 46px;
+  height: 7px;
+  margin: -3px 0 0 -23px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff 40%, #ffd426);
+  transform: rotate(var(--a)) translateX(30px);
+  animation: g-vs-spark 0.55s ease-out both;
+}
+@keyframes g-vs-spark {
+  0% { transform: rotate(var(--a)) translateX(30px) scaleX(0.4); opacity: 1; }
+  100% { transform: rotate(var(--a)) translateX(var(--d)) scaleX(1.4); opacity: 0; }
+}

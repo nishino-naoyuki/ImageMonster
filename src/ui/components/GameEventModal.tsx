@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { campCandidates, lectureCandidates, resolveGameEvent, strayMonster, CAMP_COST, type GameEvent, type GameEventChoice } from '../../app/gameEvents.ts';
 import type { Snap } from '../../core/game/dayProcessor.ts';
 import { STAT_NAMES } from '../../core/game/rules.ts';
@@ -6,6 +6,7 @@ import type { MonsterEntity } from '../../core/types/monster.ts';
 import type { AppMasters } from '../masterLoader.ts';
 import { GoodsIcon, Portrait, fmtMil } from './GameUi.tsx';
 import '../styles/game-event.css';
+import { playSe } from '../sound.ts';
 
 /** 挿絵の下中央にモンスターを重ねるイベント（docs/design/18 の★） */
 const STAR_EVENTS = new Set(['G01', 'S01', 'S02', 'S04', 'S09', 'R01', 'M02', 'M08', 'T05']);
@@ -57,6 +58,8 @@ export function GameEventModal(props: { snapshot: Snap; masters: AppMasters; eve
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ snapshot: Snap; message: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  // イベントが始まったら通知のチャイム（2026-12-18「イベント開始」）
+  useEffect(() => playSe('event'), [ev.key]);
 
   const stray = useMemo(() => (ev.id === 'R01' ? strayMonster(s, masters).monster : null), [ev.key]);
   // ★のイベント（挿絵の下中央を空けてある）は、決まった子がいなければ現役の先頭の子を重ねる
