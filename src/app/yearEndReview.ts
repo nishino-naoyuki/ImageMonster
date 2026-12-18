@@ -1,12 +1,14 @@
 /**
- * 12月の「年末の処遇」（DEC-20261212-51）。
- * 12月に入ると、ホームで1回、現役ごとに「続ける・引退（繁殖牧場へ）・売却」を、幼年ごとに「育てる・売却」を決める画面が出る。
- * 画面には、来年の現役の枠と、1歳になる幼年が現役になれるか（枠待ちになるか）をその場で計算して出す。
+ * 「年末の処遇」（DEC-20261212-51、出す時期は DEC-20261218-16 で変更）。
+ * 12月第5週（最終週）が終わった後（翌年1月第1週の朝）に、ホームで1回、現役ごとに「続ける・引退（繁殖牧場へ）・売却」を、
+ * 幼年ごとに「育てる・売却」を決める画面が出る。
+ * 画面には、今年の現役の枠と、1歳になった幼年が現役になれるか（枠待ちになるか）をその場で計算して出す。
+ * 決めると、引退・売却で空いた枠に1歳の幼年（年上から）がすぐ現役になる（DEC-20261218-16）。
  * 12月の幼年売却イベント（DEC-20261212-42）はこの画面にまとめた（幼年の売却もここで選べる）。
- * 「あとで決める」で閉じても、12月のあいだは詳細画面から引退・売却ができる。
+ * 「あとで決める」で閉じても、1月第1週のあいだは詳細画面から引退・売却ができる。
  */
-import { isRetirementMonth } from '../core/game/breedingCycle.ts';
-import type { Snap } from '../core/game/dayProcessor.ts';
+import { isYearEndReviewWeek } from '../core/game/breedingCycle.ts';
+import { promoteGrownJuveniles, type Snap } from '../core/game/dayProcessor.ts';
 import { salePrice } from '../core/game/economy.ts';
 import { breedingCapacity, breedingCount, retireMonster, sellMonster } from '../core/game/roster.ts';
 import { activeCapacity, competitionStartDay } from '../core/game/rules.ts';
@@ -25,10 +27,15 @@ export function yearEndJuveniles(s: Snap): MonsterEntity[] {
   return s.monsters.filter((m) => m.lifeStage === 0).sort((a, b) => a.birthDay - b.birthDay);
 }
 
+/** 処遇を決める年（終わったばかりの年）。1月第1週に出すので、暦の年の1つ前 */
+export function yearEndReviewYearOf(day: number): number {
+  return dayToCalendarDate(day).year - 1;
+}
+
 export function needsYearEndReview(s: Snap): boolean {
   const day = s.meta.currentDay;
-  if (!isRetirementMonth(day)) return false;
-  if (s.progress.yearEndReviewYear === dayToCalendarDate(day).year) return false;
+  if (!isYearEndReviewWeek(day)) return false;
+  if ((s.progress.yearEndReviewYear ?? 0) >= yearEndReviewYearOf(day)) return false;
   return yearEndActives(s).length + yearEndJuveniles(s).length > 0;
 }
 
@@ -61,7 +68,7 @@ export function priceOf(s: Snap, m: MonsterEntity, species: SpeciesDef[]): numbe
   return salePrice(m, s.progress.careers[m.monsterId], species, s.meta.currentDay);
 }
 
-/** 選んだ処遇で、来年の枠がどうなるかを計算する（1歳になった順に空いた枠へ入る） */
+/** 選んだ処遇で、今年の現役の枠がどうなるかを計算する（年上から空いた枠へ入る） */
 export function forecastYearEnd(s: Snap, choices: YearEndChoices, species: SpeciesDef[]): YearEndForecast {
   const capacity = activeCapacity(s.facilities.nurseryLv);
   const actives = yearEndActives(s);
@@ -92,11 +99,11 @@ export function forecastYearEnd(s: Snap, choices: YearEndChoices, species: Speci
 
 export type YearEndResult = { ok: true; snapshot: Snap; message: string } | { ok: false; error: string };
 
-/** 決めた処遇を実行する（choices が空なら全員そのまま）。その年はもう出さない */
+/** 決めた処遇を実行する（choices が空なら全員そのまま）。空いた枠には1歳の幼年がすぐ入る。その年はもう出さない */
 export function applyYearEnd(s: Snap, choices: YearEndChoices, species: SpeciesDef[], districtIds: string[]): YearEndResult {
   const f = forecastYearEnd(s, choices, species);
   if (f.error) return { ok: false, error: f.error };
-  const year = dayToCalendarDate(s.meta.currentDay).year;
+  const year = yearEndReviewYearOf(s.meta.currentDay);
   let next = s;
   const lines: string[] = [];
   let total = 0;
@@ -119,15 +126,22 @@ export function applyYearEnd(s: Snap, choices: YearEndChoices, species: SpeciesD
     }
   }
   next = { ...next, progress: { ...next.progress, yearEndReviewYear: year, juvenileSaleYear: year } };
+  // 引退・売却で空いた枠に、1歳（数え年）になった幼年をすぐ入れる（次の朝まで待たせない、DEC-20261218-16）
+  const grown = promoteGrownJuveniles(next, next.meta.currentDay);
+  next = grown.snapshot;
+  for (const e of grown.events) {
+    const m = /^(.+) が1歳になり、現役になりました/.exec(e);
+    if (m) lines.push(`${m[1]} が現役に`);
+  }
   const message =
     lines.length === 0
-      ? '全員このまま来年も続けます'
+      ? '全員このまま今年も続けます'
       : `${lines.join('・')}${total > 0 ? `（売却額 合計 ${total.toLocaleString()} MIL）` : ''}`;
   return { ok: true, snapshot: next, message };
 }
 
-/** 「あとで決める」：今年はもう出さない（12月のあいだは詳細画面から引退・売却できる） */
+/** 「あとで決める」：今年はもう出さない（1月第1週のあいだは詳細画面から引退・売却できる） */
 export function postponeYearEnd(s: Snap): Snap {
-  const year = dayToCalendarDate(s.meta.currentDay).year;
+  const year = yearEndReviewYearOf(s.meta.currentDay);
   return { ...s, progress: { ...s.progress, yearEndReviewYear: year, juvenileSaleYear: year } };
 }

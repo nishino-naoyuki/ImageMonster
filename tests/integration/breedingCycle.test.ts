@@ -17,7 +17,7 @@ import type { Bracket } from '../../src/core/game/tournament.ts';
 import { LocalDayAdvanceAuthority } from '../../src/infra/authorities/localAuthorities.ts';
 import { applyDebugEdit, debugEditOf } from '../../src/app/debugEdit.ts';
 import { scoreToRank, statRank } from '../../src/core/game/rules.ts';
-import { BIRTH_DAY_IN_YEAR, dueDayFor, isBreedingSeason, isCpuRetireDay, isRetirementMonth } from '../../src/core/game/breedingCycle.ts';
+import { BIRTH_DAY_IN_YEAR, dueDayFor, isBreedingSeason, isCpuRetireDay, isRetirementMonth, isRetirementPeriod } from '../../src/core/game/breedingCycle.ts';
 import { cpuDailyStep, isCpuActive, isCpuRetireEligible } from '../../src/core/game/cpuWorld.ts';
 import { ensureProgress, processBirths, processDay, startNewDay, type GameMasters, type Snap } from '../../src/core/game/dayProcessor.ts';
 import { Mulberry32Rng } from '../../src/core/rng/seededRng.ts';
@@ -317,14 +317,16 @@ describe('現役の枠（DEC-20261212-50）', () => {
   }, 60000);
 });
 
-describe('年末の処遇（DEC-20261212-51）', () => {
-  it('12月に1回出る。続ける・引退・売却を選ぶと、来年1歳の幼年が枠に入るかが分かる', async () => {
+describe('年末の処遇（DEC-20261212-51・DEC-20261218-16）', () => {
+  it('12月第5週が終わった後（1月第1週）に1回出る。続ける・引退・売却を選ぶと、1歳の幼年が枠に入るかが分かる', async () => {
     const s0 = await newWorld();
     const cands = damOfferCandidates({ ...s0, meta: { ...s0.meta, currentDay: 84 } }, photoMasters);
-    const dec = 45 * 7 + 1;
+    const dec = 350; // 2年目の1月第1週の1日目（1年目の12月第5週が終わった後）
     const mk = (id: string, stage: 0 | 1, birthDay: number) => ({ ...cands[0]!.monster, monsterId: id, name: id, lifeStage: stage, birthDay });
     const s: Snap = { ...s0, meta: { ...s0.meta, currentDay: dec }, monsters: [mk('A', 1, dec - 800), mk('B', 1, dec - 700), mk('J1', 0, dec - 230), mk('J2', 0, dec - 220)] };
-    expect(needsYearEndReview({ ...s, meta: { ...s.meta, currentDay: 44 * 7 } })).toBe(false); // 11月
+    expect(needsYearEndReview({ ...s, meta: { ...s.meta, currentDay: 45 * 7 + 1 } })).toBe(false); // 12月にはまだ出ない
+    expect(needsYearEndReview({ ...s, meta: { ...s.meta, currentDay: 349 } })).toBe(false); // 12月第5週の最後の日
+    expect(needsYearEndReview({ ...s, meta: { ...s.meta, currentDay: 357 } })).toBe(false); // 1月第2週
     expect(needsYearEndReview(s)).toBe(true);
     const keepAll = forecastYearEnd(s, {}, masters.species);
     expect(keepAll.capacity).toBe(2);
@@ -338,7 +340,7 @@ describe('年末の処遇（DEC-20261212-51）', () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     const st = Object.fromEntries(r.snapshot.monsters.map((m) => [m.monsterId, m.lifeStage]));
-    expect(st).toEqual({ A: 2, B: 1, J1: 0 });
+    expect(st).toEqual({ A: 2, B: 1, J1: 1 }); // 引退で空いた枠に1歳の J1 がすぐ入る
     expect(r.snapshot.progress.cpu.some((c) => c.id === 'J2')).toBe(true);
     expect(needsYearEndReview(r.snapshot)).toBe(false);
     expect(needsJuvenileSale(r.snapshot)).toBe(false); // 幼年の売却はこの画面にまとめた
@@ -348,13 +350,53 @@ describe('年末の処遇（DEC-20261212-51）', () => {
   it('繁殖牧場の空きより多くは引退できない', async () => {
     const s0 = await newWorld();
     const cands = damOfferCandidates({ ...s0, meta: { ...s0.meta, currentDay: 84 } }, photoMasters);
-    const dec = 45 * 7 + 1;
+    const dec = 350;
     const mk = (id: string, stage: 1 | 2) => ({ ...cands[0]!.monster, monsterId: id, name: id, lifeStage: stage, birthDay: dec - 800 });
     const s: Snap = { ...s0, meta: { ...s0.meta, currentDay: dec }, monsters: [mk('A', 1), mk('B', 1), mk('C', 2), mk('D', 2), mk('E', 2)] };
     const f = forecastYearEnd(s, { A: 'retire', B: 'retire' }, masters.species);
     expect(f.breedingFree).toBe(0); // 繁殖繋養 Lv1 は1体まで
     expect(f.error).not.toBeNull();
     expect(applyYearEnd(s, { A: 'retire', B: 'retire' }, masters.species, []).ok).toBe(false);
+  });
+
+  it('週を進めて12月を終えると処遇が出て、繁殖に上げた子は年が明けても繁殖牧場のまま、1歳の幼年が現役になる（2026-12-18 不具合の再現）', async () => {
+    const db = new ImamonDatabase(`imamon_yearend_${Date.now()}_${Math.random().toString(36).slice(2)}`);
+    const world = await startNewGame({ db, regions, input: { playerName: 'ナオ', centerName: 'イマモン牧場', districtId: 'D13' }, seed: 11 });
+    const s0 = ensureProgress(world, masters);
+    const cands = damOfferCandidates({ ...s0, meta: { ...s0.meta, currentDay: 84 } }, photoMasters);
+    const mk = (id: string, stage: 0 | 1, birthDay: number) => ({ ...cands[0]!.monster, monsterId: id, name: id, lifeStage: stage, birthDay, lifespanDays: 350 * 10, fatigue: 0 });
+    // 現役2体（枠いっぱい）と、1年目の3月に生まれた幼年 J（2年目の1月1日に数え年1歳）
+    let s: Snap = { ...s0, meta: { ...s0.meta, currentDay: 44 * 7 }, monsters: [mk('A', 1, -300), mk('B', 1, -300), mk('J', 0, 77)] };
+    const dayAuthority = new LocalDayAdvanceAuthority();
+    const ids = regions.regions.flatMap((r) => r.districts.map((d) => d.id));
+    let guard = 0;
+    while (s.meta.currentDay < 350 && guard++ < 10) {
+      expect(needsYearEndReview(s)).toBe(false); // 12月のあいだは出ない
+      s = (await advanceWeekAndSave({ db, snapshot: s, dayAuthority, calendar, masters })).snapshot as Snap;
+    }
+    expect(s.meta.currentDay).toBe(350); // 12月第5週が終わって2年目の1月第1週
+    expect(needsYearEndReview(s)).toBe(true);
+    expect(s.monsters.find((m) => m.monsterId === 'J')!.lifeStage).toBe(0); // 枠がいっぱいで待ち
+    const r = applyYearEnd(s, { A: 'retire' }, masters.species, ids);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.message).toContain('J が現役に');
+    s = r.snapshot;
+    const stage = () => Object.fromEntries(s.monsters.map((m) => [m.monsterId, m.lifeStage]));
+    expect(stage()).toEqual({ A: 2, B: 1, J: 1 });
+    expect(needsYearEndReview(s)).toBe(false);
+    for (let i = 0; i < 2; i++) s = (await advanceWeekAndSave({ db, snapshot: s, dayAuthority, calendar, masters })).snapshot as Snap;
+    expect(stage()).toEqual({ A: 2, B: 1, J: 1 });
+    expect(needsYearEndReview(s)).toBe(false);
+  }, 60000);
+
+  it('引退できるのは12月と、処遇を決める1月第1週だけ', () => {
+    expect(isRetirementPeriod(45 * 7 + 1)).toBe(true);
+    expect(isRetirementPeriod(350)).toBe(true);
+    expect(isRetirementPeriod(356)).toBe(true);
+    expect(isRetirementPeriod(357)).toBe(false);
+    expect(isRetirementPeriod(0)).toBe(false); // 1年目の1月（前の12月が無い）
+    expect(isRetirementPeriod(44 * 7)).toBe(false);
   });
 });
 

@@ -62,6 +62,19 @@ export function isRetirementMonth(day: number): boolean {
   return dayToCalendarDate(day).month === RETIRE_MONTH;
 }
 
+/**
+ * 年末の処遇を決める週（DEC-20261218-16）：12月第5週（最終週）が終わった後＝翌年1月第1週。
+ * 1年目は1〜3月が無く、前の12月も無いので、2年目から。
+ */
+export function isYearEndReviewWeek(day: number): boolean {
+  return day >= DAYS_PER_YEAR && dayToCalendarDate(day).weekOfYear === 1;
+}
+
+/** 引退できる時期：12月と、年末の処遇を決める1月第1週（DEC-20261212-39・DEC-20261218-16） */
+export function isRetirementPeriod(day: number): boolean {
+  return isRetirementMonth(day) || isYearEndReviewWeek(day);
+}
+
 export function isCpuRetireDay(day: number): boolean {
   return dayInYear(day) === CPU_RETIRE_DAY_IN_YEAR;
 }

@@ -20,8 +20,7 @@ import { toMonsterPublicView } from '../../core/types/monster.ts';
 import type { WorldSnapshot } from '../../core/types/world.ts';
 import { analyzePhotoBlobAndDiscard } from '../../infra/photo/browserPhotoAnalyzer.ts';
 import { MonsterCanvas } from '../components/MonsterCanvas.tsx';
-import { SpecialVideo } from '../components/SpecialVideo.tsx';
-import { birthVideoKey, type SpecialVideoKey } from '../specialVideo.ts';
+import { birthVideoKey } from '../specialVideo.ts';
 import { birthSe, playSe } from '../sound.ts';
 import type { AppMasters } from '../masterLoader.ts';
 import '../styles/s03.css';
@@ -165,9 +164,6 @@ export function PhotoBirthScreen(props: {
   const [tease, setTease] = useState(0);
   const [flash, setFlash] = useState(false);
   const [rare, setRare] = useState(false);
-  /** 誕生の特殊演出動画（docs/design/24、2026-12-14 に写真誕生にも追加）。再生中だけ値が入る */
-  const [video, setVideo] = useState<SpecialVideoKey | null>(null);
-  const videoDoneRef = useRef<(() => void) | null>(null);
   const [candidate, setCandidate] = useState<PhotoBirthCandidate | null>(null);
   const [name, setName] = useState('');
   const [nameSeed, setNameSeed] = useState(() => (Date.now() >>> 0) || 1);
@@ -228,12 +224,7 @@ export function PhotoBirthScreen(props: {
       if (!(await onSpendCoin())) throw new Error('写真コインが足りません');
       const wait = ANALYZE_MIN_MS - (Date.now() - started);
       if (wait > 0) await sleep(wait);
-      // 誕生の動画（交配の誕生と同じもの。期待度で動画が変わり、レアはスター）。タップで飛ばせる
-      await new Promise<void>((resolve) => {
-        videoDoneRef.current = resolve;
-        setVideo(isRare ? 'birth_star' : birthVideoKey(c.monster, masters.species));
-      });
-      setVideo(null);
+      // 写真からの誕生では誕生の動画を流さない（2026-12-18 ユーザー指示「写真からモンスターが生まれる場合は動画不要」）。交配の誕生（BirthScene）は動画のまま
       // ここまでは通常もレアも同じ見え方。ヒビが入る段階から分かれる
       setRare(isRare);
       setPhase('cracking');
@@ -573,16 +564,6 @@ export function PhotoBirthScreen(props: {
       )}
 
       {flash && <div class={`s04-flash ${rare ? 'is-rare' : ''}`} aria-hidden="true" />}
-      {video && (
-        <SpecialVideo
-          videoKey={video}
-          onDone={() => {
-            const done = videoDoneRef.current;
-            videoDoneRef.current = null;
-            done?.();
-          }}
-        />
-      )}
       {rare && phase === 'born' && (
         <div class="s04-rare-banner" role="status">
           <span>RARE!</span>

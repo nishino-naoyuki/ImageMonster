@@ -3,7 +3,7 @@
  * 1歳選抜（§1.21・§1.48）：満1歳の幼年は空きがあれば現役にでき、残りは売却できる。
  * 引退：現役 → 繁殖牧場（繋養枠 BREEDING_SLOTS 以内）。12月だけ引退できる（DEC-20261212-39）。売却：CPU のトレセンへ移籍（§1.49）。
  */
-import { isRetirementMonth } from './breedingCycle.ts';
+import { isRetirementPeriod } from './breedingCycle.ts';
 import type { SpeciesDef } from '../types/master.ts';
 import type { MonsterEntity } from '../types/monster.ts';
 import { removePlayerMonster, type Snap } from './dayProcessor.ts';
@@ -46,7 +46,7 @@ export function promoteToActive(s: Snap, monsterId: string): RosterResult {
 
 export function canRetire(s: Snap, m: MonsterEntity): string | null {
   if (m.lifeStage !== 1) return '現役の個体だけが引退できます';
-  if (!isRetirementMonth(s.meta.currentDay)) return '引退できるのは12月だけです';
+  if (!isRetirementPeriod(s.meta.currentDay)) return '引退できるのは12月と、年末の処遇を決める1月第1週だけです';
   if (breedingCount(s) >= breedingCapacity(s)) return '繁殖牧場の枠がいっぱいです（経営 → 施設で繁殖繋養を強化できます）';
   return null;
 }

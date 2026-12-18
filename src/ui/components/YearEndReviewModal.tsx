@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'preact/hooks';
-import { applyYearEnd, forecastYearEnd, postponeYearEnd, priceOf, yearEndActives, yearEndJuveniles, type YearEndChoices } from '../../app/yearEndReview.ts';
+import { applyYearEnd, forecastYearEnd, postponeYearEnd, priceOf, yearEndActives, yearEndJuveniles, yearEndReviewYearOf, type YearEndChoices } from '../../app/yearEndReview.ts';
 import type { Snap } from '../../core/game/dayProcessor.ts';
 import { DAYS_PER_YEAR } from '../../core/game/rules.ts';
 import { dayToCalendarDate } from '../../core/types/world.ts';
@@ -7,8 +7,9 @@ import type { AppMasters } from '../masterLoader.ts';
 import { Modal, Portrait, ageText, fmtMil, sexMark, speciesName } from './GameUi.tsx';
 
 /**
- * 12月の「年末の処遇」（DEC-20261212-51）。現役ごとに 続ける／引退（繁殖牧場へ）／売却、幼年ごとに 育てる／売却 を選ぶ。
- * 右側に来年の現役の枠と、1歳になる幼年が現役になれるか（枠待ちか）を、選んだ内容でその場に出す。
+ * 「年末の処遇」（DEC-20261212-51）。12月第5週が終わった後（1月第1週の朝）に出す（DEC-20261218-16）。
+ * 現役ごとに 続ける／引退（繁殖牧場へ）／売却、幼年ごとに 育てる／売却 を選ぶ。
+ * 右側に今年の現役の枠と、1歳になった幼年が現役になれるか（枠待ちか）を、選んだ内容でその場に出す。
  */
 const ACTIVE_OPTS: [string, string][] = [
   ['keep', '続ける'],
@@ -35,7 +36,7 @@ function ChoiceButtons(props: { opts: [string, string][]; value: string; onChang
 export function YearEndReviewModal(props: { snapshot: Snap; masters: AppMasters; onDone: (next: Snap, message: string) => Promise<void> }) {
   const { snapshot: s, masters } = props;
   const today = s.meta.currentDay;
-  const year = dayToCalendarDate(today).year;
+  const year = yearEndReviewYearOf(today);
   const actives = useMemo(() => yearEndActives(s), [s]);
   const juveniles = useMemo(() => yearEndJuveniles(s), [s]);
   const districtIds = useMemo(() => masters.regions.regions.flatMap((r) => r.districts.map((d) => d.id)), [masters.regions]);
@@ -62,7 +63,7 @@ export function YearEndReviewModal(props: { snapshot: Snap; masters: AppMasters;
   const later = async () => {
     if (busy) return;
     setBusy(true);
-    await props.onDone(postponeYearEnd(s), '年末の処遇はあとで決めます（12月のあいだは詳細画面から引退・売却できます）');
+    await props.onDone(postponeYearEnd(s), '年末の処遇はあとで決めます（1月第1週のあいだは詳細画面から引退・売却できます）');
   };
 
   const lifeLeft = (m: (typeof actives)[number]) => Math.max(0, m.birthDay + m.lifespanDays - today);
@@ -90,7 +91,7 @@ export function YearEndReviewModal(props: { snapshot: Snap; masters: AppMasters;
       }
     >
       <p style={{ lineHeight: 1.6, margin: 0 }}>
-        12月は引退の季節です。現役を来年も続けるか、引退して繁殖牧場に入れるか、売却するかを決めてください。売った子は移籍先の牧場で現役を続けます。
+        12月が終わりました。現役を今年も続けるか、引退して繁殖牧場に入れるか、売却するかを決めてください。引退・売却で空いた枠には、1歳になった幼年がすぐ現役で入ります。売った子は移籍先の牧場で現役を続けます。
       </p>
       <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '440px', overflowY: 'auto' }}>
@@ -137,7 +138,7 @@ export function YearEndReviewModal(props: { snapshot: Snap; masters: AppMasters;
           })}
         </div>
         <div class="g-panel" style={{ width: '250px', lineHeight: 1.7 }}>
-          <b>来年の現役の枠</b>
+          <b>今年の現役の枠</b>
           <div style={{ fontSize: '26px', color: '#ffe066' }}>
             {Math.min(f.capacity, f.keptActives + f.juveniles.filter((j) => j.fits).length)} / {f.capacity}体
           </div>
@@ -145,7 +146,7 @@ export function YearEndReviewModal(props: { snapshot: Snap; masters: AppMasters;
           <div>続ける現役：{f.keptActives}体</div>
           <div>幼年に回せる枠：{f.freeSlots}体</div>
           <div>
-            1歳になる幼年：{f.juveniles.length}体
+            1歳の幼年：{f.juveniles.length}体
             {f.juveniles.length > 0 && (
               <>
                 <br />

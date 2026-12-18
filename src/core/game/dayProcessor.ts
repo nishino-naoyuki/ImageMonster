@@ -627,6 +627,19 @@ export function startNewDay(params: { snapshot: Snap; masters: GameMasters }): {
   s = born.snapshot;
   events.push(...born.events);
   // 幼年は1年間。1歳になったら現役の枠が空いていれば自動で現役になり、大会にエントリーできる（DEC-20261212-41）
+  const grownUp = promoteGrownJuveniles(s, day);
+  s = grownUp.snapshot;
+  events.push(...grownUp.events);
+  return { snapshot: s, events };
+}
+
+/**
+ * 1歳（数え年）になった幼年を、現役の枠が空いているぶんだけ年上から現役にする（DEC-20261212-41・50）。
+ * 毎朝（startNewDay）のほか、年末の処遇で引退・売却して枠が空いたときにもすぐ呼ぶ（DEC-20261218-16）。
+ */
+export function promoteGrownJuveniles(s0: Snap, day: number): { snapshot: Snap; events: string[] } {
+  let s = s0;
+  const events: string[] = [];
   const notified = new Set(s.progress.selectionNotified);
   let activeNow = s.monsters.filter((m) => m.lifeStage === 1).length;
   const grown = s.monsters
