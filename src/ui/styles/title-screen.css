@@ -51,7 +51,7 @@
   top: 16px;
   right: 24px;
   z-index: 4;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 900;
   letter-spacing: 0.03em;
   color: #ffffff;
@@ -308,7 +308,7 @@
 }
 
 .title-menu-btn.is-secondary .title-menu-btn-label {
-  font-size: 19px;
+  font-size: 21px;
   letter-spacing: 0.06em;
   text-shadow:
     2px 0 0 #0f1b33,
@@ -334,7 +334,7 @@
   left: 22px;
   bottom: 14px;
   z-index: 4;
-  font-size: 14.5px;
+  font-size: 17px;
   font-weight: 900;
   letter-spacing: 0.02em;
   color: #ffffff;
@@ -397,7 +397,7 @@
 
 .title-modal-title {
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 900;
   letter-spacing: 0.04em;
   color: #ffffff;
@@ -414,7 +414,7 @@
   border: 2.5px solid #0f1b33;
   background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
   color: #0f1b33;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 900;
   box-shadow: 0 2.5px 0 #0f1b33;
   cursor: pointer;
@@ -459,7 +459,7 @@
 .title-empty-lead {
   margin: 2px 0 4px;
   text-align: center;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 800;
   color: #bae6fd;
 }
@@ -490,14 +490,14 @@
   border-radius: 6px;
   background: rgba(15, 27, 51, 0.78);
   border: 1.5px solid rgba(125, 211, 252, 0.4);
-  font-size: 11.5px;
+  font-size: 16px;
   font-weight: 900;
   color: #7dd3fc;
   letter-spacing: 0.05em;
 }
 
 .empty-slot-text {
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 800;
   color: #fef08a;
 }
@@ -525,19 +525,19 @@
   border-radius: 6px;
   background: #0f1b33;
   color: #7dd3fc;
-  font-size: 11.5px;
+  font-size: 16px;
   font-weight: 900;
   letter-spacing: 0.05em;
 }
 
 .save-slot-mil {
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 900;
   color: #fef08a;
 }
 
 .title-save-card-name {
-  font-size: 16.5px;
+  font-size: 19px;
   font-weight: 900;
   color: #ffffff;
   white-space: nowrap;
@@ -546,7 +546,7 @@
 }
 
 .title-save-card-meta {
-  font-size: 12.5px;
+  font-size: 16px;
   font-weight: 700;
   color: #cbd5e1;
 }
@@ -566,7 +566,7 @@
   border: 2.5px solid #0f1b33;
   background: linear-gradient(180deg, #b884f8 0%, #7e22ce 100%);
   color: #ffffff;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 900;
   text-shadow: 0 1.5px 0 #0f1b33;
   box-shadow: 0 3px 0 #0f1b33, inset 0 2px 0 rgba(255, 255, 255, 0.45);
@@ -595,7 +595,7 @@
   border: 2px solid #0f1b33;
   background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
   color: #0f1b33;
-  font-size: 12.5px;
+  font-size: 16px;
   font-weight: 900;
   text-decoration: none;
   box-shadow: 0 2.5px 0 #0f1b33;
@@ -614,7 +614,7 @@
   border: 2.5px solid #0f1b33;
   background: linear-gradient(180deg, #2dd4bf 0%, #0d9488 100%);
   color: #ffffff;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 900;
   text-shadow: 0 1.5px 0 #0f1b33;
   box-shadow: 0 3px 0 #0f1b33, inset 0 2px 0 rgba(255, 255, 255, 0.48);
@@ -647,14 +647,14 @@
 }
 
 .title-option-name {
-  font-size: 14.5px;
+  font-size: 17px;
   font-weight: 900;
   color: #ffffff;
 }
 
 .title-option-desc {
   margin-block-start: 2px;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 600;
   color: #cbd5e1;
 }
@@ -666,7 +666,7 @@
   border: 2px solid #0f1b33;
   background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
   color: #0f1b33;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 900;
 }
 
@@ -701,20 +701,20 @@
   border: 2.5px solid #0f1b33;
   background: linear-gradient(180deg, #fff176 0%, #ff9800 100%);
   color: #0f1b33;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 900;
   box-shadow: 0 2.5px 0 #0f1b33;
 }
 
 .title-help-heading {
-  font-size: 14.5px;
+  font-size: 17px;
   font-weight: 900;
   color: #fef08a;
 }
 
 .title-help-text {
   margin: 4px 0 0;
-  font-size: 12.5px;
+  font-size: 16px;
   line-height: 1.45;
   color: #e2e8f0;
 }
@@ -723,4 +723,37 @@
   .title-menu-btn.is-start::after {
     animation: none;
   }
+}
+
+/* スマホ向けの最小サイズ（2026-12-18 DEC-20261218-13）：押す所は 48px 以上、モーダルは広めに */
+.title-menu-btn.is-secondary {
+  block-size: 56px;
+}
+.title-modal-panel {
+  inline-size: 700px;
+}
+.title-modal-title {
+  font-size: 24px;
+}
+.title-modal-close {
+  inline-size: 48px;
+  block-size: 48px;
+  font-size: 22px;
+}
+.title-continue-btn,
+.title-import-btn {
+  min-block-size: 52px;
+  font-size: 20px;
+}
+.title-mini-btn {
+  min-block-size: 48px;
+  min-inline-size: 72px;
+  font-size: 19px;
+}
+.title-save-card-name {
+  font-size: 22px;
+}
+.title-save-card-meta,
+.save-slot-mil {
+  font-size: 19px;
 }

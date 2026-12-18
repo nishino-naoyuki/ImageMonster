@@ -17,7 +17,7 @@
 }
 .sl-hint {
   margin-left: auto;
-  font-size: 20px;
+  font-size: 22px;
   color: #c9d6f2;
 }
 .sl-grid {
@@ -84,7 +84,7 @@
 .sl-ult,
 .sl-on {
   font-style: normal;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 900;
   padding: 2px 8px;
   border-radius: 8px;
@@ -102,15 +102,15 @@
 .sl-stats {
   display: flex;
   gap: 14px;
-  font-size: 20px;
+  font-size: 22px;
   color: #c9d6f2;
 }
 .sl-effect {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 900;
 }
 .sl-desc {
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1.35;
   color: #dfe7fb;
   flex: 1;
@@ -126,7 +126,7 @@
 .sl-diff {
   display: flex;
   flex-direction: column;
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1.2;
 }
 .sl-stars {
@@ -150,7 +150,7 @@
   color: #0f1b33;
 }
 .sl-chance small {
-  font-size: 18px;
+  font-size: 20px;
 }
 .sl-chance.is-high {
   background: #6fe08a;
@@ -179,7 +179,7 @@
   color: #c9d6f2;
 }
 .sl-note {
-  font-size: 20px;
+  font-size: 22px;
   color: #c9d6f2;
   line-height: 1.4;
 }
@@ -196,6 +196,6 @@
   text-align: left;
 }
 .g-btn.sl-open small {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
 }

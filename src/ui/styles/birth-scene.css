@@ -173,7 +173,7 @@
   border: 3px solid var(--bs-color);
   box-shadow: 0 0 24px color-mix(in srgb, var(--bs-color) 60%, transparent);
   text-align: center;
-  font-size: 17px;
+  font-size: 20px;
   line-height: 1.6;
   opacity: 0;
   animation: bs-info 0.6s 3.2s ease-out forwards;
@@ -207,7 +207,7 @@
   border-radius: 28px;
   border: none;
   font-family: inherit;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 900;
   color: #3b1d00;
   background: linear-gradient(#fff3a0, #ffb300);
@@ -215,7 +215,7 @@
   cursor: pointer;
   animation: bs-info 0.4s ease-out both;
 }
-.bs-count { position: absolute; left: 30px; top: 24px; font-size: 18px; opacity: 0.8; }
+.bs-count { position: absolute; left: 30px; top: 24px; font-size: 20px; opacity: 0.8; }
 
 /* 2026-12-14：誕生動画（docs/design/24）のあと。タマゴ・光の柱は動画で見せたので出さず、
    白い閃光から始めて、ほかの演出は 2.15 秒前へずらす（BirthScene.tsx の AFTER_VIDEO_SHIFT_S と同じ） */

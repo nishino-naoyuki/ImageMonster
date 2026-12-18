@@ -17,7 +17,7 @@ import type { AppMasters } from '../masterLoader.ts';
  * 特殊演出動画（docs/design/24）を1本ずつ再生して確かめられる（2026-12-14）。
  * バトルのカウンター演出（スロー・アップ）を試合をせずに確かめられる（2026-12-15）。
  */
-const numStyle = { width: '78px', height: '28px', fontFamily: 'inherit', fontSize: '14px', borderRadius: '6px', padding: '0 4px' };
+const numStyle = { width: '78px', height: '28px', fontFamily: 'inherit', fontSize: '17px', borderRadius: '6px', padding: '0 4px' };
 
 function Num(props: { value: number; onChange: (v: number) => void; step?: number }) {
   return (
@@ -80,7 +80,7 @@ export function DebugPanel(props: { snapshot: Snap; masters: AppMasters | null; 
         </>
       }
     >
-      <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap', fontSize: '14px' }}>
+      <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap', fontSize: '17px' }}>
         <label>
           所持金 <Num value={edit.playerMil} step={1000} onChange={(v) => setEdit({ ...edit, playerMil: v })} /> MIL
         </label>
@@ -92,7 +92,7 @@ export function DebugPanel(props: { snapshot: Snap; masters: AppMasters | null; 
           <span class="g-muted">（{d.month}月・先へ進めるだけ。飛ばした間の処理はしない）</span>
         </label>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '14px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '17px' }}>
         <b style={{ color: '#ffe066' }}>イベントを今すぐ出す（ホーム画面で出ます。時期・条件は無視。上の書きかえは保存されません）</b>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
           {GAME_EVENT_LIST.map((e) => {
@@ -116,7 +116,7 @@ export function DebugPanel(props: { snapshot: Snap; masters: AppMasters | null; 
           })}
         </div>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '14px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '17px' }}>
         <b style={{ color: '#ffe066' }}>特殊演出動画を見る（タップでスキップ・終わるとこの画面に戻ります。セーブは変わりません）</b>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
           {SPECIAL_VIDEO_LIST.map((v) => (
@@ -126,7 +126,7 @@ export function DebugPanel(props: { snapshot: Snap; masters: AppMasters | null; 
           ))}
         </div>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '14px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '17px' }}>
         <b style={{ color: '#ffe066' }}>バトル演出を見る（試合はしません。セーブは変わりません）</b>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
           <button type="button" class="g-btn is-small" style={{ minHeight: '44px', color: '#0f1b33' }} disabled={!props.masters} onClick={() => setFxPreview(true)}>
@@ -137,7 +137,7 @@ export function DebugPanel(props: { snapshot: Snap; masters: AppMasters | null; 
       {edit.monsters.length === 0 ? (
         <div class="g-muted">自牧場にモンスターがいません</div>
       ) : (
-        <div style={{ display: 'flex', gap: '12px', fontSize: '14px', maxHeight: '420px' }}>
+        <div style={{ display: 'flex', gap: '12px', fontSize: '17px', maxHeight: '420px' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', width: '180px', overflowY: 'auto' }}>
             {edit.monsters.map((x, i) => (
               <button key={x.monsterId} type="button" class={`g-monster-item ${i === sel ? 'is-active' : ''}`} onClick={() => setSel(i)}>

@@ -264,7 +264,7 @@ export function BattleScreen(props: {
             ) : (
               <>
                 <h3>次の試合</h3>
-                <div style={{ fontSize: '18px' }}>
+                <div style={{ fontSize: '20px' }}>
                   {b.entrants[current!.a!]!.name} vs {b.entrants[current!.b!]!.name}
                 </div>
                 <div class="g-muted">{me?.name} の試合です。監督として指示を出しましょう。</div>
@@ -857,7 +857,7 @@ function FightView(props: { snapshot: Snap; masters: AppMasters; bracket: Bracke
           </>
         ) : (
           <>
-            <span class="g-chip" style={{ fontSize: '20px', height: '50px' }}>
+            <span class="g-chip" style={{ fontSize: '22px', height: '50px' }}>
               {result && result.winner === playerSide ? '勝利！' : '敗北…'}（{result?.reason}）
             </span>
             <button type="button" class="g-btn is-primary is-big" onClick={close}>

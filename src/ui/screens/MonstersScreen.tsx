@@ -106,7 +106,7 @@ export function MonstersScreen(props: { snapshot: Snap; masters: AppMasters; onB
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0 }}>
                   <div class="ml-name">
-                    <span class={`g-stage-badge is-${m.lifeStage}`} style={{ fontSize: '18px' }}>
+                    <span class={`g-stage-badge is-${m.lifeStage}`} style={{ fontSize: '20px' }}>
                       {STAGE_LABEL[m.lifeStage]}
                     </span>
                     {m.name} {sexMark(m.sex)}

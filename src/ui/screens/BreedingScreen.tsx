@@ -83,7 +83,7 @@ export function BreedingScreen(props: { snapshot: Snap; masters: AppMasters; onB
       {m ? <Portrait monster={m} masters={masters} size={110} /> : <div style={{ width: '110px', height: '110px' }} />}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
         <span class="g-muted">{label}</span>
-        <span style={{ fontSize: '20px' }}>{m ? `${m.name} ${sexMark(m.sex)}` : '未選択'}</span>
+        <span style={{ fontSize: '22px' }}>{m ? `${m.name} ${sexMark(m.sex)}` : '未選択'}</span>
         {m && (
           <span class="g-muted">
             {speciesName(masters, m.speciesId)}・{ageText(today, m.birthDay)}・体質 {CONSTITUTION_LABEL[m.constitution]}
@@ -105,7 +105,7 @@ export function BreedingScreen(props: { snapshot: Snap; masters: AppMasters; onB
           <button type="button" class="g-btn" disabled={!sire && !dam} onClick={() => setShowParents(true)}>
             父と母をくわしく見る（成績・血統）
           </button>
-          <div class="g-panel" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '15px' }}>
+          <div class="g-panel" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '18px' }}>
             <div>
               <h3>ニックス（血統の相性）</h3>
               {preview ? NICKS_LABEL[preview.nicks.category] ?? '―' : '―'}
@@ -130,7 +130,7 @@ export function BreedingScreen(props: { snapshot: Snap; masters: AppMasters; onB
             </div>
           </div>
           <div class="g-panel" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '18px' }}>
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '20px' }}>
               {seasonNote && <div class="g-warn">{seasonNote}</div>}
               {sire && sire.fee > s.meta.playerMil && <div class="g-warn">お金が足りません（配合料 {fmtMil(sire.fee)}・所持金 {fmtMil(s.meta.playerMil)}）</div>}
               {pregnancies.map((p) => (
@@ -151,7 +151,7 @@ export function BreedingScreen(props: { snapshot: Snap; masters: AppMasters; onB
               placeholder="子の名前（空なら種族名）"
               value={childName}
               onInput={(e) => setChildName((e.target as HTMLInputElement).value)}
-              style={{ flex: 1, height: '48px', fontSize: '17px', fontFamily: 'inherit', borderRadius: '12px', padding: '0 12px' }}
+              style={{ flex: 1, height: '48px', fontSize: '20px', fontFamily: 'inherit', borderRadius: '12px', padding: '0 12px' }}
             />
             <button
               type="button"
@@ -226,7 +226,7 @@ function ParentCard(props: { snapshot: Snap; masters: AppMasters; label: string;
     return (
       <div class="g-panel g-parent-card">
         <span class="g-muted">{props.label}</span>
-        <div style={{ fontSize: '18px' }}>未選択</div>
+        <div style={{ fontSize: '20px' }}>未選択</div>
       </div>
     );
   }
@@ -242,7 +242,7 @@ function ParentCard(props: { snapshot: Snap; masters: AppMasters; label: string;
       <span class="g-muted">{props.label}</span>
       <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
         <Portrait monster={m} masters={masters} size={170} />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '14px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '17px' }}>
           <b style={{ fontSize: '22px' }}>
             {m.name} {sexMark(m.sex)}
           </b>
@@ -253,7 +253,7 @@ function ParentCard(props: { snapshot: Snap; masters: AppMasters; label: string;
           <span class="g-muted">{props.place}</span>
         </div>
       </div>
-      <div style={{ fontSize: '14px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+      <div style={{ fontSize: '17px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
         <span>
           現役時代：{matches}戦{wins}勝（勝率 {matches > 0 ? Math.round((wins / matches) * 100) : 0}%）
         </span>

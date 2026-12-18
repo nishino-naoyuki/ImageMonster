@@ -63,14 +63,14 @@ export function JuvenileSaleModal(props: { snapshot: Snap; masters: AppMasters; 
               }}
             >
               <Portrait monster={o.monster} masters={masters} size={100} />
-              <b style={{ fontSize: '17px' }}>
+              <b style={{ fontSize: '20px' }}>
                 {on ? '✔ ' : ''}
                 {o.monster.name} {sexMark(o.monster.sex)}
               </b>
               <span class="g-muted">
                 {speciesName(masters, o.monster.speciesId)}・{ageText(today, o.monster.birthDay)}・体質 {CONSTITUTION_LABEL[o.monster.constitution]}
               </span>
-              <span style={{ fontSize: '16px' }}>{fmtMil(o.price)}</span>
+              <span style={{ fontSize: '19px' }}>{fmtMil(o.price)}</span>
             </button>
           );
         })}

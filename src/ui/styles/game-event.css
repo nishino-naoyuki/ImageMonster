@@ -64,13 +64,13 @@
 }
 .ge-text {
   margin: 0 18px;
-  font-size: 17px;
+  font-size: 20px;
   line-height: 1.65;
   white-space: pre-line;
 }
 .ge-mil {
   margin: 0 18px;
-  font-size: 14px;
+  font-size: 17px;
   opacity: 0.75;
 }
 .ge-error {
@@ -79,7 +79,7 @@
   font-weight: 900;
 }
 .ge-note {
-  font-size: 14px;
+  font-size: 17px;
   opacity: 0.85;
 }
 .ge-choices {
@@ -97,7 +97,7 @@
   background: #ffffff;
   color: #0f1b33;
   font-family: inherit;
-  font-size: 19px;
+  font-size: 21px;
   font-weight: 900;
   box-shadow: 0 4px 0 #0f1b33;
   display: flex;
@@ -107,7 +107,7 @@
   gap: 2px;
 }
 .ge-choice small {
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
   color: #b0302a;
 }
@@ -149,7 +149,7 @@
   background: #e9eefb;
   color: #0f1b33;
   font-family: inherit;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 900;
   display: flex;
   flex-direction: column;
@@ -157,7 +157,7 @@
   justify-content: center;
 }
 .ge-chip small {
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 700;
   opacity: 0.75;
 }

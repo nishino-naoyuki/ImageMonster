@@ -103,10 +103,10 @@ export function YearEndReviewModal(props: { snapshot: Snap; masters: AppMasters;
                 <b>
                   {m.name} {sexMark(m.sex)}
                 </b>
-                <div class="g-muted" style={{ fontSize: '13px' }}>
+                <div class="g-muted" style={{ fontSize: '17px' }}>
                   {speciesName(masters, m.speciesId)}・{ageText(today, m.birthDay)}・寿命の残り 約{(lifeLeft(m) / DAYS_PER_YEAR).toFixed(1)}年
                 </div>
-                <div class="g-muted" style={{ fontSize: '13px' }}>
+                <div class="g-muted" style={{ fontSize: '17px' }}>
                   戦績 {s.progress.careers[m.monsterId]?.wins ?? 0}勝／{s.progress.careers[m.monsterId]?.matches ?? 0}戦・売却 {fmtMil(priceOf(s, m, masters.species))}
                 </div>
               </div>
@@ -124,10 +124,10 @@ export function YearEndReviewModal(props: { snapshot: Snap; masters: AppMasters;
                   <b>
                     {m.name} {sexMark(m.sex)}
                   </b>
-                  <div class="g-muted" style={{ fontSize: '13px' }}>
+                  <div class="g-muted" style={{ fontSize: '17px' }}>
                     {speciesName(masters, m.speciesId)}・{ageText(today, m.birthDay)}・売却 {fmtMil(priceOf(s, m, masters.species))}
                   </div>
-                  <div class={st.cls} style={{ fontSize: '13px' }}>
+                  <div class={st.cls} style={{ fontSize: '17px' }}>
                     {st.text}
                   </div>
                 </div>
@@ -141,7 +141,7 @@ export function YearEndReviewModal(props: { snapshot: Snap; masters: AppMasters;
           <div style={{ fontSize: '26px', color: '#ffe066' }}>
             {Math.min(f.capacity, f.keptActives + f.juveniles.filter((j) => j.fits).length)} / {f.capacity}体
           </div>
-          <div class="g-muted" style={{ fontSize: '13px' }}>育成牧場 Lv{s.facilities.nurseryLv}（拡張すると最大4体）</div>
+          <div class="g-muted" style={{ fontSize: '17px' }}>育成牧場 Lv{s.facilities.nurseryLv}（拡張すると最大4体）</div>
           <div>続ける現役：{f.keptActives}体</div>
           <div>幼年に回せる枠：{f.freeSlots}体</div>
           <div>

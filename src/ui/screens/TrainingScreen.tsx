@@ -188,7 +188,7 @@ export function TrainingScreen(props: {
               <div class="g-muted">
                 {speciesName(masters, m.speciesId)}・{ageText(today, m.birthDay)}
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr 40px', alignItems: 'center', gap: '8px', fontSize: '14px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr 40px', alignItems: 'center', gap: '8px', fontSize: '17px' }}>
                 <span>疲労</span>
                 <Bar value={m.fatigue} max={100} kind="fatigue" />
                 <span>{Math.round(m.fatigue)}</span>

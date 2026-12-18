@@ -67,7 +67,7 @@ export function ShopScreen(props: { snapshot: Snap; masters: AppMasters; onBack:
             {actives.length > 1 && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
                 <span class="g-muted">装備する個体</span>
-                <select value={active?.monsterId ?? ''} onChange={(e) => setTargetId((e.target as HTMLSelectElement).value)} style={{ height: '30px', fontFamily: 'inherit', borderRadius: '8px', fontSize: '14px' }}>
+                <select value={active?.monsterId ?? ''} onChange={(e) => setTargetId((e.target as HTMLSelectElement).value)} style={{ height: '30px', fontFamily: 'inherit', borderRadius: '8px', fontSize: '17px' }}>
                   {actives.map((m) => (
                     <option key={m.monsterId} value={m.monsterId}>
                       {m.name}

@@ -80,7 +80,7 @@ export function TournamentRanking(props: { snapshot: Snap; masters: AppMasters }
                     </optgroup>
                   ))}
                 </select>
-                <span class="g-muted" style={{ fontSize: '16px' }}>名前を押すと{listKind === 'juvenile' ? '能力' : '戦績と能力'}を見られます</span>
+                <span class="g-muted" style={{ fontSize: '19px' }}>名前を押すと{listKind === 'juvenile' ? '能力' : '戦績と能力'}を見られます</span>
               </div>
               {listKind === 'juvenile' ? (
                 <>
@@ -162,7 +162,7 @@ export function TournamentRanking(props: { snapshot: Snap; masters: AppMasters }
               ) : c ? (
                 <Portrait monster={{ name: c.name, appearance: cpuAppearance(masters, c.speciesId, c.attrId) }} masters={masters} size={110} />
               ) : null}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '20px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '22px' }}>
                 {goodsIdOf(viewRow.id) && (
                   <span>
                     装備中のグッズ：
@@ -208,7 +208,7 @@ export function TournamentRanking(props: { snapshot: Snap; masters: AppMasters }
               ) : c ? (
                 <Portrait monster={{ name: c.name, appearance: cpuAppearance(masters, c.speciesId, c.attrId) }} masters={masters} size={110} />
               ) : null}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '20px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '22px' }}>
                 <span>
                   {speciesName(masters, speciesId)}・幼年 {ageText(today, birthDay)}・{mine ? `自牧場（${s.playerCenter.name}）` : `${districtName(masters.regions, district)}の牧場`}
                 </span>

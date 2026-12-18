@@ -14,7 +14,7 @@ export function StatsAndSkills(props: { stats: readonly number[]; attrId: number
           技{props.equipped ? '（濃い札が装備中）' : '（覚えている技）'}
         </div>
         <MonsterSkills skillIds={props.skillIds} equipped={props.equipped} />
-        <div style={{ fontSize: '20px' }}>能力の合計 {Math.floor(props.stats.reduce((a, b) => a + b, 0))}</div>
+        <div style={{ fontSize: '22px' }}>能力の合計 {Math.floor(props.stats.reduce((a, b) => a + b, 0))}</div>
       </div>
     </div>
   );

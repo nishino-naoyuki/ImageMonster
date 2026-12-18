@@ -70,12 +70,12 @@ export function DamOfferModal(props: { snapshot: Snap; masters: AppMasters; onDo
             }}
           >
             <Portrait monster={x.monster} masters={masters} size={110} />
-            <b style={{ fontSize: '18px' }}>{x.monster.name} ♀</b>
+            <b style={{ fontSize: '20px' }}>{x.monster.name} ♀</b>
             <span class="g-muted">
               {speciesName(masters, x.monster.speciesId)}・{attrName(masters, x.monster.attrId)}属性・{ageText(today, x.monster.birthDay)}
             </span>
             <span class="g-muted">体質 {CONSTITUTION_LABEL[x.monster.constitution]}</span>
-            <span style={{ fontSize: '17px' }}>{fmtMil(x.price)}</span>
+            <span style={{ fontSize: '20px' }}>{fmtMil(x.price)}</span>
           </button>
         ))}
       </div>

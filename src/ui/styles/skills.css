@@ -11,7 +11,7 @@
   gap: 8px;
 }
 .sk-label {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 900;
   color: #ffe066;
   min-width: 92px;
@@ -21,7 +21,7 @@
 }
 .sk-count {
   margin-left: auto;
-  font-size: 20px;
+  font-size: 22px;
   color: #c9d6f2;
 }
 .g-btn.sk-chip {
@@ -55,7 +55,7 @@
 }
 .sk-head {
   font: inherit;
-  font-size: 20px;
+  font-size: 22px;
   text-decoration: underline dotted;
   font-weight: 900;
   color: #c9d6f2;
@@ -97,7 +97,7 @@
 }
 .sk-name em {
   font-style: normal;
-  font-size: 16px;
+  font-size: 19px;
   padding: 1px 8px;
   border-radius: 999px;
 }
@@ -115,7 +115,7 @@
 }
 .sk-stars {
   color: #ffd426;
-  font-size: 20px;
+  font-size: 22px;
   letter-spacing: -1px;
   white-space: nowrap;
 }
@@ -126,14 +126,14 @@
   line-height: 1.25;
 }
 .sk-effect b {
-  font-size: 20px;
+  font-size: 22px;
 }
 .sk-effect small {
-  font-size: 18px;
+  font-size: 20px;
   color: #c9d6f2;
 }
 .sk-muted {
-  font-size: 19px;
+  font-size: 21px;
   color: #c9d6f2;
   line-height: 1.4;
 }
@@ -178,7 +178,7 @@
   border: 3px solid #0f1b33;
   background: #ffffff;
   color: #0f1b33;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 900;
   white-space: nowrap;
 }
@@ -191,7 +191,7 @@
   height: 28px;
   border-radius: 999px;
   border: 2px solid #0f1b33;
-  font-size: 17px;
+  font-size: 20px;
 }
 .sk-badge.is-ult {
   background: linear-gradient(180deg, #ffe066, #ff9f40);
@@ -200,7 +200,7 @@
   opacity: 0.55;
 }
 .sk-badge small {
-  font-size: 16px;
+  font-size: 19px;
   color: #3d5077;
 }
 
@@ -259,7 +259,7 @@
   flex-wrap: wrap;
 }
 .ml-line {
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1.35;
 }
 .ml-line.is-muted {
@@ -270,7 +270,7 @@
   font-weight: 900;
 }
 .ml-total {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 900;
   text-align: center;
 }
@@ -282,7 +282,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 20px;
+  font-size: 22px;
 }
 .ml-fatigue .g-bar {
   flex: 1;
@@ -386,7 +386,7 @@
 .g-vs-side.has-info .g-vs-district {
   display: inline-block;
   margin: 0 8px;
-  font-size: 18px;
+  font-size: 20px;
 }
 .g-vs-side.has-info .g-vs-rec {
   margin-top: 4px;
@@ -410,7 +410,7 @@
   top: 448px;
   width: 170px;
   transform: translateX(-50%);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 800;
   text-shadow: 0 2px 0 #0f1b33;
 }
@@ -643,4 +643,9 @@
 @keyframes g-vs-spark {
   0% { transform: rotate(var(--a)) translateX(30px) scaleX(0.4); opacity: 1; }
   100% { transform: rotate(var(--a)) translateX(var(--d)) scaleX(1.4); opacity: 0; }
+}
+
+/* 文字を大きくした分、カードの高さを広げる（2026-12-18 DEC-20261218-13。ボタンの中身は行の高さに数えられないことがある） */
+.tr-card {
+  min-height: 132px;
 }

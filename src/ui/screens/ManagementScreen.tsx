@@ -177,7 +177,7 @@ export function ManagementScreen(props: { snapshot: Snap; masters: AppMasters; o
 
           {tab === 'money' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <div style={{ fontSize: '17px' }}>
+              <div style={{ fontSize: '20px' }}>
                 直近1か月：収入 <span class="g-good">{fmtMil(income)}</span>　支出 <span class="g-warn">{fmtMil(-expense)}</span>　差し引き {fmtMil(income + expense)}
               </div>
               <div class="g-muted">毎月はじめに給与・医療施設の維持費を払い、スポンサー収入が入ります。</div>

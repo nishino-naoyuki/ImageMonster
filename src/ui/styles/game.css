@@ -2,6 +2,7 @@
 
 .g-screen {
   position: absolute;
+  font-size: 19px;
   inset: 0;
   overflow: hidden;
   background: radial-gradient(circle at 20% 0%, #24427c 0%, #16264a 55%, #0f1b33 100%);
@@ -27,13 +28,13 @@
   border-bottom: 3px solid #ffd426;
 }
 .g-back {
-  height: 42px;
+  height: 48px;
   padding: 0 16px;
   border-radius: 12px;
   border: 3px solid #ffffff;
   background: #2f4f8f;
   color: #fff;
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 900;
 }
 .g-title {
@@ -43,7 +44,7 @@
   letter-spacing: 0.04em;
 }
 .g-subtitle {
-  font-size: 15px;
+  font-size: 18px;
   color: #b9c8ea;
 }
 .g-head-spacer {
@@ -58,7 +59,7 @@
   border-radius: 999px;
   background: #16264a;
   border: 2px solid #3b5aa0;
-  font-size: 15px;
+  font-size: 18px;
   white-space: nowrap;
 }
 .g-chip.is-mil {
@@ -91,12 +92,12 @@
 }
 .g-panel h3 {
   margin: 0 0 8px;
-  font-size: 17px;
+  font-size: 20px;
   color: #ffe066;
 }
 .g-muted {
   color: #9fb1d8;
-  font-size: 13px;
+  font-size: 18px;
   font-weight: 700;
 }
 .g-warn {
@@ -111,14 +112,14 @@
   gap: 6px;
 }
 .g-tab {
-  height: 40px;
+  min-height: 48px;
   padding: 0 18px;
   border-radius: 12px 12px 0 0;
   border: 3px solid #3b5aa0;
   border-bottom: none;
   background: #0f1b33;
   color: #b9c8ea;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 900;
 }
 .g-tab.is-active {
@@ -128,13 +129,13 @@
 }
 
 .g-btn {
-  min-height: 40px;
+  min-height: 48px;
   padding: 0 16px;
   border-radius: 12px;
   border: 3px solid #0f1b33;
   background: #ffffff;
   color: #0f1b33;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 900;
   box-shadow: 0 4px 0 #0f1b33;
 }
@@ -154,8 +155,8 @@
   padding: 0 28px;
 }
 .g-btn.is-small {
-  min-height: 30px;
-  font-size: 13px;
+  min-height: 44px;
+  font-size: 18px;
   padding: 0 10px;
   box-shadow: 0 3px 0 #0f1b33;
 }
@@ -174,7 +175,7 @@
   border-radius: 10px;
   background: #2a9d6b;
   border: 2px solid #9be37a;
-  font-size: 14px;
+  font-size: 17px;
   animation: g-pop 0.35s ease-out;
 }
 @keyframes g-pop {
@@ -208,7 +209,7 @@
   background: #0f1b33;
   color: #fff;
   text-align: left;
-  font-size: 15px;
+  font-size: 18px;
 }
 .g-monster-item.is-active {
   border-color: #ffd426;
@@ -223,7 +224,7 @@
   display: inline-block;
   padding: 1px 8px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 16px;
   background: #3b5aa0;
 }
 .g-stage-badge.is-1 {
@@ -258,18 +259,18 @@
   grid-template-columns: 76px 1fr 64px;
   align-items: center;
   gap: 8px;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .g-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 20px;
 }
 .g-table th {
   text-align: left;
   color: #ffe066;
-  font-size: 13px;
+  font-size: 19px;
   padding: 4px 6px;
   border-bottom: 2px solid #3b5aa0;
   position: sticky;
@@ -329,7 +330,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.5;
 }
 
@@ -345,10 +346,10 @@
   grid-template-columns: 96px 1fr 62px 44px 150px;
   align-items: center;
   gap: 8px;
-  padding: 5px 8px;
+  padding: 0 8px;
   border-radius: 10px;
   border: 2px solid transparent;
-  font-size: 15px;
+  font-size: 20px;
 }
 .g-train-row.is-selected {
   border-color: #ffd426;
@@ -366,13 +367,21 @@
   display: flex;
   gap: 4px;
 }
+.g-intensity .g-btn.is-small {
+  min-width: 46px;
+  font-size: 19px;
+}
 
 /* S06 血統 */
 .g-pedigree {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 3px;
-  height: 100%;
+  min-height: 100%;
+}
+/* 5代目（32マス）は文字を大きくした分だけ縦に伸ばし、パネルの中で縦にスクロールする（2026-12-18） */
+.g-ped-col:last-child .g-ped-cell {
+  min-height: 28px;
 }
 .g-ped-col {
   display: flex;
@@ -388,7 +397,7 @@
   border-radius: 6px;
   background: #0f1b33;
   border: 1px solid #3b5aa0;
-  font-size: 11px;
+  font-size: 16px;
   line-height: 1.2;
   overflow: hidden;
   white-space: nowrap;
@@ -400,7 +409,7 @@
   border-left: 4px solid #ff7aa8;
 }
 .g-ped-cell b {
-  font-size: 12px;
+  font-size: 16px;
 }
 
 /* S07 大会（2026-12-14 作り直し：スマホ前提）
@@ -435,7 +444,7 @@
 }
 .g-btn.t-today {
   min-height: 54px;
-  font-size: 20px;
+  font-size: 22px;
 }
 .t-month {
   flex: 1 1 0;
@@ -479,7 +488,7 @@
   white-space: nowrap;
 }
 .t-week-no {
-  font-size: 18px;
+  font-size: 20px;
   color: #b9c8ea;
 }
 .t-week-kind {
@@ -494,7 +503,7 @@
   font-size: 25px;
 }
 .t-week-kind small {
-  font-size: 20px;
+  font-size: 22px;
 }
 .t-week-marks {
   display: flex;
@@ -508,7 +517,7 @@
   border-radius: 999px;
   background: #2a9d6b;
   border: 2px solid #9be37a;
-  font-size: 16px;
+  font-size: 19px;
   line-height: 1.3;
   color: #ffffff;
 }
@@ -555,11 +564,11 @@
   line-height: 1.2;
 }
 .t-side-date {
-  font-size: 19px;
+  font-size: 21px;
   color: #b9c8ea;
 }
 .t-side-rule {
-  font-size: 17px;
+  font-size: 20px;
   line-height: 1.4;
   padding: 6px 10px;
   border-radius: 10px;
@@ -574,7 +583,7 @@
   gap: 8px;
 }
 .t-empty {
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.5;
   color: #b9c8ea;
 }
@@ -634,7 +643,7 @@
   text-overflow: ellipsis;
 }
 .t-pick-sub {
-  font-size: 16px;
+  font-size: 19px;
   color: #b9c8ea;
 }
 .t-pick-state {
@@ -642,13 +651,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  font-size: 16px;
+  font-size: 19px;
   line-height: 1.35;
 }
 .t-badge {
   padding: 1px 10px;
   border-radius: 999px;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 900;
   white-space: nowrap;
 }
@@ -699,7 +708,7 @@
   color: #ffe066;
 }
 .t-confirm-sub {
-  font-size: 20px;
+  font-size: 22px;
   color: #b9c8ea;
 }
 .t-confirm-week {
@@ -710,14 +719,14 @@
 /* 記録室のランキング・大会成績（スマホで読める大きさ、2026-12-14） */
 .g-body.is-records .g-tab {
   height: 50px;
-  font-size: 20px;
+  font-size: 22px;
   padding: 0 20px;
 }
 .g-table.is-large {
-  font-size: 19px;
+  font-size: 21px;
 }
 .g-table.is-large th {
-  font-size: 17px;
+  font-size: 20px;
   padding: 8px;
 }
 .g-table.is-large td {
@@ -728,7 +737,7 @@
   padding: 0 10px;
   border-radius: 10px;
   font-family: inherit;
-  font-size: 19px;
+  font-size: 21px;
   font-weight: 800;
 }
 .g-big-h3 {
@@ -773,7 +782,7 @@
   text-align: right;
 }
 .g-fighter-name {
-  font-size: 19px;
+  font-size: 21px;
 }
 .g-hpbar {
   height: 18px;
@@ -854,7 +863,7 @@
   border: 2px solid #3b5aa0;
   border-radius: 8px;
   background: #0f1b33;
-  font-size: 12px;
+  font-size: 16px;
 }
 .g-match > div {
   padding: 2px 6px;
@@ -884,10 +893,10 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 14px;
+  font-size: 20px;
 }
 .g-card b {
-  font-size: 16px;
+  font-size: 22px;
   color: #ffe066;
 }
 
@@ -896,7 +905,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 16px;
 }
 .g-fighter.is-right .g-bar-row {
   flex-direction: row-reverse;
@@ -1029,7 +1038,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
-  font-size: 13px;
+  font-size: 17px;
 }
 .g-parent-ped > div {
   display: flex;
@@ -1102,7 +1111,7 @@
 }
 .g-opening-me small {
   display: block;
-  font-size: 15px;
+  font-size: 18px;
   color: #ffe066;
 }
 .g-opening-me b {
@@ -1189,12 +1198,12 @@
   font-weight: 900;
 }
 .g-vs-meta {
-  font-size: 16px;
+  font-size: 19px;
   color: #ffe066;
 }
 .g-vs-district {
   margin-top: 2px;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: bold;
   color: #ffffff;
   text-shadow: 0 2px 0 #0f1b33;
@@ -1205,7 +1214,7 @@
   right: 0;
   bottom: 10px;
   text-align: center;
-  font-size: 15px;
+  font-size: 18px;
   color: #ffffff;
   opacity: 0.85;
   animation: g-vs-blink 1.2s ease-in-out infinite;
@@ -1239,12 +1248,12 @@
   font-style: italic;
 }
 .g-vs-rank span {
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 800;
 }
 .g-vs-rank em {
   font-style: normal;
-  font-size: 15px;
+  font-size: 18px;
   color: #cfe3ff;
 }
 .g-vs-wl {
@@ -1256,12 +1265,12 @@
   text-align: left;
 }
 .g-vs-wl span {
-  font-size: 13px;
+  font-size: 17px;
   color: #ffe066;
   font-weight: 800;
 }
 .g-vs-wl b {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 900;
 }
 @keyframes g-vs-left {
@@ -1444,7 +1453,7 @@
 }
 .g-ending-hint {
   margin-top: 16px;
-  font-size: 15px;
+  font-size: 18px;
   opacity: 0.8;
 }
 .g-confetti {
@@ -1518,7 +1527,7 @@
   gap: 4px;
 }
 .g-levelup-imgs figcaption {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 800;
 }
 .g-levelup-imgs .is-before img {
@@ -1548,12 +1557,12 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  font-size: 17px;
+  font-size: 20px;
   text-align: center;
 }
 .g-levelup-effect b {
   color: #7ed957;
-  font-size: 20px;
+  font-size: 22px;
 }
 @keyframes g-levelup-pop {
   from {
@@ -1611,7 +1620,7 @@
   white-space: nowrap;
 }
 .g-goods-tag small {
-  font-size: 12px;
+  font-size: 16px;
   color: #ffe066;
   font-weight: 700;
 }
@@ -1635,10 +1644,10 @@
   height: 24px;
 }
 .g-battle .g-fighter .g-muted {
-  font-size: 18px;
+  font-size: 20px;
 }
 .g-battle .g-bar-row {
-  font-size: 17px;
+  font-size: 20px;
 }
 .g-battle .g-bar-row > span {
   width: 80px;
@@ -1647,11 +1656,11 @@
   height: 14px;
 }
 .g-battle-cmds .g-btn {
-  font-size: 20px;
+  font-size: 22px;
   min-height: 52px;
 }
 .g-battle-cmds .g-chip {
-  font-size: 18px;
+  font-size: 20px;
 }
 /* 試合の読み込み中：画面全体を隠す（バトル画面を見せずに対戦前画面へ。2026-12-18） */
 .g-battle-loading {
@@ -1703,7 +1712,7 @@
   }
 }
 .g-loading-sub {
-  font-size: 18px;
+  font-size: 20px;
   color: #cfe3ff;
 }
 .g-status-chip {
@@ -1711,7 +1720,7 @@
   padding: 2px 12px;
   border-radius: 999px;
   border: 3px solid #0f1b33;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 900;
   color: #ffffff;
   animation: g-status-pulse 0.9s ease-in-out infinite alternate;
@@ -1753,4 +1762,10 @@
 }
 .g-hpbar.is-low > i {
   background: linear-gradient(90deg, #e0242c, #ff6a5c);
+}
+
+/* 育成：トレーナーの一言ボタン（2026-12-18） */
+.g-btn.g-talk-btn {
+  min-height: 60px;
+  font-size: 22px;
 }

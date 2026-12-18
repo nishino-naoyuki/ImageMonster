@@ -219,7 +219,7 @@ function CpuMonsterInfo(props: { c: CpuMonster; masters: AppMasters; today: numb
     <>
       <div style={{ display: 'flex', gap: '14px', alignItems: 'center' }}>
         <Portrait monster={{ name: c.name, appearance: cpuAppearance(masters, c.speciesId, c.attrId) }} masters={masters} size={110} />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '20px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '22px' }}>
           {cpuGoodsId(c) && (
             <span>
               装備中のグッズ：

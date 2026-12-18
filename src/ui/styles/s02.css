@@ -144,7 +144,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.2;
   color: #ffe45c;
   text-align: center;
@@ -218,7 +218,7 @@
   color: #b91c1c;
   border: 3px solid #0f1b33;
   border-radius: 999px;
-  font-size: 16px;
+  font-size: 19px;
 }
 
 /* S02-A 入力欄（画面イメージの入力欄の位置に重ねる） */
@@ -259,7 +259,7 @@
   top: 520px;
   width: 560px;
   text-align: center;
-  font-size: 18px;
+  font-size: 20px;
   color: #0f1b33;
   background: rgba(255, 244, 214, 0.95);
   border: 3px solid #0f1b33;
@@ -311,7 +311,7 @@
   border: 3px solid #0f1b33;
   border-radius: 6px;
   color: #ffffff;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.25;
   text-align: center;
   box-shadow: 0 4px 0 rgba(15, 27, 51, 0.5);
@@ -319,7 +319,7 @@
 
 .s02b-lead {
   margin: 26px 0 8px;
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 700;
   color: #3b4660;
 }
@@ -344,7 +344,7 @@
   border-radius: 999px 14px 14px 999px;
   background: linear-gradient(180deg, #ffffff 0%, #e8eef8 100%);
   color: #0f1b33;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 900;
   box-shadow: 0 3px 0 #0f1b33;
 }
@@ -366,7 +366,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 19px;
   color: #ffffff;
 }
 
@@ -389,7 +389,7 @@
 }
 
 .s02b-info-title {
-  font-size: 18px;
+  font-size: 20px;
   color: #c2410c;
 }
 
@@ -403,7 +403,7 @@
 }
 
 .s02b-info-sub {
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 700;
   color: #3b4660;
 }
@@ -545,5 +545,5 @@
 }
 
 .s02c-row-pop {
-  font-size: 19px;
+  font-size: 21px;
 }

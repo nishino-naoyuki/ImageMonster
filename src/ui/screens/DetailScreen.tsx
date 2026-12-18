@@ -125,9 +125,9 @@ export function DetailScreen(props: {
           />
           {tab === 'status' ? (
             <div style={{ display: 'flex', gap: '12px', flex: 1, minHeight: 0 }}>
-              <div class="g-col" style={{ width: '330px' }}>
+              <div class="g-col" style={{ width: '330px', overflowY: 'auto' }}>
                 <div class="g-panel" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-                  <Portrait monster={m} masters={masters} size={130} />
+                  <Portrait monster={m} masters={masters} size={110} />
                   <div style={{ fontSize: '22px' }}>
                     {m.name} {sexMark(m.sex)}
                     <GoodsTag goodsId={equippedGoodsId(s.progress.goods, m.monsterId)} size={26} withName />
@@ -146,7 +146,7 @@ export function DetailScreen(props: {
                 </div>
                 <div class="g-panel">
                   <h3>牧場長の鑑定</h3>
-                  <div style={{ fontSize: '14px', lineHeight: 1.6 }}>{appraisal(m, today)}</div>
+                  <div style={{ fontSize: '17px', lineHeight: 1.6 }}>{appraisal(m, today)}</div>
                 </div>
                 <div class="g-panel" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   {m.lifeStage === 0 && (
@@ -181,11 +181,11 @@ export function DetailScreen(props: {
                   {/* 2026-12-13 DEC-20261213-12：能力はレーダーチャート（点線は今年の年初の値） */}
                   <h3>能力（点線は年初）</h3>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <RadarChart values={m.currentStats} compare={yearStartStatsOf(s, m)} size={380} color={ATTR_COLOR[m.attrId]} />
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '20px', flex: 1 }}>
+                    <RadarChart values={m.currentStats} compare={yearStartStatsOf(s, m)} size={320} color={ATTR_COLOR[m.attrId]} />
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '22px', flex: 1 }}>
                       {STAT_NAMES.map((n, k) => (
                         <div key={k} style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }} title="能力ランク（S 900〜／A 750〜／B 600〜／C 450〜／D 300〜／E 300未満）">
-                          <span style={{ width: '64px' }}>{n}</span>
+                          <span style={{ width: '78px', whiteSpace: 'nowrap' }}>{n}</span>
                           <b style={{ width: '22px' }}>{RANK_LABEL[statRank(m.currentStats[k]!)]}</b>
                           <span style={{ width: '42px', textAlign: 'right' }}>{Math.floor(m.currentStats[k]!)}</span>
                           {(() => {
@@ -247,7 +247,7 @@ export function DetailScreen(props: {
                     )}
                   </div>
                   <h3 style={{ marginTop: '10px' }}>成績</h3>
-                  <div style={{ fontSize: '14px', lineHeight: 1.6 }}>
+                  <div style={{ fontSize: '17px', lineHeight: 1.6 }}>
                     {career.matches}戦{career.wins}勝　獲得賞金 {fmtMil(m.totalPrizeMil)}
                     <br />
                     最高成績：{career.best ?? 'まだ大会に出ていません'}
@@ -262,7 +262,7 @@ export function DetailScreen(props: {
               </div>
             </div>
           ) : (
-            <div class="g-panel" style={{ flex: 1 }}>
+            <div class="g-panel is-scroll" style={{ flex: 1 }}>
               <div class="g-pedigree">
                 {[1, 2, 3, 4, 5].map((gen) => (
                   <div key={gen} class="g-ped-col">

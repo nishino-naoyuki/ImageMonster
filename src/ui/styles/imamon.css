@@ -44,7 +44,7 @@ body,
 
 body {
   font-family: 'Segoe UI', 'Hiragino Sans', 'Meiryo', system-ui, -apple-system, sans-serif;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.35;
   color: var(--ink);
   background: #0b162c;
@@ -154,7 +154,7 @@ select {
   border-radius: 999px;
   box-shadow: 0 5px 0 var(--ink), var(--cel-gloss);
   padding: 6px 16px;
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 900;
   white-space: nowrap;
   overflow: hidden;
@@ -175,6 +175,6 @@ select {
   border-radius: 50%;
   background: var(--ink);
   color: #ffffff;
-  font-size: 11px;
+  font-size: 16px;
   flex: none;
 }

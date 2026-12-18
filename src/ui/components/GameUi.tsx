@@ -172,7 +172,7 @@ export function yearStartStatsOf(s: { meta: { currentDay: number }; progress?: {
 export function YearGrowth(props: { start: number; now: number }) {
   const diff = Math.floor(props.now) - Math.floor(props.start);
   return (
-    <span class="g-muted" style={{ fontSize: '13px', whiteSpace: 'nowrap' }} title="今年の年初（1月第1週）の値と、そこからの伸び">
+    <span class="g-muted" style={{ fontSize: '17px', whiteSpace: 'nowrap' }} title="今年の年初（1月第1週）の値と、そこからの伸び">
       年初 {Math.floor(props.start)}
       <b style={{ color: diff > 0 ? '#7CFC9A' : diff < 0 ? '#ff8a8a' : 'inherit', marginLeft: '4px' }}>{diff > 0 ? `＋${diff}` : diff < 0 ? `−${-diff}` : '±0'}</b>
     </span>
