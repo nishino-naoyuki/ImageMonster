@@ -224,7 +224,8 @@ export function BattleScreen(props: {
           <BracketView bracket={b} current={current} />
         </div>
         <div class="g-col" style={{ width: '330px' }}>
-          <div class="g-panel" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          {/* 結果の一覧が長くても「ホームへ」が画面の外に出ないよう、一覧だけをスクロールさせる（2026-12-18） */}
+          <div class="g-panel" style={{ display: 'flex', flexDirection: 'column', gap: '10px', minHeight: 0, maxHeight: '100%' }}>
             {phase === 'result' && t ? (
               <>
                 <h3>結果</h3>
@@ -234,14 +235,14 @@ export function BattleScreen(props: {
                 </div>
                 <div>賞金：{t.reward.prize > 0 ? fmtMil(t.reward.prize) : 'なし'}</div>
                 <div>ポイント：{(t.reward.points10 / 10).toFixed(1)}</div>
-                <ul class="g-list">
+                <ul class="g-list" style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', margin: 0 }}>
                   {(outcome?.events ?? []).map((e, i) => (
                     <li key={i} class="g-muted">
                       {e}
                     </li>
                   ))}
                 </ul>
-                <button type="button" class="g-btn is-primary is-big" onClick={exit}>
+                <button type="button" class="g-btn is-primary is-big" style={{ flex: 'none' }} onClick={exit}>
                   ホームへ
                 </button>
               </>
