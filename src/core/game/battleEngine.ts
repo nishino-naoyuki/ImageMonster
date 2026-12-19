@@ -131,24 +131,23 @@ const STATUS_ROLL_SEC = 2;
 const STATUS_IMMUNE_SEC = 2;
 /**
  * 毒：最大HPの2.5％／秒・スタミナ2／秒、やけど：最大HPの1.8％／秒・物理の威力0.7倍、
- * 麻痺：足0.5倍、さらに PARA_CHECK 秒ごとに70％で「しびれ」て PARA_FREEZE 秒その場で固まる（動けず・技も出せず・スキあり）、
+ * 麻痺：しびれて動けず、技も出せない（スキあり）。治るまで恐怖と同じく何もできない（DEC-20261218-01）、
  * 混乱：技の命中率が3分の1。長く続く（最初の6秒は必ず続き、回復しにくく、最長20秒）（DEC-20261213-19）、
- * 拘束：動けず・よけられず・スキあり、スタミナ1.5／秒
+ * 拘束：動きが極端に遅くなり（足0.1倍。よける速さも0.1倍）、技の命中率が20分の1、スタミナ1.5／秒（DEC-20261218-01）
  */
 const POISON_HP = 0.025;
 const POISON_STA = 2.0;
 const BURN_HP = 0.018;
 const BURN_PHYS = 0.7;
-const PARA_FREEZE_P = 0.7;
-const PARA_FREEZE = 1.8;
-const PARA_CHECK = 2.2;
-const PARA_SPEED = 0.5;
+/** 拘束：足の速さ（よける速さにも効く）と命中率の倍率（DEC-20261218-01） */
+const BIND_SPEED = 0.1;
+const BIND_HIT = 1 / 20;
 /** 混乱：命中率の倍率・必ず続く秒数・最長秒数・回復抽選の確率の倍率（DEC-20261213-19） */
 const CONF_HIT = 1 / 3;
 const CONF_FIRST_ROLL = 6;
 const CONF_MAX_SEC = 20;
 const CONF_RECOVER = 0.5;
-/** 拘束：縛られているあいだはスタミナが1.5／秒減り、身動きが取れないので「スキあり」になる */
+/** 拘束：縛られているあいだはスタミナが1.5／秒減る */
 const BIND_STA = 1.5;
 /** 種族の特性（旧 SPECIES_BALANCE「昆虫型：状態異常／蛇型：拘束」）：近距離の物理技が当たると 20％ でかける【仮決め】 */
 const SPECIES_STATUS: Record<string, StatusKind> = { '07': 'poison', '09': 'bind' };
@@ -270,8 +269,6 @@ interface SideState {
   actSt: StatusState | null;
   /** 行動系が治ったあと、かからない時刻まで */
   actImmuneUntil: number;
-  /** 麻痺：次に「しびれ」るかを判定する時刻 */
-  paraNext: number;
 }
 
 /**
@@ -438,8 +435,7 @@ export class BattleEngine {
       lastRoarAt: -99,
       dmgSt: null,
       actSt: null,
-      actImmuneUntil: 0,
-      paraNext: 0
+      actImmuneUntil: 0
     };
   }
 
@@ -570,7 +566,7 @@ export class BattleEngine {
 
   private speedOf(s: SideState): number {
     const o = this.sides[s === this.sides[0] ? 1 : 0];
-    return pairMoveSpeed(s.eff[5], o.eff[5]) * (s.sta < s.maxSta * LOW_STA_RATIO ? LOW_STA_SPEED : 1) * (s.actSt?.kind === 'para' ? PARA_SPEED : 1);
+    return pairMoveSpeed(s.eff[5], o.eff[5]) * (s.sta < s.maxSta * LOW_STA_RATIO ? LOW_STA_SPEED : 1) * (s.actSt?.kind === 'bind' ? BIND_SPEED : 1);
   }
 
   /**
@@ -581,8 +577,8 @@ export class BattleEngine {
     for (const side of [0, 1] as const) {
       const s = this.sides[side];
       const o = this.sides[(1 - side) as 0 | 1];
-      // 溜め・硬直・ひるみ・構えの最中、恐怖・拘束のあいだは動けない
-      if (this.busy(s) || s.actSt?.kind === 'fear' || s.actSt?.kind === 'bind') continue;
+      // 溜め・硬直・ひるみ・構えの最中、恐怖・麻痺のあいだは動けない（拘束はとても遅いが動ける）
+      if (this.busy(s) || s.actSt?.kind === 'fear' || s.actSt?.kind === 'para') continue;
       if (s.dest) {
         // 位置取り：決めた地点へ跳びのく
         const vx = s.dest[0] - s.x;
@@ -652,7 +648,7 @@ export class BattleEngine {
         continue;
       }
       // ダッシュ（正本 §4「歩行・走行・ダッシュ」）：相手がひるみ・恐怖・拘束・しびれで止まっている間は、一気に詰める（DEC-20261213-18）
-      const dash = s.moving && s.want < r && (this.t < o.stunUntil || o.actSt?.kind === 'fear' || o.actSt?.kind === 'bind') ? DASH_MULT : 1;
+      const dash = s.moving && s.want < r && (this.t < o.stunUntil || o.actSt?.kind === 'fear' || o.actSt?.kind === 'para') ? DASH_MULT : 1;
       // 突進：遅い側が詰めるときは、相手の速さの一定割合までは踏み込める（DEC-20261213-18）
       const base = s.want < r ? Math.max(this.speedOf(s), this.speedOf(o) * CHARGE_FLOOR) : this.speedOf(s);
       const step = Math.min(dist, base * dash * d, s.sta / MOVE_STA_PER_M);
@@ -715,13 +711,10 @@ export class BattleEngine {
       s.nextActAt = Math.max(s.stunUntil, s.counterUntil, s.recovUntil) + 0.01;
       return;
     }
-    // 状態異常：恐怖は何もできない、麻痺はときどき動けない
-    if (s.actSt?.kind === 'fear') {
+    // 状態異常：恐怖・麻痺は何もできない（動けず、技も出せない）
+    if (s.actSt?.kind === 'fear' || s.actSt?.kind === 'para') {
       s.nextActAt = this.t + 0.4;
       return;
-    }
-    if (s.actSt?.kind === 'para' && this.t >= s.paraNext) {
-      if (this.paraFreeze(side, events)) return;
     }
     if (s.dest) {
       s.nextActAt = this.t + 0.3;
@@ -773,7 +766,7 @@ export class BattleEngine {
     // 近づかれすぎた遠距離型は、撃てる技があれば半々で「下がる」か「その場で撃つ」
     const retreat = want > gap;
     const faster = this.speedOf(s) > this.speedOf(o) * 1.1;
-    const wantMove = s.actSt?.kind !== 'bind' && off && s.sta >= 4 && (cmdMove || !usable.some((k) => !k.special) || this.rng.nextFloat() < (retreat ? (faster ? 0.8 : 0.3) : 0.6));
+    const wantMove = off && s.sta >= 4 && (cmdMove || !usable.some((k) => !k.special) || this.rng.nextFloat() < (retreat ? (faster ? 0.8 : 0.3) : 0.6));
     if (wantMove) {
       s.want = want;
       s.moving = true;
@@ -812,9 +805,9 @@ export class BattleEngine {
 
     const best = this.chooseSkill(s, o, usable, gap);
     if (!best) {
-      if (this.t < o.counterUntil || s.actSt?.kind === 'bind' || s.sta < 4) {
-        // 相手がカウンターの構え（または動けない）：近距離技は出さずに、まわりを回って様子を見る
-        s.strafe = s.actSt?.kind === 'bind' ? 0 : 1 + this.rng.nextFloat() * 1.5;
+      if (this.t < o.counterUntil || s.sta < 4) {
+        // 相手がカウンターの構え（またはスタミナ不足）：近距離技は出さずに、まわりを回って様子を見る
+        s.strafe = 1 + this.rng.nextFloat() * 1.5;
         events.push({ t: this.t, side, type: 'move', ...base, distance: this.distance, text: '様子を見る' });
       } else {
         // 使える技が無い（咆哮は待ち時間中など）：当てたい技の間合いへ寄る
@@ -906,13 +899,13 @@ export class BattleEngine {
 
   /** スキを見せている（準備中・硬直中・ひるみ中）：当てるとカウンター。回避の素早さ補正もなし（正本 §4） */
   private exposed(o: SideState): boolean {
-    if (o.actSt?.kind === 'fear' || o.actSt?.kind === 'bind') return true;
+    if (o.actSt?.kind === 'fear' || o.actSt?.kind === 'para') return true;
     return (o.prep !== null && o.prep.k.prep >= PREP_EXPOSED) || (o.recovExposed && this.t < o.recovUntil) || this.t < o.stunUntil;
   }
 
   private exposedUntil(o: SideState): number {
     if (!this.exposed(o)) return this.t;
-    if (o.actSt?.kind === 'fear' || o.actSt?.kind === 'bind') return Math.max(o.actSt.nextRoll, o.stunUntil);
+    if (o.actSt?.kind === 'fear' || o.actSt?.kind === 'para') return Math.max(o.actSt.nextRoll, o.stunUntil);
     return o.prep ? o.prep.at : Math.max(o.recovExposed ? o.recovUntil : 0, o.stunUntil);
   }
 
@@ -1118,13 +1111,13 @@ export class BattleEngine {
   /** 命中率。gap は間合い（m）：最適射程から離れるほど下がる【仮決め：最大 −0.3】 */
   private hitChance(s: SideState, o: SideState, k: SkillDef, gap: number): number {
     const dex = s.eff[6];
-    const spd = o.guarding || this.exposed(o) || this.t < o.counterUntil || o.actSt?.kind === 'bind' ? 0 : o.eff[5];
+    const spd = o.guarding || this.exposed(o) || this.t < o.counterUntil ? 0 : o.eff[5] * (o.actSt?.kind === 'bind' ? BIND_SPEED : 1);
     const g = s.input.goods;
     let p = 0.8 + k.accuracy + ((dex - spd) / (dex + spd + 100)) * 0.3;
     p -= Math.min(0.3, (Math.abs(gap - k.optRange) / Math.max(1, k.maxRange)) * 0.45);
     if (g?.effect.type === 'acc') p += g.effect.add;
-    // 混乱していると、狙いが定まらず命中率が3分の1（DEC-20261213-19）
-    return Math.max(0.35, Math.min(0.98, p)) * (s.actSt?.kind === 'conf' ? CONF_HIT : 1);
+    // 混乱していると、狙いが定まらず命中率が3分の1（DEC-20261213-19）。拘束されていると20分の1（DEC-20261218-01）
+    return Math.max(0.35, Math.min(0.98, p)) * (s.actSt?.kind === 'conf' ? CONF_HIT : s.actSt?.kind === 'bind' ? BIND_HIT : 1);
   }
 
   private expectedDamage(s: SideState, o: SideState, k: SkillDef, gap: number): number {
@@ -1281,16 +1274,6 @@ export class BattleEngine {
     events.push({ t: this.t, side: cSide, type: 'attack', skillName: ck.name, skillId: ck.id, gap, damage: dealt, crit, guarded: false, guardBreak: false, effectiveness: null, knockback, counter: 'read', parried: parried.name, parriedId: parried.id, ...this.snapshot(), distance: this.distance });
   }
 
-  /** 麻痺の「しびれ」：60％でその場に固まる（動けない・技も止まる・スキあり）。固まったら true */
-  private paraFreeze(side: 0 | 1, events: BattleEvent[]): boolean {
-    const s = this.sides[side];
-    s.paraNext = this.t + PARA_CHECK;
-    if (!(this.rng.nextFloat() < PARA_FREEZE_P)) return false;
-    this.stun(s, PARA_FREEZE);
-    events.push({ t: this.t, side, type: 'statusAct', status: 'para', ...this.snapshot(), distance: this.distance, text: 'しびれて動けない！' });
-    return true;
-  }
-
   private statusOf(s: SideState): StatusKind[] {
     return [s.dmgSt?.kind, s.actSt?.kind].filter((x): x is StatusKind => !!x);
   }
@@ -1311,13 +1294,10 @@ export class BattleEngine {
     if (dmg) o.dmgSt = st;
     else {
       o.actSt = st;
-      if (kind === 'fear') {
+      if (kind === 'fear' || kind === 'para') {
         o.prep = null;
         o.counterUntil = 0;
         o.guarding = false;
-      }
-      if (kind === 'para') o.paraNext = this.t;
-      if (kind === 'fear' || kind === 'bind') {
         o.moving = false;
         o.strafe = 0;
         o.dest = null;
@@ -1336,7 +1316,6 @@ export class BattleEngine {
         s.sta = Math.max(0, s.sta - POISON_STA * d);
       } else if (s.dmgSt?.kind === 'burn') s.hp = Math.max(0, s.hp - s.maxHp * BURN_HP * d);
       if (s.actSt?.kind === 'bind') s.sta = Math.max(0, s.sta - BIND_STA * d);
-      if (s.actSt?.kind === 'para' && this.t >= s.paraNext && !s.prep && this.t >= s.stunUntil) this.paraFreeze(side, events);
       for (const slot of ['dmgSt', 'actSt'] as const) {
         const st = s[slot];
         if (!st || this.t < st.nextRoll - 1e-9) continue;

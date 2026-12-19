@@ -50,38 +50,61 @@ describe('バトル：状態異常（2026-12-13）', () => {
     expect([...seen].sort()).toEqual(['bind', 'burn', 'conf', 'fear', 'para', 'poison']);
   });
 
-  it('恐怖のあいだは攻撃してこない・拘束のあいだは動かない・軟体は拘束されない', () => {
+  it('恐怖・麻痺のあいだは、その場から動かず技も出さない（麻痺は DEC-20261218-14）', () => {
+    const cases: [StatusKind, number, number[]][] = [['fear', 6, [1, 161, 162]], ['para', 3, [1, 131, 132]]];
+    for (const [kind, attrId, skillIds] of cases) {
+      let hits = 0;
+      for (let seed = 1; seed <= 12; seed++) {
+        const e = new BattleEngine(fighter('a', attrId, '00', skillIds), fighter('b', 1, '00', [1, 2, 3]), seed, attributes);
+        let on = false;
+        while (!e.isOver) {
+          for (const ev of e.step(0.1)) {
+            if (ev.side !== 1) continue;
+            if (ev.type === 'status' && ev.status === kind) {
+              on = true;
+              hits++;
+            } else if (ev.type === 'statusEnd' && ev.status === kind) on = false;
+            else if (on && (ev.type === 'attack' || ev.type === 'prep' || ev.type === 'miss' || ev.type === 'counterStance' || ev.type === 'guardStance')) throw new Error(`${kind}のあいだに${ev.type}した`);
+          }
+          // ノックバックで押されることはあるので、自分から歩いていない（移動中でない）ことを見る
+          if (on) expect(e.view().moving[1]).toBe(false);
+        }
+      }
+      expect(hits).toBeGreaterThan(3);
+    }
+  });
+
+  it('拘束：足の速さ（よける速さも）が10分の1、技の命中率が20分の1（DEC-20261218-14）', () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const e = new BattleEngine(fighter('a', 1, '09', [1, 2]), fighter('b', 1, '00', [1, 2, 3]), 3, attributes) as any;
+    const [a, b] = e.sides;
+    const k = SKILLS.find((x) => x.id === 1)!;
+    const speed = e.speedOf(b);
+    const hit = e.hitChance(b, a, k, k.optRange);
+    const dodgeFree = e.hitChance(a, b, k, k.optRange);
+    b.actSt = { kind: 'bind', nextRoll: 99, endBy: 99 };
+    expect(e.speedOf(b)).toBeCloseTo(speed / 10, 6);
+    expect(e.hitChance(b, a, k, k.optRange)).toBeCloseTo(hit / 20, 6);
+    // よける速さが落ちるので、拘束された側には当たりやすくなる（ただしスキあり扱いではない）
+    expect(e.hitChance(a, b, k, k.optRange)).toBeGreaterThan(dodgeFree);
+    expect(e.exposed(b)).toBe(false);
+  });
+
+  it('拘束されても、とても遅いが動ける。軟体は拘束されない', () => {
+    let moved = 0;
     for (let seed = 1; seed <= 10; seed++) {
-      const { evs } = events(fighter('a', 6, '00', [1, 161, 162]), fighter('b', 1, '00', [1, 2]), seed);
-      for (const f of evs.filter((x) => x.type === 'status' && x.status === 'fear' && x.side === 1)) {
-        const end = evs.find((x) => x.type === 'statusEnd' && x.side === 1 && x.status === 'fear' && x.t > f.t)?.t ?? Infinity;
-        expect(evs.filter((x) => x.side === 1 && x.t > f.t && x.t < end && (x.type === 'attack' || x.type === 'prep' || x.type === 'miss'))).toHaveLength(0);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const e = new BattleEngine(fighter('a', 1, '09', [1, 2]), fighter('b', 1, '00', [3]), seed, attributes) as any;
+      while (!e.isOver) {
+        const before = [...e.view().pos[1]];
+        e.step(0.1);
+        const after = e.view().pos[1];
+        if (e.sides[1].actSt?.kind === 'bind' && e.view().moving[1] && Math.hypot(after[0] - before[0], after[1] - before[1]) > 0) moved++;
       }
       const soft = events(fighter('a', 1, '09', [1, 2]), fighter('b', 1, '08', [1, 2]), seed);
       expect(soft.evs.some((x) => x.type === 'status' && x.status === 'bind')).toBe(false);
     }
-  });
-
-  it('麻痺：しびれているあいだは、その場から動かず技も出さない（v2）', () => {
-    let freezes = 0;
-    for (let seed = 1; seed <= 12; seed++) {
-      const e = new BattleEngine(fighter('a', 3, '00', [1, 131, 132]), fighter('b', 1, '00', [1, 2, 3]), seed, attributes);
-      let until = -1;
-      let pos: [number, number] | null = null;
-      while (!e.isOver) {
-        for (const ev of e.step(0.1)) {
-          if (ev.type === 'statusAct' && ev.status === 'para' && ev.side === 1) {
-            freezes++;
-            until = ev.t + 1.3;
-            pos = [...e.view().pos[1]] as [number, number];
-          }
-          if (ev.side === 1 && ev.t < until && (ev.type === 'attack' || ev.type === 'prep' || ev.type === 'miss')) throw new Error('しびれ中に攻撃した');
-        }
-        // ノックバックで押されることはあるので、自分から歩いていない（移動中でない）ことを見る
-        if (pos && e.t < until) expect(e.view().moving[1]).toBe(false);
-      }
-    }
-    expect(freezes).toBeGreaterThan(5);
+    expect(moved).toBeGreaterThan(0);
   });
 
   it('精神力が高いと状態異常にかかりにくい（拘束だけは筋力）（DEC-20261214-05）', () => {
