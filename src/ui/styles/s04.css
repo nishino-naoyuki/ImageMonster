@@ -1184,8 +1184,11 @@
   font-size: 22px;
 }
 
-/* 解析スタートの右上に「コイン1枚」の札 */
+/* 解析スタートの右上に「コイン×1」の札 */
 .s04-coin-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   position: absolute;
   top: -14px;
   right: -8px;
@@ -1196,4 +1199,11 @@
   color: #0f1b33;
   font-size: 18px;
   white-space: nowrap;
+}
+
+/* 写真コインを買う：コインの山の絵 */
+.s04-coin-pile {
+  display: flex;
+  justify-content: center;
+  margin: 4px 0 -4px;
 }

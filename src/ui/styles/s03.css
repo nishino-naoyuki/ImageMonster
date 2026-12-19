@@ -527,3 +527,11 @@
     transform: translateY(-4px);
   }
 }
+
+/* 誕生メニュー：写真コインの絵と枚数 */
+.s03-coin-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}

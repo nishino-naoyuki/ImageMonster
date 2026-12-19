@@ -13,6 +13,7 @@ import {
 import '../styles/s03.css';
 import { SkillListModal } from '../components/SkillListModal.tsx';
 import { RanchWalkers } from '../ranch/RanchWalkers.tsx';
+import { PhotoCoinIcon } from '../components/ItemIcons.tsx';
 import { ranchBackgroundUrl } from '../ranch/ranchBackground.ts';
 import { playSe } from '../sound.ts';
 
@@ -363,7 +364,7 @@ export function HomeScreen(props: {
               誕生
             </h2>
             <p class="s03-modal-text">
-              幼年枠 {juveniles} / {JUVENILE_SLOT_MAX}　写真コイン {photoCoinsOf(snapshot.progress)} / {PHOTO_COIN_MAX}
+              幼年枠 {juveniles} / {JUVENILE_SLOT_MAX}　<span class="s03-coin-inline"><PhotoCoinIcon size={30} label="写真コイン" />写真コイン {photoCoinsOf(snapshot.progress)} / {PHOTO_COIN_MAX}</span>
               {juveniles >= JUVENILE_SLOT_MAX && (
                 <>
                   <br />
