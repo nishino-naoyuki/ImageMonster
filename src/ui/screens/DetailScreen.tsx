@@ -1,3 +1,4 @@
+import { RivalTag, rivalMarks } from '../components/RivalUi.tsx';
 import { useState } from 'preact/hooks';
 import { pedigreeLookup } from '../../app/breeding.ts';
 import { CONSTITUTION_LABEL } from '../../app/photoBirth.ts';
@@ -111,7 +112,7 @@ export function DetailScreen(props: {
         <div class="g-col" style={{ width: '250px' }}>
           <div class="g-panel is-scroll" style={{ flex: 1 }}>
             <h3>自牧場のモンスター</h3>
-            <MonsterList monsters={s.monsters} selectedId={m.monsterId} onSelect={setSelId} masters={masters} today={today} goods={s.progress.goods} />
+            <MonsterList monsters={s.monsters} selectedId={m.monsterId} onSelect={setSelId} masters={masters} today={today} goods={s.progress.goods} marks={rivalMarks(s.progress)} />
           </div>
         </div>
         <div class="g-col" style={{ flex: 1 }}>
@@ -130,7 +131,7 @@ export function DetailScreen(props: {
                   <Portrait monster={m} masters={masters} size={110} />
                   <div style={{ fontSize: '22px' }}>
                     {m.name} {sexMark(m.sex)}
-                    <GoodsTag goodsId={equippedGoodsId(s.progress.goods, m.monsterId)} size={26} withName />
+                    <GoodsTag goodsId={equippedGoodsId(s.progress.goods, m.monsterId)} size={26} withName /> <RivalTag progress={s.progress} id={m.monsterId} />
                   </div>
                   <div class="g-muted">
                     <span class={`g-stage-badge is-${m.lifeStage}`}>{STAGE_LABEL[m.lifeStage]}</span> {speciesName(masters, m.speciesId)}・{attrName(masters, m.attrId)}属性・{ageText(today, m.birthDay)}・第{m.generation}世代

@@ -195,6 +195,10 @@ export function RanchWalkers(props: { snapshot: WorldSnapshot; paused: boolean; 
   const walkersRef = useRef<Walker[]>([]);
   const pausedRef = useRef(props.paused);
   pausedRef.current = props.paused;
+  // ライバル対決の代表には小さな札（docs/design/27 §6）
+  const delegateRef = useRef<string | null>(null);
+  const rc = props.snapshot.progress?.rival?.current;
+  delegateRef.current = rc && !rc.outcome ? rc.delegateId : null;
   const [stats, setStats] = useState<Stats | null>(null);
   const [showStats] = useState(() => params().get('walkstats') === '1');
 
@@ -362,6 +366,23 @@ export function RanchWalkers(props: { snapshot: WorldSnapshot; paused: boolean; 
         ctx.setTransform(w.facing * k, 0, 0, k, x, y);
         ctx.drawImage(s.image, frame * BAKE, 0, BAKE, BAKE, -s.footX, -s.footY, BAKE, BAKE);
         ctx.setTransform(1, 0, 0, 1, 0, 0);
+        if (delegateRef.current && w.id === delegateRef.current) {
+          const fs = Math.max(10, 15 * sc);
+          const ty = y - s.footY * k * 0.8;
+          ctx.font = `900 ${fs}px sans-serif`;
+          const tw = ctx.measureText('代表').width + fs * 0.8;
+          ctx.fillStyle = '#3d8bfd';
+          ctx.strokeStyle = '#0f1b33';
+          ctx.lineWidth = Math.max(1.5, 2 * sc);
+          ctx.beginPath();
+          ctx.roundRect(x - tw / 2, ty - fs * 1.2, tw, fs * 1.4, fs * 0.3);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#fff';
+          ctx.textAlign = 'center';
+          ctx.fillText('代表', x, ty - fs * 0.05);
+          ctx.textAlign = 'start';
+        }
       }
       return performance.now() - t0;
     };

@@ -18,6 +18,8 @@ export function StaffPortrait(props: {
   /** 先に試す絵（全国のトレーナーの一人ずつの立ち絵など、DEC-20261214-02）。読めなければ共通の立ち絵 → シルエットの順に戻す */
   src?: string;
   sex?: 'm' | 'f';
+  /** ランクの丸を出さない（ライバルの予告のシルエットなど） */
+  hideRank?: boolean;
 }) {
   const w = props.width ?? 96;
   const imgW = w / 0.6;
@@ -54,7 +56,7 @@ export function StaffPortrait(props: {
       ) : (
         <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: `${w * 0.5}px`, opacity: 0.6 }}>👤</span>
       )}
-      <span
+      {!props.hideRank && <span
         style={{
           position: 'absolute',
           right: '3px',
@@ -73,7 +75,7 @@ export function StaffPortrait(props: {
         }}
       >
         {RANK_LABEL[Math.max(0, Math.min(5, props.rank))]}
-      </span>
+      </span>}
     </div>
   );
 }

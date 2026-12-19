@@ -1,3 +1,4 @@
+import { AMULET_PHOTO_CAP_ADD, applyAmuletToPotential, type AmuletGrade } from '../core/game/rival.ts';
 import { INITIAL_SKILL_IDS, autoEquip, photoSkillFor } from '../core/game/skills.ts';
 import { generateSyntheticPedigree } from '../core/genetics/syntheticPedigree.ts';
 import type { PedigreeEntry } from '../core/genetics/pedigreeService.ts';
@@ -5,6 +6,7 @@ import { digestToSeed32, hexToBytes } from '../core/photo/hashUtils.ts';
 import type { PhotoAnalysisResult } from '../core/photo/photoAnalyzerCore.ts';
 import {
   generateMonsterFromPhoto,
+  PHOTO_POT_CAP,
   type PhotoGenerationOptions,
   type PhotoMonsterMasters
 } from '../core/photo/photoMonsterGenerator.ts';
@@ -131,8 +133,12 @@ export function createPhotoBirthCandidate(params: {
   photoPotCap?: number;
   /** 写真技を持たせる（プレイヤーの写真誕生のときだけ、DEC-20261218-04） */
   withPhotoSkill?: boolean;
+  /** 能力アップお守り（docs/design/27 §5）：潜在の上限を上げ、潜在能力に掛ける。お守りを減らすのは呼ぶ側 */
+  amulet?: AmuletGrade | null;
 }): PhotoBirthCandidate {
   const { analysis, snapshot, masters } = params;
+  const amulet = params.amulet ?? null;
+  const potCap = amulet ? (params.photoPotCap ?? PHOTO_POT_CAP) + AMULET_PHOTO_CAP_ADD[amulet] : params.photoPotCap;
   const birthUtcMs = params.birthUtcMs ?? Date.now();
   const monsterId = params.monsterId ?? makeMonsterId(snapshot.meta.worldId, birthUtcMs);
 
@@ -150,7 +156,7 @@ export function createPhotoBirthCandidate(params: {
     options: {
       ...MAIN_PHOTO_BIRTH_OPTIONS,
       ...(params.forceProto ? { forceProto: true } : {}),
-      ...(params.photoPotCap ? { photoPotCap: params.photoPotCap } : {}),
+      ...(potCap ? { photoPotCap: potCap } : {}),
       ...(params.dexBoost ? { rareRate: params.dexBoost.rareRate, factorBonusBySpecies: params.dexBoost.factorBonusBySpecies } : {})
     }
   });
@@ -159,6 +165,8 @@ export function createPhotoBirthCandidate(params: {
   const skillIds = photoSkill ? [...INITIAL_SKILL_IDS, photoSkill.id] : monster.skillIds;
   const named: MonsterEntity = {
     ...monster,
+    // お守りは、ほかの計算をすべて終えたあとに掛ける（docs/design/27 §5-1）
+    ...(amulet ? { potentialStats: applyAmuletToPotential(monster.potentialStats, amulet, potCap ?? PHOTO_POT_CAP) } : {}),
     skillIds,
     equippedSkillIds: photoSkill ? autoEquip(skillIds, []) : monster.equippedSkillIds,
     name:

@@ -18,6 +18,7 @@ import { autoEquip, INITIAL_SKILL_IDS } from '../core/game/skills.ts';
 import type { CpuMonster } from '../core/game/state.ts';
 import { hashSeed } from '../core/game/tournament.ts';
 import { Mulberry32Rng } from '../core/rng/seededRng.ts';
+import { AMULET_NAME, amuletStock, applyAmuletToPotential, consumeAmulet, type AmuletGrade } from '../core/game/rival.ts';
 import type { AppearanceElementId } from '../core/types/appearance.ts';
 import type { MonsterEntity } from '../core/types/monster.ts';
 
@@ -173,7 +174,8 @@ export function previewPair(s: Snap, sire: SireOption, dam: MonsterEntity, maste
 
 export type BreedResult = { ok: true; snapshot: Snap; child: MonsterEntity; dueDay: number; message: string } | { ok: false; error: string };
 
-export function executeBreeding(s: Snap, sire: SireOption, dam: MonsterEntity, masters: BreedingMasters, childName: string, nowUtcMs: number): BreedResult {
+/** amulet：母に持たせる能力アップお守り（docs/design/27 §5）。子の潜在能力に掛け、お守りは1つ減る */
+export function executeBreeding(s: Snap, sire: SireOption, dam: MonsterEntity, masters: BreedingMasters, childName: string, nowUtcMs: number, amulet: AmuletGrade | null = null): BreedResult {
   const day = s.meta.currentDay;
   const season = breedingSeasonNote(day);
   if (season) return { ok: false, error: season };
@@ -184,6 +186,7 @@ export function executeBreeding(s: Snap, sire: SireOption, dam: MonsterEntity, m
   if (r1) return { ok: false, error: `父：${r1}` };
   if (r2) return { ok: false, error: `母：${r2}` };
   if (s.meta.playerMil < sire.fee) return { ok: false, error: 'お金が足りません（配合料）' };
+  if (amulet && amuletStock(s.progress)[amulet] <= 0) return { ok: false, error: 'そのお守りを持っていません' };
   const preview = previewPair(s, sire, dam, masters);
   if (!preview.canBreed) return { ok: false, error: preview.restrictionErrors.join(' / ') };
   const name = childName.trim() || '';
@@ -202,6 +205,8 @@ export function executeBreeding(s: Snap, sire: SireOption, dam: MonsterEntity, m
   const speciesName = masters.species.find((x) => x.id === res.child.speciesId)?.name ?? 'こども';
   const child: MonsterEntity = {
     ...res.child,
+    // お守りは、ニックス・相乗効果・近交補正などをすべて計算したあとに掛ける（docs/design/27 §5-1）
+    ...(amulet ? { potentialStats: applyAmuletToPotential(res.child.potentialStats, amulet) } : {}),
     name: name || speciesName,
     lifeStage: 0,
     fatigue: 0,
@@ -218,14 +223,15 @@ export function executeBreeding(s: Snap, sire: SireOption, dam: MonsterEntity, m
       ...s.progress,
       pregnancies: [
         ...(s.progress.pregnancies ?? []),
-        { damId: dam.monsterId, damName: dam.name, sireId: sire.monster.monsterId, sireName: sire.monster.name, bredDay: day, dueDay, child }
+        { damId: dam.monsterId, damName: dam.name, sireId: sire.monster.monsterId, sireName: sire.monster.name, bredDay: day, dueDay, child, ...(amulet ? { amulet } : {}) }
       ],
       cpu: sire.external ? s.progress.cpu.map((c) => (c.id === sire.monster.monsterId ? { ...c, lastBredDay: day } : c)) : s.progress.cpu
     }
   };
+  if (amulet) next = { ...next, progress: consumeAmulet(next.progress, amulet) ?? next.progress };
   if (sire.fee > 0) {
     const moved = applyMoney(next, next.progress, -sire.fee, `配合料：${sire.monster.name}`);
     next = { ...moved.snapshot, progress: moved.progress };
   }
-  return { ok: true, snapshot: next, child, dueDay, message: `${dam.name} に種付けしました。${birthDateLabel(dueDay)}に生まれます` };
+  return { ok: true, snapshot: next, child, dueDay, message: `${dam.name} に種付けしました。${birthDateLabel(dueDay)}に生まれます${amulet ? `（${AMULET_NAME[amulet]}を持たせました）` : ''}` };
 }

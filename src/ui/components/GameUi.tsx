@@ -134,6 +134,8 @@ export function MonsterList(props: {
   note?: (m: MonsterEntity) => string | null;
   /** 所持グッズ（渡すと装備中のグッズを名前の横に出す） */
   goods?: readonly { goodsId: string; equippedTo: string | null; durability: number }[];
+  /** ライバル対決の札（docs/design/27 §6）：ID → 代表 */
+  marks?: Record<string, 'delegate' | 'rival'>;
 }) {
   return (
     <div class="g-monster-list">
@@ -144,6 +146,7 @@ export function MonsterList(props: {
             <span>
               {m.name} {sexMark(m.sex)}
               {props.goods && <GoodsTag goodsId={equippedGoodsId(props.goods, m.monsterId)} size={20} />}
+              {props.marks?.[m.monsterId] === 'delegate' && <span class="g-rival-tag is-delegate">代表</span>}
             </span>
             <span class="g-muted">
               <span class={`g-stage-badge is-${m.lifeStage}`}>{STAGE_LABEL[m.lifeStage]}</span> {speciesName(props.masters, m.speciesId)}・{ageText(props.today, m.birthDay)}

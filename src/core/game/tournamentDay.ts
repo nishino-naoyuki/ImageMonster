@@ -85,12 +85,14 @@ export interface DayTournamentOutput {
  */
 export const CPU_TACTICS = [0.1, 0.3, 0.5, 0.9] as const;
 export function cpuTactics(c: CpuMonster): number {
+  // ライバルのエースは段ごとの賢さ（docs/design/27 §2）
+  if (c.tactics !== undefined) return c.tactics;
   let h = 0;
   for (let i = 0; i < c.id.length; i++) h = (h * 31 + c.id.charCodeAt(i)) >>> 0;
   return Math.max(0, Math.min(1, CPU_TACTICS[c.tier] + ((h % 21) - 10) / 100));
 }
 
-function cpuFighter(c: CpuMonster): FighterInput {
+export function cpuFighter(c: CpuMonster): FighterInput {
   return { id: c.id, name: c.name, attrId: c.attrId, speciesId: c.speciesId, stats: c.cur, fatigue: c.fatigue, buff: CPU_TIER_BUFF[c.tier], skillIds: c.skillIds, goods: cpuGoods(c), tactics: cpuTactics(c) };
 }
 
@@ -171,6 +173,8 @@ export const CPU_JOIN_RATE = { monthly: 0.9, normal: 0.6 } as const;
 
 export function cpuJoinsDistrictEvent(c: CpuMonster, day: number, kind: 'normal' | 'monthly', rngSeed: number): boolean {
   if (!cpuEligible(c, day, false)) return false;
+  // ライバルのエースは出られる大会に必ず出る（docs/design/27 §8：参加率のくじを外す）
+  if (c.rivalId) return true;
   return new Mulberry32Rng(hashSeed(rngSeed, 'join', c.id, day)).nextFloat() < CPU_JOIN_RATE[kind];
 }
 

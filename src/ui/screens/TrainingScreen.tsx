@@ -1,3 +1,4 @@
+import { RivalTag, rivalMarks } from '../components/RivalUi.tsx';
 import { useEffect, useState } from 'preact/hooks';
 import type { WeekAdvanceOutcome } from '../../app/gameSession.ts';
 import { activeTrainer, coachRankFor, directorRank, planOf, TRAINER_STOP_FATIGUE, type Snap } from '../../core/game/dayProcessor.ts';
@@ -174,7 +175,7 @@ export function TrainingScreen(props: {
         <div class="g-col" style={{ width: '250px' }}>
           <div class="g-panel is-scroll" style={{ flex: 1 }}>
             <h3>モンスター</h3>
-            <MonsterList monsters={trainees} selectedId={m.monsterId} onSelect={setSelId} masters={masters} today={today} goods={s.progress.goods} note={(x) => (x.injuryDaysLeft > 0 ? `治療中 あと${x.injuryDaysLeft}日` : null)} />
+            <MonsterList monsters={trainees} selectedId={m.monsterId} onSelect={setSelId} masters={masters} today={today} goods={s.progress.goods} marks={rivalMarks(s.progress)} note={(x) => (x.injuryDaysLeft > 0 ? `治療中 あと${x.injuryDaysLeft}日` : null)} />
           </div>
         </div>
 
@@ -183,7 +184,7 @@ export function TrainingScreen(props: {
             <Portrait monster={m} masters={masters} size={96} />
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '5px' }}>
               <div style={{ fontSize: '22px' }}>
-                {m.name} <span class="g-muted">{sexMark(m.sex)}</span> <GoodsTag goodsId={equippedGoodsId(s.progress.goods, m.monsterId)} size={26} withName /> <span class={`g-stage-badge is-${m.lifeStage}`}>{STAGE_LABEL[m.lifeStage]}</span>
+                {m.name} <span class="g-muted">{sexMark(m.sex)}</span> <GoodsTag goodsId={equippedGoodsId(s.progress.goods, m.monsterId)} size={26} withName /> <RivalTag progress={s.progress} id={m.monsterId} /> <span class={`g-stage-badge is-${m.lifeStage}`}>{STAGE_LABEL[m.lifeStage]}</span>
               </div>
               <div class="g-muted">
                 {speciesName(masters, m.speciesId)}・{ageText(today, m.birthDay)}

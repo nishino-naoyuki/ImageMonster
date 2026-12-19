@@ -6,7 +6,7 @@ import { DexNewsModal } from './components/DexPanel.tsx';
 import { needsEntry } from '../app/tournamentEntry.ts';
 import type { DailyPlan } from '../core/game/state.ts';
 import { weekInfo, type Bracket } from '../core/game/tournament.ts';
-import { currentEventTutorial, isTutorialActive, startEventTutorial, startTutorial, tutorialAct, tutorialHoldsHomeEvents, tutorialNext, tutorialSkip } from '../core/game/tutorial.ts';
+import { currentEventTutorial, finishOpening, isOpeningActive, isTutorialActive, startEventTutorial, startTutorial, tutorialAct, tutorialHoldsDamOffer, tutorialHoldsHomeEvents, tutorialNext, tutorialSkip, withOpening } from '../core/game/tutorial.ts';
 import { grantStarterGift } from '../app/starterGift.ts';
 import { PHOTO_COIN_MAX, claimDailyPhotoCoin, spendPhotoCoin } from '../core/game/photoCoins.ts';
 import { needsDamOffer } from '../app/damOffer.ts';
@@ -15,9 +15,13 @@ import { needsYearEndReview } from '../app/yearEndReview.ts';
 import { YearEndReviewModal } from './components/YearEndReviewModal.tsx';
 import { nextGameEvent } from '../app/gameEvents.ts';
 import { GameEventModal } from './components/GameEventModal.tsx';
+import { RivalCorner } from './components/RivalUi.tsx';
+import { RivalDecider } from './components/RivalDecider.tsx';
+import { consumeAmulet, needsDecider, type AmuletGrade } from '../core/game/rival.ts';
 import { isDebugMode } from '../app/debugEdit.ts';
 import { DebugPanel } from './components/DebugPanel.tsx';
 import { TutorialGuide } from './components/TutorialGuide.tsx';
+import { OpeningTalk } from './components/OpeningTalk.tsx';
 import { BirthScene } from './components/BirthScene.tsx';
 import { JUVENILE_SLOT_MAX, countJuveniles, registerPhotoBirth, type PhotoBirthCandidate } from '../app/photoBirth.ts';
 import type { WorldMetaRecord } from '../core/ports/authorities.ts';
@@ -85,7 +89,7 @@ export function App() {
   /** 記録室（S11）から戻る先（大会画面の「ランキング・成績」から来たときは大会へ戻す） */
   const [recordsBack, setRecordsBack] = useState<'home' | 'tournament'>('home');
   /** 記録室を開いたときのタブ（大会画面の「ランキング・成績」からはランキング、ほかは図鑑） */
-  const [recordsTab, setRecordsTab] = useState<'dex' | 'ranking'>('dex');
+  const [recordsTab, setRecordsTab] = useState<'dex' | 'ranking' | 'rival'>('dex');
   const openTournament = (from: 'home' | 'detail' | 'training', monsterId: string | null) => {
     setFocusId(monsterId);
     setTournamentBack(from);
@@ -109,8 +113,8 @@ export function App() {
     const ensured = ensureProgress(w, gameMasters(masters));
     // ゲーム開始イベント：現役モンスターを譲ってもらう（DEC-20261212-19）
     const gift = grantStarterGift(ensured, masters);
-    // チュートリアルは新規ゲームの開始時にだけ始める
-    const started = newGame ? startTutorial(gift.snapshot) : gift.snapshot;
+    // チュートリアルは新規ゲームの開始時にだけ始める。その前に牧場長のオープニング（イマモンの説明）を出す（2026-12-19）
+    const started = newGame ? withOpening(startTutorial(gift.snapshot)) : gift.snapshot;
     // 図鑑：旧セーブ・新規ゲームは今いる子とアーカイブをまとめて登録する（知らせは出さない、DEC-20261218-02）
     const synced = syncDex(started, { announce: Boolean(started.progress.dex) });
     // 写真コイン：ログインした日に1枚（上限30、DEC-20261218-06）
@@ -327,10 +331,12 @@ export function App() {
   }, [world]);
 
   /** 写真から誕生1回分のコインを使って、すぐ保存する（足りなければ false、DEC-20261218-06） */
-  const handleSpendPhotoCoin = async (): Promise<boolean> => {
+  const handleSpendPhotoCoin = async (amulet: AmuletGrade | null): Promise<boolean> => {
     if (!world) return false;
-    const next = spendPhotoCoin(world);
-    if (!next) return false;
+    const paid = spendPhotoCoin(world);
+    if (!paid) return false;
+    // 能力アップお守りも一緒に使う（docs/design/27 §5）
+    const next = amulet ? { ...paid, progress: consumeAmulet(paid.progress, amulet) ?? paid.progress } : paid;
     setWorldRaw(next);
     const saved = (await serial(() => saveWorldSnapshot(imamonDb, next))) as Snap;
     setWorldRaw({ ...saved, progress: saved.progress ?? next.progress });
@@ -446,7 +452,7 @@ export function App() {
                 setDetailBack('home');
                 setScreen('detail');
               }}
-              onRestartTutorial={() => updateTutorial(startTutorial(world))}
+              onRestartTutorial={() => updateTutorial(withOpening(startTutorial(world)))}
               pendingEvents={homeEvents}
               onPendingShown={() => setHomeEvents(null)}
               tournamentAlert={(() => {
@@ -455,7 +461,8 @@ export function App() {
                 return hasActive && needsEntry(w) && enteredIds(world.progress, w.absWeek).length === 0 ? '今週 未登録' : null;
               })()}
               overlay={
-                !tutorialHoldsHomeEvents(world) && needsDamOffer(world) ? (
+                // オープニング（牧場長の説明）の間は、イベント（ベテランからの贈りものも）を出さない
+                isOpeningActive(world.progress.tutorial) ? null : !tutorialHoldsDamOffer(world) && needsDamOffer(world) ? (
                   <DamOfferModal snapshot={world} masters={masters} onDone={handleUpdate} />
                 ) : needsYearEndReview(world) ? (
                   <YearEndReviewModal snapshot={world} masters={masters} onDone={handleUpdate} />
@@ -593,9 +600,25 @@ export function App() {
             />
           )}
 
+          {/* ライバル牧場（docs/design/27）：ホームのすみの今年の勝率と、年末の決着戦 */}
+          {screen === 'home' && world && masters && !needsDecider(world.progress) && (
+            <RivalCorner
+              snapshot={world}
+              masters={masters}
+              onOpen={() => {
+                openFromHome('records');
+                setRecordsTab('rival');
+              }}
+            />
+          )}
+          {screen === 'home' && world && masters && needsDecider(world.progress) && <RivalDecider snapshot={world} masters={masters} onUpdate={handleUpdate} />}
+
           {screen === 'home' && world && (world.progress.birthScenes?.length ?? 0) > 0 && (
             <BirthScene key={world.progress.birthScenes!.join(',')} snapshot={world} masters={masters} onDone={(next) => handleUpdate(next, '')} />
           )}
+
+          {/* ゲーム開始時のオープニング：牧場長がイマモンの世界・流れ・目的・年間行事を説明してからチュートリアルへ（2026-12-19） */}
+          {screen === 'home' && world && isOpeningActive(world.progress.tutorial) && <OpeningTalk snapshot={world} onDone={() => updateTutorial(finishOpening(world))} />}
 
           {world && (isTutorialActive(world.progress.tutorial) || currentEventTutorial(world.progress.tutorial)) && screen !== 'title' && screen !== 'newGame' && screen !== 'battle' && (
             <TutorialGuide snapshot={world} screen={screen} onNext={() => updateTutorial(tutorialNext(world))} onSkip={() => updateTutorial(tutorialSkip(world))} />

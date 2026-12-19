@@ -4,7 +4,10 @@ import type { Snap } from '../../core/game/dayProcessor.ts';
 import { STAT_NAMES } from '../../core/game/rules.ts';
 import type { MonsterEntity } from '../../core/types/monster.ts';
 import type { AppMasters } from '../masterLoader.ts';
-import { GoodsIcon, Portrait, fmtMil } from './GameUi.tsx';
+import { GoodsIcon, Portrait, cpuAppearance, fmtMil } from './GameUi.tsx';
+import { StaffPortrait } from './StaffPortrait.tsx';
+import { delegateCandidates, winRatePct } from '../../core/game/rival.ts';
+import { wl } from '../../app/rivalEvents.ts';
 import '../styles/game-event.css';
 import { playSe } from '../sound.ts';
 
@@ -23,8 +26,45 @@ const FALLBACK_BG: Record<string, string> = {
   R03: 'linear-gradient(160deg,#ffcf7a,#d8f0b0)',
   M02: 'linear-gradient(160deg,#ffcf8a,#fff7c0)',
   M08: 'linear-gradient(160deg,#9fe0ff,#fff2a8)',
-  T05: 'linear-gradient(160deg,#cfe8ff,#ffffff)'
+  T05: 'linear-gradient(160deg,#cfe8ff,#ffffff)',
+  T12: 'linear-gradient(160deg,#1a1030,#5a2a4a)',
+  T01: 'linear-gradient(160deg,#7a1020,#1b2350)',
+  T13: 'linear-gradient(160deg,#ff9a3c,#2a3a66)',
+  T14: 'linear-gradient(160deg,#ffd27a,#5a6a9a)',
+  T15: 'linear-gradient(160deg,#3a0a10,#c0392b)',
+  T09: 'linear-gradient(160deg,#0f1b33,#6b4fb0)'
 };
+
+/** ライバル対決の今の成績：代表とエースを並べ、勝率の棒と決着戦の星取り（docs/design/27 §6） */
+function RivalPanel(props: { view: NonNullable<GameEvent['rivalView']>; snapshot: Snap; masters: AppMasters }) {
+  const { view: v, snapshot: s, masters } = props;
+  const del = v.delegateId ? s.monsters.find((m) => m.monsterId === v.delegateId) ?? null : null;
+  const pp = winRatePct(v.player);
+  const rp = winRatePct(v.rival);
+  return (
+    <div class="ge-rival">
+      <div class="ge-rival-side is-me">
+        <span class="g-rival-tag is-delegate">代表</span>
+        {del && <Portrait monster={del} masters={masters} size={110} />}
+        <b>{del?.name ?? '—'}</b>
+      </div>
+      <div class="ge-rival-mid">
+        {v.bars && (
+          <>
+            <div class="ge-rival-bar is-me"><i style={{ width: `${pp}%` }} /><span>{pp}%（{wl(v.player)}）</span></div>
+            <div class="ge-rival-bar is-rival"><i style={{ width: `${rp}%` }} /><span>{rp}%（{wl(v.rival)}）</span></div>
+          </>
+        )}
+        {v.bouts && v.bouts.length > 0 && <div class="ge-rival-bouts">{v.bouts.map((b, i) => <span key={i}>{b === 'p' ? '●' : '○'}</span>)}</div>}
+      </div>
+      <div class="ge-rival-side is-rival">
+        <span class="g-rival-tag is-rival">ライバル</span>
+        {v.aceSpeciesId && <Portrait monster={{ name: v.aceName, appearance: cpuAppearance(masters, v.aceSpeciesId, v.aceAttrId) }} masters={masters} size={110} />}
+        <b>{v.aceName}</b>
+      </div>
+    </div>
+  );
+}
 
 function EventPicture(props: { ev: GameEvent; monster: MonsterEntity | null; masters: AppMasters }) {
   const { ev } = props;
@@ -35,6 +75,12 @@ function EventPicture(props: { ev: GameEvent; monster: MonsterEntity | null; mas
       {props.monster && (
         <div class="ge-monster">
           <Portrait monster={props.monster} masters={props.masters} size={150} />
+        </div>
+      )}
+      {ev.trainer && (
+        <div class={`ge-trainer ${ev.trainer.silhouette ? 'is-silhouette' : ''}`}>
+          <div class="ge-trainer-name">{ev.trainer.name}</div>
+          <StaffPortrait role={1} name={ev.trainer.name} rank={ev.trainer.rank} width={240} {...(ev.trainer.src ? { src: ev.trainer.src } : {})} sex={ev.trainer.sex} hideRank={!!ev.trainer.silhouette} />
         </div>
       )}
       {ev.goodsId && (
@@ -64,10 +110,10 @@ export function GameEventModal(props: { snapshot: Snap; masters: AppMasters; eve
 
   const stray = useMemo(() => (ev.id === 'R01' ? strayMonster(s, masters).monster : null), [ev.key]);
   // ★のイベント（挿絵の下中央を空けてある）は、決まった子がいなければ現役の先頭の子を重ねる
-  const shown =
+  const shown = ev.trainer ? null : (
     stray ??
     (ev.monsterId ? s.monsters.find((m) => m.monsterId === ev.monsterId) ?? null : null) ??
-    (STAR_EVENTS.has(ev.id) ? s.monsters.find((m) => m.lifeStage === 1) ?? s.monsters.find((m) => m.lifeStage === 0) ?? null : null);
+    (STAR_EVENTS.has(ev.id) ? s.monsters.find((m) => m.lifeStage === 1) ?? s.monsters.find((m) => m.lifeStage === 0) ?? null : null));
 
   const run = (choice: GameEventChoice) => {
     if (choice.pick && picking?.id !== choice.id) {
@@ -91,7 +137,7 @@ export function GameEventModal(props: { snapshot: Snap; masters: AppMasters; eve
     await props.onDone(result.snapshot, '');
   };
 
-  const pool = picking?.pick === 'actives' ? campCandidates(s) : picking?.pick === 'monsterAndStat' ? lectureCandidates(s) : [];
+  const pool = picking?.pick === 'actives' ? campCandidates(s) : picking?.pick === 'monsterAndStat' ? lectureCandidates(s) : picking?.pick === 'delegate' ? delegateCandidates(s) : [];
   const multi = picking?.pick === 'actives';
   const toggle = (id: string) => {
     setError(null);
@@ -103,6 +149,7 @@ export function GameEventModal(props: { snapshot: Snap; masters: AppMasters; eve
   return (
     <div class="ge-full" role="dialog" aria-modal="true" aria-label={ev.title}>
       <EventPicture ev={ev} monster={shown} masters={masters} />
+      {ev.rivalView && !result && <RivalPanel view={ev.rivalView} snapshot={s} masters={masters} />}
       <div class="ge-head">
         <h2 class="ge-title">{ev.title}</h2>
         <span class="ge-mil">所持金 {fmtMil(s.meta.playerMil)}</span>
@@ -126,7 +173,7 @@ export function GameEventModal(props: { snapshot: Snap; masters: AppMasters; eve
 
             {picking && (
               <div class="ge-pick">
-                <div class="ge-pick-label">{multi ? '連れて行く子をタップ（何体でも）' : '講習を受ける子をタップ'}</div>
+                <div class="ge-pick-label">{multi ? '連れて行く子をタップ（何体でも）' : picking.pick === 'delegate' ? '代表にする現役をタップ（1年間、この子の勝率で勝負します）' : '講習を受ける子をタップ'}</div>
                 <div class="ge-chips">
                   {pool.map((m) => (
                     <button key={m.monsterId} type="button" class={`ge-chip ${selected.includes(m.monsterId) ? 'is-on' : ''}`} onClick={() => toggle(m.monsterId)}>

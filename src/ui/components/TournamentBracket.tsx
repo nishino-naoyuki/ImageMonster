@@ -64,7 +64,8 @@ function scoreOf(m: MatchRec, entrant: number | null): string | null {
   return String(Math.round(m.result.hpRatio[side] * 100));
 }
 
-export function TournamentBracket(props: { bracket: Bracket; current: MatchRec | null }) {
+/** marks：ライバル対決の札（ID → 代表・ライバル、docs/design/27 §6）。名前の枠の頭に「代」「ラ」の印を付ける */
+export function TournamentBracket(props: { bracket: Bracket; current: MatchRec | null; marks?: Record<string, 'delegate' | 'rival'> }) {
   const b = props.bracket;
   const wrapRef = useRef<HTMLDivElement>(null);
   const R = b.rounds;
@@ -119,11 +120,24 @@ export function TournamentBracket(props: { bracket: Bracket; current: MatchRec |
         const me = ent.isPlayer;
         const gd = ent.fighter.goods ?? null;
         const x0 = mirror ? W - NAME_W + 4 : 2;
+        const mark = props.marks?.[ent.id];
         els.push(
           <g key={key++}>
-            <rect x={x0} y={node.y - ROW_H / 2 + 2} width={NAME_W - 8} height={ROW_H - 4} rx={4} fill={me ? '#ffe066' : champion === e ? '#ffd6d6' : '#ffffff'} stroke={champion === e ? RED : me ? '#e8a400' : '#9fb0d0'} stroke-width={champion === e ? 2.5 : 1} />
+            <rect x={x0} y={node.y - ROW_H / 2 + 2} width={NAME_W - 8} height={ROW_H - 4} rx={4} fill={me ? '#ffe066' : mark === 'rival' ? '#ffd0da' : champion === e ? '#ffd6d6' : '#ffffff'} stroke={champion === e || mark === 'rival' ? RED : me ? '#e8a400' : '#9fb0d0'} stroke-width={champion === e || mark ? 2.5 : 1} />
+            {mark && (
+              <g>
+                <title>{mark === 'delegate' ? 'ライバル対決の代表' : 'ライバルのエース'}</title>
+                <rect x={x0 + NAME_W - 8 - (gd ? 40 : 22)} y={node.y - 9} width={20} height={18} rx={4} fill={mark === 'delegate' ? '#3d8bfd' : '#e23c5a'} stroke={LINE} stroke-width={1.5} />
+                <text x={x0 + NAME_W - 8 - (gd ? 30 : 12)} y={node.y + 5} font-size="12" font-weight={900} fill="#fff" text-anchor="middle">
+                  {mark === 'delegate' ? '代' : 'ラ'}
+                </text>
+              </g>
+            )}
             <text x={mirror ? W - NAME_W + 12 : 10} y={node.y + 5} font-size="13" font-weight={me ? 900 : 600} fill={LINE}>
-              {ent.name.length > (gd ? 7 : 9) ? `${ent.name.slice(0, gd ? 7 : 9)}…` : ent.name}
+              {(() => {
+                const max = (gd ? 7 : 9) - (mark ? 2 : 0);
+                return ent.name.length > max ? `${ent.name.slice(0, max)}…` : ent.name;
+              })()}
             </text>
             {gd && (
               <g>

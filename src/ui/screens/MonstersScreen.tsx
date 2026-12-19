@@ -1,3 +1,4 @@
+import { RivalTag } from '../components/RivalUi.tsx';
 import { useMemo, useState } from 'preact/hooks';
 import { CONSTITUTION_LABEL } from '../../app/photoBirth.ts';
 import { birthDateLabel } from '../../core/game/breedingCycle.ts';
@@ -111,6 +112,7 @@ export function MonstersScreen(props: { snapshot: Snap; masters: AppMasters; onB
                     </span>
                     {m.name} {sexMark(m.sex)}
                     <GoodsTag goodsId={equippedGoodsId(s.progress.goods, m.monsterId)} size={28} />
+                    <RivalTag progress={s.progress} id={m.monsterId} />
                   </div>
                   <div class="ml-line">
                     {speciesName(masters, m.speciesId)}・{attrName(masters, m.attrId)}属性・{ageText(today, m.birthDay)}

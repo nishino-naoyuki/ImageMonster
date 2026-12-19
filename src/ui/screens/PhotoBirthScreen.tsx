@@ -1,3 +1,5 @@
+import { AMULET_GRADES, AMULET_LABEL, AMULET_PHOTO_CAP_ADD, AMULET_POT_RATE, amuletStock, type AmuletGrade } from '../../core/game/rival.ts';
+import { AmuletIcon } from '../components/RivalUi.tsx';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { formatHudDate } from '../../app/gameSession.ts';
 import {
@@ -20,6 +22,7 @@ import { toMonsterPublicView } from '../../core/types/monster.ts';
 import type { WorldSnapshot } from '../../core/types/world.ts';
 import { analyzePhotoBlobAndDiscard } from '../../infra/photo/browserPhotoAnalyzer.ts';
 import { MonsterCanvas } from '../components/MonsterCanvas.tsx';
+import { PhotoCoinIcon, PhotoCoinPileIcon } from '../components/ItemIcons.tsx';
 import { birthVideoKey } from '../specialVideo.ts';
 import { birthSe, playSe } from '../sound.ts';
 import type { AppMasters } from '../masterLoader.ts';
@@ -155,7 +158,8 @@ export function PhotoBirthScreen(props: {
   onBack: () => void;
   onRegister: (candidate: PhotoBirthCandidate, name: string) => Promise<void>;
   /** 写真コインを1回分使って保存する（足りなければ false、DEC-20261218-06） */
-  onSpendCoin: () => Promise<boolean>;
+  /** amulet：いっしょに使う能力アップお守り（docs/design/27 §5）。コインと一緒に減らす */
+  onSpendCoin: (amulet: AmuletGrade | null) => Promise<boolean>;
 }) {
   const { snapshot, masters, onBack, onRegister, onSpendCoin } = props;
   const [phase, setPhase] = useState<Phase>('select');
@@ -171,6 +175,9 @@ export function PhotoBirthScreen(props: {
   const [busy, setBusy] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [buyOpen, setBuyOpen] = useState(false);
+  /** 写真を読み込む前に使うかを選ぶお守り（docs/design/27 §5） */
+  const [amulet, setAmulet] = useState<AmuletGrade | null>(null);
+  const stock = snapshot.progress ? amuletStock(snapshot.progress) : { normal: 0, mid: 0, high: 0 };
   const cameraRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -218,10 +225,11 @@ export function PhotoBirthScreen(props: {
       // 結果はここで決まる。以降の演出は結果に影響しない
       // 図鑑の報酬：A 水準の割合と、7属性そろった種族の因子ボーナス（DEC-20261218-02）
       const dexBoost = snapshot.progress ? dexPhotoBoost(dexOf(snapshot.progress), masters.species.map((sp) => sp.id)) : undefined;
-      const c = createPhotoBirthCandidate({ analysis: result, snapshot, masters, forceProto: FORCE_RARE, dexBoost, photoPotCap: photoPotCapOf(snapshot), withPhotoSkill: true });
+      const c = createPhotoBirthCandidate({ analysis: result, snapshot, masters, forceProto: FORCE_RARE, dexBoost, photoPotCap: photoPotCapOf(snapshot), withPhotoSkill: true, amulet: amulet && stock[amulet] > 0 ? amulet : null });
       const isRare = isRareBirth(c, masters.species);
       // 結果が決まったところでコインを使う（読み込みに失敗したときは使わない）。使ったことはすぐ保存する
-      if (!(await onSpendCoin())) throw new Error('写真コインが足りません');
+      if (!(await onSpendCoin(amulet && stock[amulet] > 0 ? amulet : null))) throw new Error('写真コインが足りません');
+      setAmulet(null);
       const wait = ANALYZE_MIN_MS - (Date.now() - started);
       if (wait > 0) await sleep(wait);
       // 写真からの誕生では誕生の動画を流さない（2026-12-18 ユーザー指示「写真からモンスターが生まれる場合は動画不要」）。交配の誕生（BirthScene）は動画のまま
@@ -317,7 +325,8 @@ export function PhotoBirthScreen(props: {
           {snapshot.meta.playerMil.toLocaleString()} MIL
         </div>
         <div class="s04-pd s04-hud-box is-coin" title="写真から誕生は1回1枚。ログインした日に1枚もらえます（30枚まで）">
-          写真コイン <span class="s04-coin-num">{coins} / {PHOTO_COIN_MAX}</span>
+          <PhotoCoinIcon size={34} label="写真コイン" />
+          <span class="s04-coin-num">{coins} / {PHOTO_COIN_MAX}</span>
           <button type="button" class="s04-coin-buy" onClick={() => setBuyOpen(true)} disabled={busy}>
             買う
           </button>
@@ -439,6 +448,28 @@ export function PhotoBirthScreen(props: {
             </div>
           )}
 
+          {phase === 'select' && AMULET_GRADES.some((g) => stock[g] > 0) && (
+            <div class="s04-amulet" style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
+              <span>お守りを使う？</span>
+              <button type="button" class={`s04-btn ${amulet === null ? 's04-btn-blue' : ''}`} style={{ padding: '4px 12px', fontSize: '16px' }} onClick={() => setAmulet(null)}>
+                使わない
+              </button>
+              {AMULET_GRADES.filter((g) => stock[g] > 0).map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  class={`s04-btn ${amulet === g ? 's04-btn-blue' : ''}`}
+                  style={{ padding: '4px 12px', fontSize: '16px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                  title={`潜在能力 +${Math.round(AMULET_POT_RATE[g] * 100)}%・潜在の上限 +${AMULET_PHOTO_CAP_ADD[g]}`}
+                  onClick={() => setAmulet(g)}
+                >
+                  <AmuletIcon grade={g} size={22} />
+                  {AMULET_LABEL[g]}×{stock[g]}
+                </button>
+              ))}
+            </div>
+          )}
+
           <button
             type="button"
             class="s04-btn s04-btn-blue s04-main-btn"
@@ -447,7 +478,7 @@ export function PhotoBirthScreen(props: {
           >
             <EggIcon />
             {phase === 'select' ? '解析スタート' : 'ドキドキ…'}
-            {phase === 'select' && <span class="s04-coin-cost">コイン{PHOTO_COIN_COST}枚</span>}
+            {phase === 'select' && <span class="s04-coin-cost"><PhotoCoinIcon size={22} />×{PHOTO_COIN_COST}</span>}
           </button>
         </>
       )}
@@ -583,6 +614,9 @@ export function PhotoBirthScreen(props: {
             <h2 id="s04-buy-title" class="s03-modal-title">
               写真コインを買う
             </h2>
+            <div class="s04-coin-pile">
+              <PhotoCoinPileIcon size={140} />
+            </div>
             <p class="s03-modal-text">
               {PHOTO_COIN_PRICE_YEN === null ? '価格：未定' : `1枚 ${PHOTO_COIN_PRICE_YEN.toLocaleString()}円`}
               <br />

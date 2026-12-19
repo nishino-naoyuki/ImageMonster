@@ -100,15 +100,18 @@ export function listCpuTrainers(regions: RegionsDistrictsMaster, worldSeed: stri
 }
 
 /** 個体の担当トレーナーの ID（地区が見つからないときは区分の1人目） */
-export function cpuTrainerIdOf(c: Pick<CpuMonster, 'id' | 'district' | 'tier'>, regions: RegionsDistrictsMaster): string {
+export function cpuTrainerIdOf(c: Pick<CpuMonster, 'id' | 'district' | 'tier'> & { trainerId?: string }, regions: RegionsDistrictsMaster): string {
+  if (c.trainerId) return c.trainerId;
   const d = regions.regions.flatMap((r) => r.districts).find((x) => x.id === c.district);
   const n = d ? trainerCount(d.baselineActivePop, c.tier) : 1;
   return `tr-${c.district}-${c.tier}-${hashSeed('cpu-trainer-slot', c.id) % n}`;
 }
 
 /** 担当トレーナー（バトルの作戦の賢さなどに使える。ランク 0:E〜5:S） */
-export function cpuTrainerOf(c: Pick<CpuMonster, 'id' | 'district' | 'tier'>, regions: RegionsDistrictsMaster, worldSeed: string | number): CpuTrainer {
-  const id = cpuTrainerIdOf(c, regions);
+export function cpuTrainerOf(c: Pick<CpuMonster, 'id' | 'district' | 'tier'> & { trainerId?: string }, regions: RegionsDistrictsMaster, worldSeed: string | number): CpuTrainer {
+  const own = c.trainerId?.match(/^tr-(.+)-([0-3])-(\d+)$/);
+  if (own) return makeTrainer(worldSeed, own[1]!, Number(own[2]) as 0 | 1 | 2 | 3, Number(own[3]));
+  const id = cpuTrainerIdOf({ id: c.id, district: c.district, tier: c.tier }, regions);
   const slot = Number(id.slice(id.lastIndexOf('-') + 1));
   return makeTrainer(worldSeed, c.district, c.tier, slot);
 }

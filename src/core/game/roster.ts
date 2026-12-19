@@ -11,6 +11,7 @@ import { applyMoney, salePrice } from './economy.ts';
 import { BREEDING_SLOTS, activeCapacity, isCompetitionAge } from './rules.ts';
 import type { CpuMonster } from './state.ts';
 import { hashSeed } from './tournament.ts';
+import { isProtectedDelegate } from './rival.ts';
 
 export type RosterResult = { ok: true; snapshot: Snap; message: string } | { ok: false; error: string };
 
@@ -73,6 +74,8 @@ export function sellMonster(s: Snap, monsterId: string, species: SpeciesDef[], d
   const m = s.monsters.find((x) => x.monsterId === monsterId);
   if (!m) return { ok: false, error: '個体が見つかりません' };
   const day = s.meta.currentDay;
+  // ライバル対決の代表は、年末の結果発表まで手放せない（docs/design/27 §4-2）
+  if (isProtectedDelegate(s.progress, monsterId, day)) return { ok: false, error: `${m.name} は今年のライバル対決の代表です。12月の結果発表のあとに売却できます` };
   const price = salePrice(m, s.progress.careers[m.monsterId], species, day);
   const others = districtIds.filter((d) => d !== s.playerCenter.areaId);
   const dest = others[hashSeed(monsterId, day) % Math.max(1, others.length)] ?? s.playerCenter.areaId;

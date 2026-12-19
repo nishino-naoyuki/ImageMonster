@@ -4,6 +4,7 @@ import { breedingCapacity } from '../../core/game/roster.ts';
 import { DAYS_PER_WEEK, DAYS_PER_YEAR } from '../../core/game/rules.ts';
 import { GameFrame, Portrait, Tabs, ageText, fmtMil, sexMark, speciesName } from '../components/GameUi.tsx';
 import { CpuTrainerList } from '../components/CpuTrainerList.tsx';
+import { RivalBook } from '../components/RivalUi.tsx';
 import { DexPanel } from '../components/DexPanel.tsx';
 import { dexOf, dexOwnedCount, dexTotal } from '../../core/game/dex.ts';
 import { TournamentLog, TournamentRanking } from '../components/TournamentRanking.tsx';
@@ -14,7 +15,7 @@ import '../styles/skills.css';
  * S11 記録室：図鑑（DEC-20261218-02、最初のタブ）・繁殖牧場（引退した個体）・殿堂（全国・世界大会の優勝）・アーカイブ（売却・死亡した個体）・全国のトレーナー（DEC-20261213-17）
  * 2026-12-14：大会画面にあったランキングと大会成績をここへ移した（大会画面はカレンダーと登録に絞る）。
  */
-type Tab = 'dex' | 'ranking' | 'log' | 'farm' | 'hall' | 'archive' | 'trainers';
+type Tab = 'dex' | 'ranking' | 'log' | 'rival' | 'farm' | 'hall' | 'archive' | 'trainers';
 
 function dateText(day: number): string {
   return `${Math.floor(day / DAYS_PER_YEAR) + 1}年目 第${Math.floor((day % DAYS_PER_YEAR) / DAYS_PER_WEEK) + 1}週`;
@@ -32,10 +33,11 @@ export function RecordsScreen(props: { snapshot: Snap; masters: AppMasters; onBa
             ['dex', `図鑑（${dexOwnedCount(dexOf(s.progress))}/${dexTotal(masters.species.map((x) => x.id))}）`],
             ['ranking', 'ランキング'],
             ['log', '大会成績'],
+            ['rival', 'ライバル'],
             ['farm', `繁殖牧場（${farm.length}/${breedingCapacity(s)}）`],
             ['hall', '殿堂'],
             ['archive', 'アーカイブ'],
-            ['trainers', '全国のトレーナー']
+            ['trainers', 'トレーナー']
           ]}
           value={tab}
           onChange={setTab}
@@ -43,12 +45,13 @@ export function RecordsScreen(props: { snapshot: Snap; masters: AppMasters; onBa
         {tab === 'dex' && <DexPanel snapshot={s} masters={masters} onOpenDetail={props.onOpenDetail} />}
         {tab === 'ranking' && <TournamentRanking snapshot={s} masters={masters} />}
         {tab === 'log' && <TournamentLog snapshot={s} />}
+        {tab === 'rival' && <RivalBook snapshot={s} masters={masters} />}
         {tab === 'trainers' && (
           <div class="g-panel" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
             <CpuTrainerList snapshot={s} masters={masters} />
           </div>
         )}
-        <div class="g-panel is-scroll" style={{ flex: 1, display: tab === 'dex' || tab === 'trainers' || tab === 'ranking' || tab === 'log' ? 'none' : undefined }}>
+        <div class="g-panel is-scroll" style={{ flex: 1, display: tab === 'dex' || tab === 'trainers' || tab === 'ranking' || tab === 'log' || tab === 'rival' ? 'none' : undefined }}>
           {tab === 'farm' && (
             <div class="g-card-grid">
               {farm.map((m) => {

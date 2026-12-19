@@ -57,7 +57,8 @@ describe('全国トレーナーの立ち絵', () => {
   });
 
   it('ID に無い絵は置かない', () => {
-    const known = new Set(ids.map((id) => `${id}.png`));
+    // 海外のライバル3人の立ち絵（docs/design/27・29）も置いてよい
+    const known = new Set([...ids.map((id) => `${id}.png`), 'rival_r08.png', 'rival_r09.png', 'rival_r10.png']);
     const extra = fs.readdirSync(DIR).filter((f) => f !== '.gitkeep' && !known.has(f));
     expect(extra).toEqual([]);
   });

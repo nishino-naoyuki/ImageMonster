@@ -5,6 +5,7 @@
 import type { GrowthType, MonsterEntity, StatTuple8 } from '../types/monster.ts';
 import type { DexState } from './dex.ts';
 import type { PhotoCoinState } from './photoCoins.ts';
+import type { AmuletGrade, AmuletStock, RivalState } from './rival.ts';
 import type { Intensity, SponsorTier } from './rules.ts';
 import type { TutorialState } from './tutorial.ts';
 
@@ -50,6 +51,12 @@ export interface CpuMonster {
   /** 引退日（繁殖入り）・最後に配合した日 */
   retiredDay?: number;
   lastBredDay?: number;
+  /** ライバルのエース（rival.ts）。出られる大会に必ず出る。旧データには無い */
+  rivalId?: string;
+  /** 担当トレーナーの ID（ライバルのエースだけ。無ければ ID から決める） */
+  trainerId?: string;
+  /** 戦い方の賢さを決めて持つ（ライバルのエース）。無ければ区分から決める */
+  tactics?: number;
 }
 
 export type PlanKind = 'auto' | 'train' | 'skill' | 'rest' | 'media';
@@ -170,6 +177,8 @@ export interface Pregnancy {
   bredDay: number;
   dueDay: number;
   child: MonsterEntity;
+  /** 母に持たせた能力アップお守り（rival.ts）。子の潜在能力にはもう効いている。配合が取り消されたら返す */
+  amulet?: AmuletGrade;
 }
 
 export interface GameProgress {
@@ -241,4 +250,8 @@ export interface GameProgress {
   dex?: DexState;
   /** 写真コイン（photoCoins.ts、DEC-20261218-06）。旧データには無い（ログインの配布で作る） */
   photoCoins?: PhotoCoinState;
+  /** ライバル牧場（rival.ts、docs/design/27）。旧データには無い */
+  rival?: RivalState;
+  /** 能力アップお守りの数（ライバルを倒したときだけもらえる）。旧データには無い */
+  amulets?: AmuletStock;
 }

@@ -1,3 +1,4 @@
+import { RivalTag, currentRivalFace } from './RivalUi.tsx';
 import { useMemo, useState } from 'preact/hooks';
 import { competitionStartDay, isCompetitionAge, DAYS_PER_WEEK, DAYS_PER_YEAR } from '../../core/game/rules.ts';
 import { RANK_LETTERS, weekInfo } from '../../core/game/tournament.ts';
@@ -32,6 +33,7 @@ export function TournamentRanking(props: { snapshot: Snap; masters: AppMasters }
   }, [scope, ranking, cpuById]);
   const viewRow = viewRows.find((r) => r.id === viewId) ?? null;
   /** 装備中のグッズ（自牧場は所持品から、CPU は個体ごとに決まったもの、DEC-20261213-06） */
+  const face = currentRivalFace(s, masters);
   const goodsIdOf = (id: string): string | null => {
     const c = cpuById.get(id);
     return c ? cpuGoodsId(c) : equippedGoodsId(s.progress.goods, id);
@@ -134,6 +136,7 @@ export function TournamentRanking(props: { snapshot: Snap; masters: AppMasters }
                         <td>
                           <span style={{ textDecoration: 'underline' }}>{r.name}</span>
                           <GoodsTag goodsId={goodsIdOf(r.id)} size={24} />
+                          <RivalTag progress={s.progress} id={r.id} face={face} />
                         </td>
                         <td>{speciesName(masters, r.speciesId)}</td>
                         {scope === 'national' && <td>{districtName(masters.regions, r.district)}</td>}

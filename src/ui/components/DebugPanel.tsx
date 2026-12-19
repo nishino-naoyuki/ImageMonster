@@ -9,6 +9,7 @@ import { Modal, STAGE_LABEL } from './GameUi.tsx';
 import { SPECIAL_VIDEO_LIST, debugCaption, type SpecialVideoKey } from '../specialVideo.ts';
 import { SpecialVideo } from './SpecialVideo.tsx';
 import { CounterFxPreview } from './CounterFxPreview.tsx';
+import { RivalDebugSection } from './RivalDebugSection.tsx';
 import type { AppMasters } from '../masterLoader.ts';
 
 /**
@@ -16,6 +17,7 @@ import type { AppMasters } from '../masterLoader.ts';
  * 所持金・日付（先へ進めるだけ）・自牧場の各モンスターの能力・潜在・疲労・年齢・段階・治療日数・寿命を書きかえる。
  * 特殊演出動画（docs/design/24）を1本ずつ再生して確かめられる（2026-12-14）。
  * バトルのカウンター演出（スロー・アップ）を試合をせずに確かめられる（2026-12-15）。
+ * ライバル牧場の段・成績・決着戦を切りかえて、ライバルのイベントを確かめられる（2026-12-19、docs/design/27）。
  */
 const numStyle = { width: '78px', height: '28px', fontFamily: 'inherit', fontSize: '17px', borderRadius: '6px', padding: '0 4px' };
 
@@ -116,6 +118,7 @@ export function DebugPanel(props: { snapshot: Snap; masters: AppMasters | null; 
           })}
         </div>
       </div>
+      <RivalDebugSection snapshot={s} masters={props.masters} onApply={props.onApply} onClose={props.onClose} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '17px' }}>
         <b style={{ color: '#ffe066' }}>特殊演出動画を見る（タップでスキップ・終わるとこの画面に戻ります。セーブは変わりません）</b>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>

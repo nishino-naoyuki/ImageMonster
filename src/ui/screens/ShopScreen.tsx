@@ -1,3 +1,5 @@
+import { AMULET_GRADES, AMULET_NAME, AMULET_POT_RATE, amuletStock } from '../../core/game/rival.ts';
+import { AmuletIcon } from '../components/RivalUi.tsx';
 import { useState } from 'preact/hooks';
 import type { Snap } from '../../core/game/dayProcessor.ts';
 import { buyGoods, equipGoods } from '../../core/game/economy.ts';
@@ -76,7 +78,14 @@ export function ShopScreen(props: { snapshot: Snap; masters: AppMasters; onBack:
                 </select>
               </div>
             )}
-            {s.progress.goods.length === 0 && <div class="g-muted">まだありません</div>}
+            {/* 能力アップお守り（ライバルを倒したときだけもらえる。SHOP では売らない、docs/design/27 §5） */}
+            {AMULET_GRADES.filter((g) => amuletStock(s.progress)[g] > 0).map((g) => (
+              <div key={g} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '4px 0', borderBottom: '1px solid #263d6e' }} title={`生まれる子の潜在能力 +${Math.round(AMULET_POT_RATE[g] * 100)}%（交配・写真誕生で使う）`}>
+                <AmuletIcon grade={g} size={30} />
+                {AMULET_NAME[g]} ×{amuletStock(s.progress)[g]} <span class="g-muted">お守り（装備しない）</span>
+              </div>
+            ))}
+            {s.progress.goods.length === 0 && AMULET_GRADES.every((g) => amuletStock(s.progress)[g] === 0) && <div class="g-muted">まだありません</div>}
             {s.progress.goods.map((g) => {
               const def = goodsById(g.goodsId);
               const on = active && g.equippedTo === active.monsterId;

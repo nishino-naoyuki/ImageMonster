@@ -11,6 +11,7 @@ import { GoodsTag, Modal, Portrait, ageText, cpuAppearance, fmtMil, sexMark, spe
 import { ATTR_COLOR, RadarChart } from './RadarChart.tsx';
 import { StaffPortrait } from './StaffPortrait.tsx';
 import { StatsAndSkills } from './StatsAndSkills.tsx';
+import { RIVALS, rivalById, rivalState, rivalTrainer, rivalTrainerKey } from '../../core/game/rival.ts';
 
 /**
  * 記録室「トレーナー」タブ（DEC-20261213-17）：全国の CPU トレーナーの一覧。
@@ -44,10 +45,27 @@ export function CpuTrainerList(props: { snapshot: Snap; masters: AppMasters }) {
   const [trainerId, setTrainerId] = useState<string | null>(null);
   const [monsterId, setMonsterId] = useState<string | null>(null);
 
-  const all = useMemo(
-    () => summarizeCpuTrainers({ cpu: s.progress.cpu, regions: masters.regions, worldSeed: s.meta.worldId, today, absWeek }),
-    [s.progress.cpu, masters.regions, s.meta.worldId, today, absWeek]
-  );
+  // ライバル（docs/design/27）：登場したライバルは、選ばれた全国のトレーナーの名前・牧場名をライバルの名前に置きかえ、エースをその人の担当にする
+  const rivalNames = useMemo(() => {
+    const st = rivalState(s.progress);
+    const m = new Map<string, { name: string; ranchName: string }>();
+    for (const d of RIVALS) {
+      if (st.appeared[d.id] === undefined || d.trainerTier === null) continue;
+      const tr = rivalTrainer(d, s, masters.regions);
+      if (tr.trainerId) m.set(tr.trainerId, { name: d.name, ranchName: d.ranchName });
+    }
+    return m;
+  }, [s.progress.rival, s.playerCenter.areaId, s.meta.worldId, masters.regions]);
+  const all = useMemo(() => {
+    const cpu = s.progress.cpu.map((c) => {
+      const d = c.rivalId && !c.trainerId ? rivalById(c.rivalId) : undefined;
+      return d ? { ...c, trainerId: rivalTrainerKey(rivalTrainer(d, s, masters.regions), d) } : c;
+    });
+    return summarizeCpuTrainers({ cpu, regions: masters.regions, worldSeed: s.meta.worldId, today, absWeek }).map((t) => {
+      const r = rivalNames.get(t.id);
+      return r ? { ...t, ...r } : t;
+    });
+  }, [s.progress.cpu, masters.regions, s.meta.worldId, today, absWeek, rivalNames]);
   const regionOf = useMemo(() => {
     const m = new Map<string, string>();
     for (const r of masters.regions.regions) for (const d of r.districts) m.set(d.id, r.id);
@@ -118,6 +136,7 @@ export function CpuTrainerList(props: { snapshot: Snap; masters: AppMasters }) {
               <div class="ml-name">
                 <span class={`tr-rank is-${t.rank}`}>{RANK_LABEL[t.rank]}</span>
                 {t.name}
+                {rivalNames.has(t.id) && <span class="g-rival-tag is-rival" style={{ marginLeft: '6px' }}>ライバル</span>}
               </div>
               <div class="ml-line">
                 {t.ranchName}・{districtName(masters.regions, t.district)}

@@ -25,10 +25,11 @@ import type { MonsterEntity, StatTuple8 } from '../core/types/monster.ts';
 import { dayToCalendarDate } from '../core/types/world.ts';
 import { juvenileSlotsUsed } from './breeding.ts';
 import { createPhotoBirthCandidate } from './photoBirth.ts';
+import { RIVAL_IMAGES, debugRivalEvent, resolveRivalEvent, rivalFixedEvent, type RivalEventId } from './rivalEvents.ts';
 
 export type EventMasters = GameMasters & PhotoMonsterMasters;
 
-export type GameEventId = 'G01' | 'S01' | 'S02' | 'S04' | 'S06' | 'S09' | 'R01' | 'R03' | 'M02' | 'M08' | 'T05';
+export type GameEventId = 'G01' | 'S01' | 'S02' | 'S04' | 'S06' | 'S09' | 'R01' | 'R03' | 'M02' | 'M08' | 'T05' | RivalEventId;
 
 /** 選択肢。pick は選ぶ前に決めるもの（個体を複数・個体1体と能力1つ） */
 export interface GameEventChoice {
@@ -36,7 +37,8 @@ export interface GameEventChoice {
   label: string;
   /** 押せないときの理由（押せるときは null） */
   disabled: string | null;
-  pick?: 'actives' | 'monsterAndStat';
+  /** delegate：ライバル対決の代表（現役1体） */
+  pick?: 'actives' | 'monsterAndStat' | 'delegate';
   primary?: boolean;
 }
 
@@ -55,6 +57,19 @@ export interface GameEvent {
   unitCost?: number;
   goodsId?: string;
   goodsPrice?: number;
+  /** 挿絵の左に立たせる人（ライバルのトレーナー、docs/design/27）。silhouette は顔を隠す（予告） */
+  trainer?: { name: string; src: string; sex: 'm' | 'f'; rank: number; silhouette?: boolean };
+  /** ライバル対決の今の成績（代表とエースを並べ、勝率の棒を出す） */
+  rivalView?: {
+    delegateId: string | null;
+    aceName: string;
+    aceSpeciesId: string | null;
+    aceAttrId: number;
+    player: { n: number; v: number };
+    rival: { n: number; v: number };
+    bars: boolean;
+    bouts?: ('p' | 'r')[];
+  };
 }
 
 export type GameEventOutcome = { ok: true; snapshot: Snap; message: string } | { ok: false; error: string };
@@ -76,7 +91,7 @@ export const TITLE_GIFT = 10000;
 const STRAY_MAX_PER_PLAY = 3;
 const PEDDLER_DISCOUNT = 0.5;
 
-const IMAGES: Record<GameEventId, string> = {
+const IMAGES: Record<Exclude<GameEventId, RivalEventId>, string> = {
   G01: 'ev_g01_hajimari.jpg',
   S01: 'ev_s01_hatsumode.jpg',
   S02: 'ev_s02_hanami.jpg',
@@ -347,6 +362,9 @@ function fixedEvent(s: Snap, masters: EventMasters): GameEvent | null {
     if (g) return g;
   }
   if (c.month === 1 && !isDone(s, `S01:${y}`)) return buildS01(s, `S01:${y}`);
+  // ライバル牧場（docs/design/27）：結果発表は年間表彰式（S09）より前、予告は S09 のあと
+  const rival = rivalFixedEvent(s, masters);
+  if (rival) return rival;
   if (c.month === 2 && c.weekInMonth >= 2 && !isDone(s, `T05:${y}`) && nonBreeding(s).length > 0) return buildT05(s, `T05:${y}`);
   if (c.month === 4 && !isDone(s, `S02:${y}`)) return buildS02(s, `S02:${y}`);
   if (((c.month === 7 && c.weekInMonth >= 4) || (c.month === 8 && c.weekInMonth <= 2)) && !isDone(s, `S04:${y}`) && s.monsters.some((m) => m.lifeStage === 1)) {
@@ -506,7 +524,13 @@ export const GAME_EVENT_LIST: { id: GameEventId; name: string }[] = [
   { id: 'R01', name: '迷子のモンスター' },
   { id: 'R03', name: '行商人のキャラバン' },
   { id: 'M02', name: 'ひらめき' },
-  { id: 'M08', name: 'はじめての優勝' }
+  { id: 'M08', name: 'はじめての優勝' },
+  { id: 'T12', name: 'ライバルの予告' },
+  { id: 'T01', name: 'ライバル宣言（代表を選ぶ・本当に始まる）' },
+  { id: 'T13', name: 'ライバル：大会前のひとこと' },
+  { id: 'T14', name: 'ライバル：大会後の結果報告' },
+  { id: 'T15', name: 'ライバル：決着戦の申し込み' },
+  { id: 'T09', name: 'ライバル：年末の結果発表' }
 ];
 
 /**
@@ -528,6 +552,7 @@ export function debugGameEvent(s: Snap, masters: EventMasters, id: GameEventId):
     case 'R03': return buildR03(s, key);
     case 'M02': return buildM02(s, key);
     case 'M08': return lead ? buildM08(key, lead, 'title', 'デバッグ杯') : 'モンスターがいません';
+    default: return debugRivalEvent(s, masters, id, key);
   }
 }
 
@@ -537,6 +562,7 @@ export function debugEventBlocker(s: Snap, id: GameEventId): string | null {
   if (id === 'T05' && nonBreeding(s).length === 0) return '現役か幼年がいません';
   if (id === 'S04' && !s.monsters.some((m) => m.lifeStage === 1)) return '現役がいません';
   if (id === 'M08' && nonBreeding(s).length === 0) return 'モンスターがいません';
+  if ((id === 'T01' || id === 'T13' || id === 'T14' || id === 'T15' || id === 'T09') && !s.monsters.some((m) => m.lifeStage === 1)) return '現役がいません';
   return null;
 }
 
@@ -570,6 +596,12 @@ export function resolveGameEvent(s: Snap, masters: EventMasters, ev: GameEvent, 
   const y = dayToCalendarDate(s.meta.currentDay).year;
   let n: Snap = s;
   let message = '';
+
+  if (ev.id in RIVAL_IMAGES) {
+    const r = resolveRivalEvent(s, masters, ev, opts);
+    if (!r.ok) return r;
+    return { ok: true, snapshot: isDebug ? clearDebugEvent(r.snapshot) : markDone(r.snapshot, ev.key), message: r.message };
+  }
 
   switch (ev.id) {
     case 'G01': {

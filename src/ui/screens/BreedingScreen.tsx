@@ -1,3 +1,5 @@
+import { AMULET_GRADES, AMULET_LABEL, AMULET_NAME, AMULET_POT_RATE, amuletStock, type AmuletGrade } from '../../core/game/rival.ts';
+import { AmuletIcon } from '../components/RivalUi.tsx';
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { damOptions, defaultSireKey, executeBreeding, juvenileSlotsUsed, pedigreeLookup, previewPair, sireOptions, type SireOption } from '../../app/breeding.ts';
 import { birthDateLabel, breedingSeasonNote } from '../../core/game/breedingCycle.ts';
@@ -30,6 +32,9 @@ export function BreedingScreen(props: { snapshot: Snap; masters: AppMasters; onB
   const [sireKey, setSireKey] = useState<string | null>(() => defaultSireKey(sires, s.meta.playerMil));
   const [damId, setDamId] = useState<string | null>(dams.find((x) => !x.note)?.monster.monsterId ?? dams[0]?.monster.monsterId ?? null);
   const [childName, setChildName] = useState('');
+  /** 母に持たせるお守り（docs/design/27 §5） */
+  const [amulet, setAmulet] = useState<AmuletGrade | null>(null);
+  const stock = amuletStock(s.progress);
   /** 種付けボタンを押したあと、牧場長が画面下の帯で話す（確認 → 結果。2026-12-18 ユーザー指示、DEC-20261218-15） */
   const [breedTalk, setBreedTalk] = useState<{ mode: 'confirm' } | { mode: 'done' | 'error'; lines: string[] } | null>(null);
   /** 父母を並べて見る画面 */
@@ -78,12 +83,13 @@ export function BreedingScreen(props: { snapshot: Snap; masters: AppMasters; onB
     }
   };
   const breedNow = async (sire: SireOption, dam: MonsterEntity) => {
-    const r = executeBreeding(s, sire, dam, bm, childName, Date.now());
+    const r = executeBreeding(s, sire, dam, bm, childName, Date.now(), amulet && stock[amulet] > 0 ? amulet : null);
     if (!r.ok) {
       setBreedTalk({ mode: 'error', lines: ['すみません、この組み合わせでは種付けできません。', r.error] });
       return;
     }
     setChildName('');
+    setAmulet(null);
     await props.onUpdate(r.snapshot, r.message);
     setBreedTalk({
       mode: 'done',
@@ -97,6 +103,7 @@ export function BreedingScreen(props: { snapshot: Snap; masters: AppMasters; onB
     const lines = [`${dam.name} に ${sire.monster.name} を種付けしますね。`];
     const top = preview?.speciesInheritanceProbs[0];
     if (top) lines.push(`生まれそうなのは ${top.speciesName}（${Math.round(top.probPct)}%）あたりです。`);
+    if (amulet) lines.push(`${dam.name} に ${AMULET_NAME[amulet]} を持たせます（生まれる子の潜在能力 +${Math.round(AMULET_POT_RATE[amulet] * 100)}%）。`);
     lines.push(sire.fee > 0 ? `配合料 ${fmtMil(sire.fee)} がかかります。よろしいですか？` : '自牧場の父なので配合料はかかりません。よろしいですか？');
     return lines;
   })();
@@ -167,6 +174,19 @@ export function BreedingScreen(props: { snapshot: Snap; masters: AppMasters; onB
               牧場長のアドバイス
             </button>
           </div>
+          {AMULET_GRADES.some((g) => stock[g] > 0) && (
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <span class="g-muted">母に持たせるお守り</span>
+              <button type="button" class={`g-btn is-small ${amulet === null ? 'is-on' : ''}`} onClick={() => setAmulet(null)}>
+                持たせない
+              </button>
+              {AMULET_GRADES.filter((g) => stock[g] > 0).map((g) => (
+                <button key={g} type="button" class={`g-btn is-small ${amulet === g ? 'is-on' : ''}`} onClick={() => setAmulet(g)} title={`生まれる子の潜在能力 +${Math.round(AMULET_POT_RATE[g] * 100)}%`}>
+                  <AmuletIcon grade={g} size={22} /> {AMULET_LABEL[g]}（×{stock[g]}）
+                </button>
+              ))}
+            </div>
+          )}
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
             <input
               type="text"

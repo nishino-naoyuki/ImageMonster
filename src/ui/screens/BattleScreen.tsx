@@ -14,6 +14,8 @@ import { BattleStage, STAGE_H, STAGE_W } from '../../proto2d/battleStage.ts';
 import { MonsterSprite, NEUTRAL_FACE } from '../../proto2d/monsterSprite.ts';
 import { GameFrame, GoodsTag, cpuAppearance, fmtMil } from '../components/GameUi.tsx';
 import { TournamentBracket } from '../components/TournamentBracket.tsx';
+import { rivalMarks } from '../components/RivalUi.tsx';
+import { rivalForStep } from '../../core/game/rival.ts';
 import { MonsterSkills } from '../components/MonsterSkills.tsx';
 import { ATTR_COLOR, RadarChart } from '../components/RadarChart.tsx';
 import type { AppMasters } from '../masterLoader.ts';
@@ -82,8 +84,12 @@ export function spritePortrait(sp: MonsterSprite): string {
 
 type Phase = 'bracket' | 'fight' | 'saving' | 'result';
 
-function BracketView(props: { bracket: Bracket; current: MatchRec | null }) {
+function BracketView(props: { bracket: Bracket; current: MatchRec | null; marks?: Record<string, 'delegate' | 'rival'> }) {
   const b = props.bracket;
+  const tag = (i: number | null) => {
+    const mk = i === null ? undefined : props.marks?.[b.entrants[i]!.id];
+    return mk ? <span class={`g-rival-tag is-${mk}`}>{mk === 'delegate' ? '代表' : 'ライバル'}</span> : null;
+  };
   const name = (i: number | null) => (i === null ? '—' : b.entrants[i]!.name);
   const isMe = (i: number | null) => i !== null && b.entrants[i]!.isPlayer;
   if (b.format === 'league' || b.format === 'single') {
@@ -95,6 +101,7 @@ function BracketView(props: { bracket: Bracket; current: MatchRec | null }) {
               <span>
                 {name(m.a)}
                 <GoodsTag goodsId={m.a === null ? null : b.entrants[m.a]!.fighter.goods?.id} size={18} />
+                {tag(m.a)}
               </span>
               {m.result && <b>{Math.round(m.result.hpRatio[0] * 100)}</b>}
             </div>
@@ -102,6 +109,7 @@ function BracketView(props: { bracket: Bracket; current: MatchRec | null }) {
               <span>
                 {name(m.b)}
                 <GoodsTag goodsId={m.b === null ? null : b.entrants[m.b]!.fighter.goods?.id} size={18} />
+                {tag(m.b)}
               </span>
               {m.result && <b>{Math.round(m.result.hpRatio[1] * 100)}</b>}
             </div>
@@ -110,7 +118,7 @@ function BracketView(props: { bracket: Bracket; current: MatchRec | null }) {
       </div>
     );
   }
-  return <TournamentBracket bracket={b} current={props.current} />;
+  return <TournamentBracket bracket={b} current={props.current} {...(props.marks ? { marks: props.marks } : {})} />;
 }
 
 export function BattleScreen(props: {
@@ -221,7 +229,7 @@ export function BattleScreen(props: {
     <GameFrame title={b.title} subtitle={`${b.entrants.length}体参加`} snapshot={s} onBack={() => (phase === 'result' ? exit() : undefined)} backLabel={phase === 'result' ? 'ホーム' : '大会中'}>
       <div class="g-body">
         <div class={`g-panel ${b.format === 'tournament' ? '' : 'is-scroll'}`} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-          <BracketView bracket={b} current={current} />
+          <BracketView bracket={b} current={current} marks={rivalMarks(s.progress)} />
         </div>
         <div class="g-col" style={{ width: '330px' }}>
           {/* 結果の一覧が長くても「ホームへ」が画面の外に出ないよう、一覧だけをスクロールさせる（2026-12-18） */}
@@ -337,7 +345,7 @@ export function BattleScreen(props: {
   );
 }
 
-function FightView(props: { snapshot: Snap; masters: AppMasters; bracket: Bracket; match: MatchRec; onDone: () => void }) {
+export function FightView(props: { snapshot: Snap; masters: AppMasters; bracket: Bracket; match: MatchRec; onDone: () => void; /** VS 画面の帯（決着戦の「1本目 ●○」など）。無ければ因縁の対決のときだけ出す */ banner?: string }) {
   const { snapshot: s, masters, bracket: b, match: m } = props;
   const ea = b.entrants[m.a!]!;
   const eb = b.entrants[m.b!]!;
@@ -374,6 +382,14 @@ function FightView(props: { snapshot: Snap; masters: AppMasters; bracket: Bracke
   const [portraits, setPortraits] = useState<[string, string] | null>(null);
   const me = playerSide === 0 ? ea : eb;
   const foe = playerSide === 0 ? eb : ea;
+  // 因縁の対決（ライバル対決の代表とエースが直接当たったとき、docs/design/27 §4-3）
+  const rivalBanner = useMemo(() => {
+    if (props.banner) return { main: props.banner, sub: '' };
+    const c = s.progress.rival?.current;
+    if (!c || c.outcome || me.id !== c.delegateId || foe.id !== c.aceId) return null;
+    const t = s.progress.rival?.h2hTotal[c.rivalId];
+    return { main: '因縁の対決', sub: `${rivalForStep(c.step).name}のエース　直接対決 ${t ? `${t.w}勝${t.l}敗` : '初対決'}` };
+  }, [m]);
   const records = useMemo(() => {
     try {
       return fighterRecords(s, b, playerSide === 0 ? [m.a!, m.b!] : [m.b!, m.a!]);
@@ -795,6 +811,12 @@ function FightView(props: { snapshot: Snap; masters: AppMasters; bracket: Bracke
               </div>
             </div>
           ))}
+          {rivalBanner && (
+            <div class="g-vs-rival-band">
+              {rivalBanner.main}
+              {rivalBanner.sub && <small>{rivalBanner.sub}</small>}
+            </div>
+          )}
           <div class="g-vs-mark">VS</div>
           <div class="g-vs-hint">タップで試合開始</div>
           {/* 音（対戦カード表示2）の頭の「ドン」に合わせた演出：白い閃光・衝撃の輪・火花（2026-12-18） */}

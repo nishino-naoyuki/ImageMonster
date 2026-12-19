@@ -33,6 +33,7 @@ import { autoEquip, INITIAL_SKILL_IDS, skillById, skillLearnChance, skillLearnDa
 import type { ArchiveRecord, DailyPlan, GameProgress } from './state.ts';
 import { absWeekOf, hashSeed, isTournamentDay, progenyPoints, weekInfo, type Bracket } from './tournament.ts';
 import { defaultTutorial } from './tutorial.ts';
+import { healRivalPair, isProtectedDelegate, protectAceLifespan, replaceRetiredAce, tallyRivalDay } from './rival.ts';
 import { equippedGoodsDef, resolveTournamentDay, type DayTournamentContext, type PlayerTournamentResult } from './tournamentDay.ts';
 
 export interface GameMasters {
@@ -283,7 +284,9 @@ export function processDay(params: { snapshot: Snap; masters: GameMasters; playe
     const ctx = tournamentContext(s, masters);
     if (ctx.week.kind || ctx.week.worldCup) {
       const out = resolveTournamentDay(ctx, params.playerBracket ?? null);
-      s = { ...s, progress: { ...s.progress, cpu: out.cpu, qualifiers: out.qualifiers } };
+      // ライバルとの勝率（全員参加の大会だけ）と直接対決を数える（docs/design/27 §4）
+      const rivalProgress = tallyRivalDay({ progress: s.progress, year: ctx.week.year, kind: ctx.week.kind, season: ctx.week.season, players: out.players, cpuBefore: s.progress.cpu, cpuAfter: out.cpu });
+      s = { ...s, progress: { ...rivalProgress, cpu: out.cpu, qualifiers: out.qualifiers } };
       events.push(...out.news);
       for (const r of out.players) {
         tournaments.push(r);
@@ -397,14 +400,17 @@ export function processDay(params: { snapshot: Snap; masters: GameMasters; playe
   s = { ...s, monsters, progress };
 
   // 3) 寿命
-  const dead = s.monsters.filter((m) => day + 1 - m.birthDay >= m.lifespanDays);
+  // ライバル対決の代表は、年末の結果発表までいなくならない（docs/design/27 §4-2）
+  const dead = s.monsters.filter((m) => day + 1 - m.birthDay >= m.lifespanDays && !isProtectedDelegate(s.progress, m.monsterId, day));
   for (const m of dead) {
     s = removePlayerMonster(s, m, '死亡', day);
     events.push(`${m.name} が天寿を全うしました。記録室に記録されます`);
   }
 
-  // 4) CPU箱庭
-  const cpuOut = cpuDailyStep({ rng, cpu: s.progress.cpu, today: day, isTournamentDay: tDay, species: masters.species, seq: s.progress.cpuSeq });
+  // 4) CPU箱庭（ライバルのエースは年末の結果発表まで寿命を延ばす）
+  const aceId = s.progress.rival?.current && !s.progress.rival.current.outcome ? s.progress.rival.aceId : null;
+  const cpuIn = aceId ? protectAceLifespan(s.progress.cpu, aceId, day) : s.progress.cpu;
+  const cpuOut = cpuDailyStep({ rng, cpu: cpuIn, today: day, isTournamentDay: tDay, species: masters.species, seq: s.progress.cpuSeq });
   let cpuBirths = s.progress.cpuBirths ?? [];
   if (Object.keys(cpuOut.retiredByDistrict).length > 0) {
     // 12月に引退した数だけ、翌年3月最終週に生まれる（DEC-20261212-39）
@@ -416,6 +422,12 @@ export function processDay(params: { snapshot: Snap; masters: GameMasters; playe
     events.push(`全国の牧場で${total}体のモンスターが引退しました。来年の3月最終週に同じ数の子が生まれます`);
   }
   s = { ...s, progress: { ...s.progress, cpu: cpuOut.cpu, cpuSeq: cpuOut.seq, cpuBirths } };
+  // ライバルのエースが引退したら、子が次のエースになる（docs/design/27 §3）
+  const ace = replaceRetiredAce(s.progress, day, masters.species, s.playerCenter.areaId);
+  if (ace.event) {
+    s = { ...s, progress: ace.progress };
+    events.push(ace.event);
+  }
 
   return { snapshot: s, events, tournament, tournaments, actions };
 }
@@ -540,12 +552,21 @@ export function removePlayerMonster(s: Snap, m: MonsterEntity, reason: ArchiveRe
       plans,
       entries,
       archive: [...s.progress.archive, rec],
-      // 出産待ちの母がいなくなったら、その配合は取り消し
+      // 出産待ちの母がいなくなったら、その配合は取り消し（持たせたお守りは返す）
       pregnancies: (s.progress.pregnancies ?? []).filter((p) => p.damId !== m.monsterId),
+      ...refundAmulets(s.progress, m.monsterId),
       goods: s.progress.goods.map((g) => (g.equippedTo === m.monsterId ? { ...g, equippedTo: null } : g)),
       mediaOffers: s.progress.mediaOffers.filter((o) => o.monsterId !== m.monsterId)
     }
   };
+}
+
+function refundAmulets(p: GameProgress, damId: string): Pick<GameProgress, 'amulets'> | Record<string, never> {
+  const back = (p.pregnancies ?? []).filter((x) => x.damId === damId && x.amulet);
+  if (back.length === 0) return {};
+  const st = { normal: p.amulets?.normal ?? 0, mid: p.amulets?.mid ?? 0, high: p.amulets?.high ?? 0 };
+  for (const x of back) st[x.amulet!] += 1;
+  return { amulets: st };
 }
 
 // ───────────────────────── 新しい日の始まり ─────────────────────────
@@ -622,6 +643,12 @@ export function startNewDay(params: { snapshot: Snap; masters: GameMasters }): {
   s = { ...s, progress: { ...s.progress, entries, mediaOffers: s.progress.mediaOffers.filter((o) => o.expiresDay > day) } };
   // 年初の能力値（DEC-20261212-47）：年が変わったら取り直し、年の途中で加わった個体はその日の値を入れる
   s = { ...s, progress: { ...s.progress, yearStartStats: updateYearStartStats(s, d.year) } };
+  // ライバル対決：全員参加の大会の日の朝、代表とエースのけがを治す（docs/design/27 §4-2「なぜか、けがが治った！」）
+  if (isTournamentDay(day) && weekInfo(masters.calendar, day).kind === 'qualifier') {
+    const healed = healRivalPair(s);
+    s = healed.snapshot;
+    for (const name of healed.healed) events.push(`なぜか、${name} のけがが治った！ 今日の大会に出場します`);
+  }
   // 出産（3月最終週の1日目、DEC-20261212-37・39）
   const born = processBirths(s, day, masters.species);
   s = born.snapshot;
