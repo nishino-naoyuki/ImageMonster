@@ -13,7 +13,7 @@ import { grantStarterGift } from '../../src/app/starterGift.ts';
 import { GAME_START_DAY, isBreedingSeason } from '../../src/core/game/breedingCycle.ts';
 import { isCpuActive } from '../../src/core/game/cpuWorld.ts';
 import { ensureProgress, type GameMasters, type Snap } from '../../src/core/game/dayProcessor.ts';
-import { TUTORIAL_STEPS, startTutorial, tutorialAct, tutorialHoldsHomeEvents, tutorialNext, tutorialSkip, tutorialText, type TutorialStepId } from '../../src/core/game/tutorial.ts';
+import { OPENING_SECTIONS, TUTORIAL_STEPS, currentTutorialStep, finishOpening, isOpeningActive, openingPages, startTutorial, tutorialAct, tutorialHoldsDamOffer, tutorialHoldsHomeEvents, tutorialNext, tutorialSkip, tutorialText, withOpening, type TutorialStepId } from '../../src/core/game/tutorial.ts';
 import { parseNicksCsv } from '../../src/core/master/masterValidator.ts';
 import type { PhotoMonsterMasters } from '../../src/core/photo/photoMonsterGenerator.ts';
 import type { CalendarMaster, RegionsDistrictsMaster } from '../../src/core/types/master.ts';
@@ -81,16 +81,34 @@ describe('チュートリアルと箱庭', () => {
     const out = await advanceWeekAndSave({ db, snapshot: cur, dayAuthority: new LocalDayAdvanceAuthority(), calendar, masters });
     expect(out.battle).toBeNull();
     cur = tutorialAct(out.snapshot as Snap, 'advanceWeek');
-    expect(cur.progress.tutorial?.step).toBe('openBreeding');
+    // 大会のあとは、牧場長が繁殖用のメスの話をしてから販売を出す（2026-12-19）
+    expect(cur.progress.tutorial?.step).toBe('buyDam');
     expect(dayToCalendarDate(cur.meta.currentDay)).toMatchObject({ month: 4, weekInMonth: 2 });
     expect(tutorialHoldsHomeEvents(cur)).toBe(false);
     expect(needsDamOffer(cur)).toBe(true);
+    expect(tutorialHoldsDamOffer(cur)).toBe(true);
+    expect(tutorialText(cur, 'buyDam')).toContain('繁殖用のメスを紹介');
+    cur = tutorialNext(cur);
+    expect(cur.progress.tutorial?.step).toBe('openBreeding');
+    expect(tutorialHoldsDamOffer(cur)).toBe(false);
   }, 60000);
 
   it('案内の途中でも、始めた週が過ぎたらイベントを待たせない。スキップしたらすぐ出す', async () => {
     const { s } = await newGame();
     expect(tutorialHoldsHomeEvents({ ...s, meta: { ...s.meta, currentDay: GAME_START_DAY + 7 } })).toBe(false);
     expect(tutorialHoldsHomeEvents(tutorialSkip(s))).toBe(false);
+  });
+
+  it('繁殖用のメスの販売は、案内中は大会のあとの説明まで待たせる（オープニング中も）。スキップ・4週たったら待たせない', async () => {
+    const { s } = await newGame();
+    expect(tutorialHoldsDamOffer(withOpening(s))).toBe(true);
+    expect(tutorialHoldsDamOffer(s)).toBe(true);
+    // 週が変わっても、案内が大会のところなら待たせる
+    const nextWeek = { ...atStep(s, 'advanceWeek'), meta: { ...s.meta, currentDay: GAME_START_DAY + 7 } };
+    expect(tutorialHoldsDamOffer(nextWeek)).toBe(true);
+    expect(tutorialHoldsDamOffer({ ...nextWeek, meta: { ...s.meta, currentDay: GAME_START_DAY + 28 } })).toBe(false);
+    expect(tutorialHoldsDamOffer(tutorialSkip(s))).toBe(false);
+    expect(tutorialHoldsDamOffer(atStep(s, 'breed'))).toBe(false);
   });
 
   it('4月に買ったメスで種付けでき、出産は翌年3月最終週と案内する', async () => {
@@ -190,5 +208,46 @@ describe('チュートリアルと箱庭', () => {
     expect({ ...filled.progress, tutorial: undefined }).toEqual({ ...old, tutorial: undefined });
     const { progress: _p, ...bare } = s;
     expect(ensureProgress(bare, masters).progress.tutorial?.status).toBe('none');
+  });
+});
+
+describe('オープニング（牧場長のイマモンの説明、2026-12-19）', () => {
+  it('新規ゲームはオープニングから始まり、見終えるとトレーナーのあいさつへ進む', async () => {
+    const { s } = await newGame();
+    const opened = withOpening(s);
+    expect(isOpeningActive(opened.progress.tutorial)).toBe(true);
+    // オープニングの間はチュートリアルのステップを出さず、操作でも進まない
+    expect(currentTutorialStep(opened.progress.tutorial)).toBeNull();
+    expect(tutorialAct(opened, 'openTraining')).toBe(opened);
+    expect(withOpening(opened)).toBe(opened);
+    const done = finishOpening(opened);
+    expect(isOpeningActive(done.progress.tutorial)).toBe(false);
+    expect(done.progress.tutorial).toEqual({ status: 'active', step: 'welcome', startDay: GAME_START_DAY });
+    expect(currentTutorialStep(done.progress.tutorial)?.id).toBe('welcome');
+    expect(finishOpening(done)).toBe(done);
+    // 「次へ」でもオープニングだけが終わる（チュートリアルは最初から）
+    expect(tutorialNext(opened).progress.tutorial).toEqual(done.progress.tutorial);
+  });
+
+  it('「ようこそ！イマモンの世界へ」から始まり、世界観・流れ・目的・年間行事の順に話す', async () => {
+    const { s } = await newGame();
+    const pages = openingPages(withOpening(s));
+    expect(pages[0]!.text.startsWith('ようこそ！ イマモンの世界へ！')).toBe(true);
+    expect(pages[0]!.text).toContain('ナオさん');
+    expect(pages[0]!.text).toContain('「イマモン牧場」');
+    const order = OPENING_SECTIONS.map((x) => x.id);
+    const seen = [...new Set(pages.map((p) => p.section))];
+    expect(seen).toEqual(order);
+    // 贈りもの（G01）がまだなら、最後にお客さんの話をしてつなぐ
+    expect(pages.at(-1)!.text).toContain('お客さん');
+    const afterGift = { ...s, progress: { ...s.progress, eventLog: [{ k: 'G01', w: 0 }] } };
+    expect(openingPages(afterGift).at(-1)!.text).not.toContain('お客さん');
+  });
+
+  it('スキップしたチュートリアルや旧セーブにはオープニングを付けない', async () => {
+    const { s } = await newGame();
+    const skipped = tutorialSkip(s);
+    expect(withOpening(skipped)).toBe(skipped);
+    expect(isOpeningActive(skipped.progress.tutorial)).toBe(false);
   });
 });

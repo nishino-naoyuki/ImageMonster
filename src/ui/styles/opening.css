@@ -1,0 +1,156 @@
+/* ゲーム開始時のオープニング（OpeningTalk）。StaffTalk の帯（70）の上に、進み具合・説明の板を重ねる。
+   確認のモーダル（g-modal 80）より下。板の外のタップは下の帯（次へ）に通す */
+.opening {
+  position: absolute;
+  inset: 0;
+  z-index: 72;
+  pointer-events: none;
+}
+.opening-top {
+  position: absolute;
+  top: 18px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.opening-sections {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: 1;
+}
+.opening-sections li {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(8, 14, 30, 0.7);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 18px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.opening-sections li.is-done {
+  color: #ffffff;
+  border-color: rgba(76, 207, 90, 0.8);
+}
+.opening-sections li.is-now {
+  background: linear-gradient(180deg, #ffd84a 0%, #f5a800 100%);
+  border-color: #ffffff;
+  color: #3a2300;
+}
+.opening-count {
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 800;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+}
+.opening-btn {
+  pointer-events: auto;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 2px solid #ffffff;
+  background: rgba(8, 14, 30, 0.8);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.opening-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.opening-title {
+  position: absolute;
+  left: 56px;
+  top: 150px;
+  display: flex;
+  flex-direction: column;
+  color: #ffffff;
+  font-size: 76px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-shadow: 0 4px 0 #0f1b33, 0 0 24px rgba(255, 212, 38, 0.6);
+  animation: opening-pop 0.5s ease-out;
+}
+.opening-title small {
+  font-size: 30px;
+  letter-spacing: 0.3em;
+  color: #ffd426;
+}
+.opening-hello {
+  color: #ffd426;
+  font-size: 34px;
+}
+.opening-board {
+  pointer-events: auto;
+  position: absolute;
+  left: 48px;
+  top: 84px;
+  width: 800px;
+  box-sizing: border-box;
+  padding: 16px 24px 18px;
+  border-radius: 16px;
+  border: 4px solid #0f1b33;
+  background: rgba(255, 252, 240, 0.97);
+  box-shadow: 0 6px 0 rgba(15, 27, 51, 0.6);
+  color: #0f1b33;
+  animation: opening-pop 0.25s ease-out;
+}
+.opening-board h2 {
+  margin: 0 0 10px;
+  font-size: 26px;
+  font-weight: 900;
+  color: #b45309;
+}
+.opening-board dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.opening-row {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 6px 0;
+  border-top: 2px dashed rgba(15, 27, 51, 0.18);
+}
+.opening-row:first-child {
+  border-top: none;
+}
+.opening-row dt {
+  flex: none;
+  width: 150px;
+  font-size: 22px;
+  font-weight: 900;
+  color: #1d4ed8;
+}
+.opening-row dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+@keyframes opening-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening-title,
+  .opening-board {
+    animation: none;
+  }
+}

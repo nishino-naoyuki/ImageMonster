@@ -10,7 +10,7 @@
 import { PHOTO_COIN_COST, PHOTO_COIN_DAILY, PHOTO_COIN_MAX } from './photoCoins.ts';
 import type { Snap } from './dayProcessor.ts';
 import { birthDateLabel, dueDayFor, isBreedingSeason } from './breedingCycle.ts';
-import { DAYS_PER_WEEK, isCompetitionAge } from './rules.ts';
+import { DAYS_PER_WEEK, DAYS_PER_YEAR, isCompetitionAge } from './rules.ts';
 import type { WeekInfo } from './tournament.ts';
 
 /** 写真誕生の幼年枠（app/photoBirth.ts の JUVENILE_SLOT_MAX・countJuveniles と同じ。core から app は読めないので同じ数え方を持つ） */
@@ -26,6 +26,7 @@ export type TutorialStepId =
   | 'openTournament'
   | 'enterTournament'
   | 'advanceWeek'
+  | 'buyDam'
   | 'openBreeding'
   | 'breed'
   | 'birth'
@@ -58,6 +59,8 @@ export interface TutorialState {
   seenEvents?: EventTutorialId[];
   /** 案内中の大会の初回案内（step は EVENT_TUTORIALS の何番目か）。旧データには無い */
   event?: { id: EventTutorialId; step: number };
+  /** true のあいだは、チュートリアルの前に牧場長のオープニング（イマモンの説明）を出す（2026-12-19）。旧データには無い */
+  opening?: boolean;
 }
 
 // ───────────────────────── 大会の初回案内（2026-12-18） ─────────────────────────
@@ -149,6 +152,8 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
   { id: 'openTournament', chapter: 2, screens: ['home', 'training'], speaker: 1, title: '大会：画面を開く', waitFor: 'openTournament', goTo: 'ホームの「大会」を開いてください' },
   { id: 'enterTournament', chapter: 2, screens: ['tournament'], speaker: 1, title: '大会：登録する', waitFor: 'enterTournament', goTo: 'ホームの「大会」を開いてください' },
   { id: 'advanceWeek', chapter: 3, screens: ['home'], speaker: 1, title: '1週進める', waitFor: 'advanceWeek', goTo: 'ホームに戻って「次の週へ」を押してください' },
+  // 大会のあとに、繁殖用のメスの購入（DEC-20261212-38）を牧場長が説明してから出す（2026-12-19 ユーザー指示）
+  { id: 'buyDam', chapter: 4, screens: ['home'], speaker: 2, title: '繁殖：繁殖用のメスを迎える', goTo: 'ホームに戻ってください' },
   { id: 'openBreeding', chapter: 4, screens: ['home'], speaker: 2, title: '種付け：画面を開く', waitFor: 'openBreeding', goTo: 'ホームの「誕生」→「交配」を開いてください' },
   { id: 'breed', chapter: 4, screens: ['breeding'], speaker: 2, title: '種付け：父と母を選ぶ', waitFor: 'breed', goTo: 'ホームの「誕生」→「交配」を開いてください' },
   { id: 'birth', chapter: 4, screens: ['home', 'breeding'], speaker: 2, title: '出産の時期', goTo: 'ホームに戻ってください' },
@@ -169,15 +174,16 @@ export function isTutorialActive(t: TutorialState | undefined): t is TutorialSta
   return t?.status === 'active';
 }
 
-/** 今のステップ（案内中でなければ null） */
+/** 今のステップ（案内中でなければ null）。オープニングの間はまだ始まっていないので null */
 export function currentTutorialStep(t: TutorialState | undefined): TutorialStep | null {
-  if (!isTutorialActive(t)) return null;
+  if (!isTutorialActive(t) || t.opening) return null;
   return TUTORIAL_STEPS[indexOf(t.step)] ?? null;
 }
 
-/** 次のステップへ。最後のステップなら完了にする */
+/** 次のステップへ。最後のステップなら完了にする（オープニングの間はオープニングを終える） */
 export function nextTutorialStep(t: TutorialState): TutorialState {
   if (!isTutorialActive(t)) return t;
+  if (t.opening) return finishOpeningState(t);
   const next = TUTORIAL_STEPS[indexOf(t.step) + 1];
   return next ? { ...t, step: next.id } : { ...t, status: 'done' };
 }
@@ -200,6 +206,143 @@ function withTutorial(s: Snap, next: TutorialState): Snap {
 /** チュートリアルを最初から始める（新規ゲームの開始時・「もう一度見る」） */
 export function startTutorial(s: Snap): Snap {
   return withTutorial(s, { status: 'active', step: 'welcome', startDay: s.meta.currentDay });
+}
+
+// ───────────────────────── オープニング（2026-12-19） ─────────────────────────
+
+/** オープニングを出す状態か（チュートリアルの案内中で、まだオープニングを見終えていない） */
+export function isOpeningActive(t: TutorialState | undefined): boolean {
+  return isTutorialActive(t) && t.opening === true;
+}
+
+function finishOpeningState(t: TutorialState): TutorialState {
+  const { opening: _done, ...rest } = t;
+  return rest;
+}
+
+/** チュートリアルの前にオープニングを付ける（新規ゲームの開始時・「もう一度見る」） */
+export function withOpening(s: Snap): Snap {
+  const t = s.progress.tutorial;
+  if (!isTutorialActive(t) || t.opening) return s;
+  return withTutorial(s, { ...t, opening: true });
+}
+
+/** オープニングを終えて、チュートリアル（トレーナーのあいさつ）へ進む */
+export function finishOpening(s: Snap): Snap {
+  const t = s.progress.tutorial;
+  if (!t?.opening) return s;
+  return withTutorial(s, finishOpeningState(t));
+}
+
+export type OpeningSection = 'welcome' | 'world' | 'flow' | 'goal' | 'calendar' | 'start';
+
+/** オープニングの区切り（画面の上の進み具合に出す） */
+export const OPENING_SECTIONS: readonly { id: OpeningSection; label: string }[] = [
+  { id: 'welcome', label: 'ようこそ' },
+  { id: 'world', label: '世界観' },
+  { id: 'flow', label: 'ゲームの流れ' },
+  { id: 'goal', label: 'ゲームの目的' },
+  { id: 'calendar', label: '年間行事' },
+  { id: 'start', label: 'はじめよう' }
+];
+
+export interface OpeningPage {
+  section: OpeningSection;
+  /** 牧場長のせりふ。\n は改行 */
+  text: string;
+  /** せりふの上に出す説明の板（流れ・年間行事など） */
+  board?: { title: string; rows: readonly (readonly [string, string])[] };
+}
+
+/**
+ * オープニングで牧場長が話す内容（2026-12-19 ユーザー指示：「ようこそ！イマモンの世界へ」と話しかけ、
+ * 世界観・ゲームの流れ・ゲームの目的・年間行事を説明してからチュートリアルに入る）。
+ * 数字は実際のルール（rules.ts・breedingCycle.ts・tournament.ts・gameEvents.ts）に合わせる。文言は【仮決め】。
+ */
+export function openingPages(s: Snap): OpeningPage[] {
+  const owner = s.playerCenter.ownerName?.trim();
+  const you = owner ? `${owner}さん` : 'オーナー';
+  const center = s.playerCenter.name?.trim();
+  const district = s.playerCenter.districtName?.trim();
+  const giftPending = !!s.progress.starterGift && !(s.progress.eventLog ?? []).some((e) => e.k === 'G01');
+  return [
+    {
+      section: 'welcome',
+      text: `ようこそ！ イマモンの世界へ！\nわたしはこの牧場の牧場長です。今日から${you}が、${center ? `「${center}」` : 'この牧場'}のオーナーですよ。どうぞよろしく！`
+    },
+    {
+      section: 'world',
+      text: 'この世界には「イマモン」と呼ばれるモンスターがいます。\nイマモンは写真から生まれます。写真の色で属性が、写真の雰囲気で顔つきが決まり、同じ写真からは同じ姿の子が生まれるんです。'
+    },
+    {
+      section: 'world',
+      text: `日本の47の地区には、イマモンを育てる牧場がたくさんあります。${district ? `ここ${district}でも、たくさんの牧場が腕を競っていますよ。` : ''}\nどの牧場も、自慢のイマモンを鍛えて大会に出し、日本一・世界一を目指しているんです。`
+    },
+    {
+      section: 'world',
+      text: 'イマモンは1歳から「現役」として大会に出られます。\n引退したあとは繁殖牧場で親になり、次の世代へ血をつなぎます。強い親から強い子へ……血統を重ねていくのも、この世界の楽しみです。'
+    },
+    {
+      section: 'flow',
+      text: '牧場の時間は1週ずつ進みます。1年は50週です。\n毎週やることは、上の3つだけ。これをくり返して、イマモンを強くしていきます。',
+      board: {
+        title: '毎週の流れ',
+        rows: [
+          ['① 育成', '今週の練習を決める（疲れたら休養）'],
+          ['② 大会', '週の最終日の大会に登録する'],
+          ['③ 次の週へ', '1週進む。大会の日はバトルで作戦を指示']
+        ]
+      }
+    },
+    {
+      section: 'flow',
+      text: '大会で勝つと賞金（MIL）とランキングのポイントがもらえます。\n賞金でスタッフを雇い、施設を広げ、グッズをそろえる。牧場の経営もあなたの腕の見せどころです。'
+    },
+    {
+      section: 'goal',
+      text: 'まず目指すのは「日本一」――夏か冬の全国大会での優勝です！\nその先には、2年に1度、世界の強豪64体が集まる「世界大会」が待っています。',
+      board: {
+        title: 'ゲームの目的',
+        rows: [
+          ['目標', '全国大会で優勝して日本一になる'],
+          ['その先', '世界大会で優勝して世界一になる'],
+          ['やり込み', '名血統を作る・図鑑を埋める']
+        ]
+      }
+    },
+    {
+      section: 'calendar',
+      text: '1年の行事も覚えておきましょう。まずは春から夏です。\n大会は毎週の最終日にあり、月例地区大会（1・2・4・5・7・8・10月の最終週）ではランキングのポイントがもらえます。',
+      board: {
+        title: '年間行事（春〜夏）',
+        rows: [
+          ['4〜5月', '種付けの季節（4月第1週〜5月最終週）・お花見'],
+          ['6月', '夏の全国大会 地区予選 → 6月第5週 夏の全国大会'],
+          ['7〜8月', '夏合宿のおさそい・2年に1度の世界大会（7月）'],
+          ['9月', '秋の地区予選 → 秋の地域大会・台風に注意']
+        ]
+      }
+    },
+    {
+      section: 'calendar',
+      text: '続いて秋から次の春までです。\n12月は1年の締めくくり。引退させた子は繁殖牧場に入り、春の種付けで親になれます。3月の終わりには、春に種付けした子が生まれますよ。',
+      board: {
+        title: '年間行事（冬〜春）',
+        rows: [
+          ['11月', '冬の全国大会 地区予選 → 冬の地域予選'],
+          ['12月', '冬の全国大会（第5週）・年間表彰式・引退の見直し'],
+          ['1〜2月', '初詣・幼年が1歳になり現役デビュー・特別講習'],
+          ['3月', '春の地区予選 → 春の地域大会・最終週に子が誕生']
+        ]
+      }
+    },
+    {
+      section: 'start',
+      text: giftPending
+        ? 'お話はここまで！ 実際の動かし方は、トレーナーが画面を動かしながら案内してくれます。\n……おや、さっそくお客さんが訪ねてきたようですよ。'
+        : 'お話はここまで！ 実際の動かし方は、トレーナーが画面を動かしながら案内してくれます。\nそれでは、イマモンの世界を楽しんでくださいね！'
+    }
+  ];
 }
 
 /** 操作を箱庭に反映する。進まないときは同じ参照を返す（保存が要るかの判定に使う） */
@@ -320,6 +463,17 @@ export function tutorialHoldsHomeEvents(s: Snap): boolean {
   return indexOf(t.step) < indexOf('openBreeding');
 }
 
+/**
+ * 繁殖用のメスの購入（app/damOffer.ts）をまだ出さないか（2026-12-19 ユーザー指示：まず大会登録 → 大会、そのあとに購入）。
+ * 案内中は「繁殖用のメスを迎える」の説明を見終えるまで待たせる。案内を進めないまま4週たったら待たせない。
+ */
+export function tutorialHoldsDamOffer(s: Snap): boolean {
+  const t = s.progress.tutorial;
+  if (!isTutorialActive(t)) return false;
+  if (Math.floor(s.meta.currentDay / DAYS_PER_WEEK) - Math.floor(t.startDay / DAYS_PER_WEEK) >= 4) return false;
+  return t.opening === true || indexOf(t.step) <= indexOf('buyDam');
+}
+
 // ───────────────────────── 文言 ─────────────────────────
 
 /**
@@ -352,6 +506,20 @@ export function tutorialText(s: Snap, id: TutorialStepId, tokenCost: number | nu
         '「次の週へ」を押すと1週間進み、決めた練習をして、登録した大会の日にはバトルが始まります。進めるたびに自動でセーブされます。' +
         (tokenCost === null ? '' : `1週進めるごとにトークンを${tokenCost}つ使います。押す前に、育成と大会の登録を確かめましょう。`)
       );
+    case 'buyDam': {
+      // 繁殖メスの販売は1年目に1回だけ（app/damOffer.ts の needsDamOffer と同じ条件。core から app は読めない）
+      const offerPending = !s.progress.damOfferDone && day < DAYS_PER_YEAR;
+      const head = '大会おつかれさまでした！ ここからは、次の世代を育てる「繁殖」の話です。\n';
+      if (offerPending)
+        return (
+          head +
+          'ちょうど近所の牧場主さんが、引退した繁殖用のメスを紹介してくれるそうです。メスを1体迎えると、繁殖牧場の母として、この春のうちに種付けができます。\n' +
+          '「次へ」を押すと紹介が始まります。買わずに断ることもできますよ。'
+        );
+      return hasDam
+        ? head + '繁殖牧場にいるメスが母になり、ほかの牧場の種牡（父）と種付けして子を産みます。'
+        : head + '今は母になるメスが繁殖牧場にいません。12月に現役のメスを引退させると、繁殖牧場に入って次の春から母になれます。';
+    }
     case 'openBreeding':
       return inSeason
         ? '4月第1週〜5月最終週は種付けの季節です。「誕生」を押して「交配」を選んでください。'
