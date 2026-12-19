@@ -159,6 +159,10 @@ const RING_CX = STAGE_W / 2;
 const RING_CY = 478;
 
 const INK = '#0f1b33';
+/** 咆哮の演出：身を引く溜め（秒）・音の波が相手に届くまで（秒）・吠える動き全体（秒）。2026-12-19 */
+const ROAR_WINDUP = 0.14;
+const ROAR_HIT = 0.32;
+const ROAR_LIFE = 1.0;
 /** 状態異常の見た目（2026-12-13 DEC-20261213-10）：体の色・頭の上の札・まわりの粒 */
 export type StageStatus = 'poison' | 'burn' | 'fear' | 'para' | 'conf' | 'bind';
 
@@ -298,6 +302,22 @@ interface Wave {
   color: string;
 }
 
+/**
+ * 咆哮の演出（2026-12-19 追加）：吠えた側の体のふくらみ・口から相手へ広がる音の波、
+ * ひるんだ側のびくっとした動きと頭の上を回る星（ひるみの秒数だけ）
+ */
+interface RoarFx {
+  from: 0 | 1;
+  age: number;
+  /** 吠える動きと音の波の長さ（秒） */
+  life: number;
+  /** 音の波が届く距離（m） */
+  rM: number;
+  stunned: boolean;
+  /** ひるみ（星）を見せる秒数 */
+  stunSec: number;
+}
+
 interface RangeRing {
   x: number;
   y: number;
@@ -414,6 +434,7 @@ export class BattleStage {
   private slashes: Slash[] = [];
   private waves: Wave[] = [];
   private rings: RangeRing[] = [];
+  private roars: RoarFx[] = [];
   private caption: { name: string; sub: string; side: 0 | 1; color: string; age: number; life: number; ult: boolean } | null = null;
   private tags: SkillTag[] = [];
   /** 必殺技のカットインが終わったら出す技名の札 */
@@ -892,13 +913,25 @@ export class BattleStage {
     const a = this.actors[from];
     const b = this.actors[1 - from];
     if (!a || !b) return;
-    if (this.toggles.shake) this.shakeAmp = Math.max(this.shakeAmp, 22);
+    if (this.toggles.shake) this.shakeAmp = Math.max(this.shakeAmp, 30);
     this.onSfx?.({ kind: 'roar' });
     this.rings.push({ x: a.homeX, y: a.groundY, rM: rangeM, age: 0, life: 1.1, color: '#ffb347', label: '咆哮' });
+    // 2026-12-19：吠えたと分かるように、体をふくらませ・口から音の波・集中線・「ガオォォッ!!」の文字を出す
+    this.roars = this.roars.filter((r) => r.from !== from);
+    this.roars.push({ from, age: 0, life: ROAR_LIFE, rM: rangeM, stunned, stunSec: Math.max(0.4, stunSec) });
+    const ha = this.headPoint(a);
+    const mouth = { x: ha.x + a.facing * a.size * 0.12, y: ha.y + a.size * 0.05 };
+    for (let i = 0; i < 3; i++) this.waves.push({ x: mouth.x, y: mouth.y, age: ROAR_WINDUP - i * 0.1, life: 0.5, r: 120 + i * 40, color: '#ffb347' });
+    if (this.toggles.speedlines) {
+      this.speedLinesUntil = this.simT + ROAR_WINDUP + 0.55;
+      this.speedLineCenter = mouth;
+    }
+    if (this.toggles.flash) this.screenFlash = { age: 0, life: 0.3, color: '#ffb347', alpha: 0.3 };
+    this.popups.push({ text: 'ガオォォッ!!', x: ha.x - a.facing * a.size * 0.15, y: ha.y - 110, age: -ROAR_WINDUP, big: false, sizePx: 58, color: '#ff9a2e', edge: '#fff2b0', life: 1.2 });
     this.tags = this.tags.filter((x) => x.side !== from);
     this.tags.push({ side: from, name, sub: '妨害　ひるませる', el: a.sprite.snapshot.element, color: '#ffb347', age: 0, life: 1.2 });
     const hb = this.headPoint(b);
-    this.popups.push({ text: resultText, x: hb.x, y: hb.y - 60, age: 0, big: false, sizePx: 30, color: stunned ? '#ffd426' : '#9fb0d0', life: 1.3 });
+    this.popups.push({ text: resultText, x: hb.x, y: hb.y - 60, age: -ROAR_HIT, big: false, sizePx: 34, color: stunned ? '#ffd426' : '#9fb0d0', life: 1.4 });
     if (stunned) {
       b.face = 'hurt';
       window.setTimeout(() => {
@@ -989,6 +1022,7 @@ export class BattleStage {
     this.slashes = [];
     this.waves = [];
     this.rings = [];
+    this.roars = [];
     this.caption = null;
     this.tags = [];
     this.ultTag = null;
@@ -1248,6 +1282,8 @@ export class BattleStage {
     this.waves = this.waves.filter((x) => x.age < x.life);
     for (const x of this.rings) x.age += dt;
     this.rings = this.rings.filter((x) => x.age < x.life);
+    for (const x of this.roars) x.age += dt;
+    this.roars = this.roars.filter((x) => x.age < Math.max(x.life, x.stunned ? ROAR_HIT + x.stunSec : 0));
     if (this.caption) {
       this.caption.age += dt;
       if (this.caption.age > this.caption.life) this.caption = null;
@@ -1747,6 +1783,7 @@ export class BattleStage {
       this.drawActor(ctx, a, pose);
       this.drawTired(ctx, a);
     }
+    this.drawRoars(ctx);
     this.drawBolts(ctx);
     this.drawShots(ctx);
     this.drawParticles(ctx, false);
@@ -1775,6 +1812,131 @@ export class BattleStage {
     // ゲーム本編：ダメージの数字はカットインや集中線より手前に、画面の座標で描く
     if (this.fieldMode) this.drawPopups(ctx, true);
     this.drawBanner(ctx);
+  }
+
+  /**
+   * 咆哮の体の動き（2026-12-19）：吠える側は一度身を引いてから前へ乗り出し、体をふくらませて口を大きく開け、小刻みにふるえる。
+   * ひるんだ側は音の波が届いた瞬間にびくっとのけぞり、ひるんでいる間ふらふら揺れる
+   */
+  private applyRoarPose(a: Actor, pose: Pose, t: number): void {
+    for (const r of this.roars) {
+      if (r.from === a.side && r.age < r.life) {
+        const k = r.age;
+        if (k < ROAR_WINDUP) {
+          const w = easeOutK(k / ROAR_WINDUP);
+          pose.x -= 22 * w;
+          pose.tilt -= 0.14 * w;
+          pose.sy *= 1 - 0.06 * w;
+        } else {
+          const end = Math.max(0, Math.min(1, (r.life - k) / 0.25));
+          const w = Math.min(1, (k - ROAR_WINDUP) / 0.06) * end;
+          pose.x += 16 * w + Math.sin(t * 90) * 5 * w;
+          pose.y += Math.cos(t * 77) * 3 * w;
+          pose.tilt += 0.1 * w;
+          pose.sx *= 1 + 0.13 * w;
+          pose.sy *= 1 + 0.1 * w;
+          pose.face.mouthScaleY = Math.max(pose.face.mouthScaleY, 1 + 1.6 * w);
+        }
+      } else if (r.from !== a.side && r.stunned && r.age >= ROAR_HIT) {
+        const k = r.age - ROAR_HIT;
+        if (k > r.stunSec) continue;
+        const jolt = Math.max(0, 1 - k / 0.3);
+        pose.x -= 26 * jolt;
+        pose.tilt -= 0.18 * jolt;
+        pose.sy *= 1 + 0.06 * jolt;
+        const fade = Math.min(1, (r.stunSec - k) / 0.2);
+        pose.tilt += 0.07 * Math.sin(t * 9) * (1 - jolt) * fade;
+      }
+    }
+  }
+
+  /** 咆哮の音の波（吠えた口から相手の方へ広がる弧）と、ひるんだ側の頭の上を回る星・びくっとした線 */
+  private drawRoars(ctx: CanvasRenderingContext2D): void {
+    for (const r of this.roars) {
+      const a = this.actors[r.from];
+      const b = this.actors[1 - r.from];
+      if (!a || !b) continue;
+      const ha = this.headPoint(a);
+      const mx = ha.x + a.facing * a.size * 0.12;
+      const my = ha.y + a.size * 0.05;
+      const reach = Math.max(260, Math.min(640, r.rM * PX_PER_M));
+      ctx.save();
+      ctx.lineCap = 'round';
+      // 口から出る音の波：0.09 秒おきに6本、前へ広がりながら薄くなる
+      for (let i = 0; i < 6; i++) {
+        const k = (r.age - ROAR_WINDUP - i * 0.09) / 0.55;
+        if (k < 0 || k > 1) continue;
+        const rad = 30 + reach * easeOutK(k);
+        const half = 0.55 + 0.15 * k;
+        const base = a.facing === 1 ? 0 : Math.PI;
+        ctx.globalAlpha = (1 - k) * 0.95;
+        for (const [lw, col] of [[16 * (1 - k) + 4, INK], [9 * (1 - k) + 2, i % 2 ? '#fff2b0' : '#ffb347']] as const) {
+          ctx.beginPath();
+          ctx.ellipse(mx, my, rad, rad * 0.75, 0, base - half, base + half);
+          ctx.lineWidth = lw;
+          ctx.strokeStyle = col;
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+      // 口のまわりのぎざぎざ（叫んでいる線）
+      const sk = r.age - ROAR_WINDUP;
+      if (sk >= 0 && sk < r.life - ROAR_WINDUP - 0.2) {
+        const flick = Math.floor(this.simT / 0.05);
+        for (let i = 0; i < 5; i++) {
+          const ang = (a.facing === 1 ? 0 : Math.PI) + (i - 2) * 0.38 + ((flick + i) % 3) * 0.05;
+          const r0 = a.size * 0.1 + 10;
+          const r1 = r0 + 34 + ((flick * 7 + i * 13) % 20);
+          ctx.beginPath();
+          ctx.moveTo(mx + Math.cos(ang) * r0, my + Math.sin(ang) * r0);
+          ctx.lineTo(mx + Math.cos(ang) * r1, my + Math.sin(ang) * r1);
+          ctx.lineWidth = 9;
+          ctx.strokeStyle = INK;
+          ctx.stroke();
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+        }
+      }
+      // ひるんだ側：びくっとした線と、頭の上を回る星（ひるみの秒数だけ）
+      const hk = r.age - ROAR_HIT;
+      if (r.stunned && hk >= 0 && hk <= r.stunSec && b.action !== 'defeat') {
+        const hb = this.headPoint(b);
+        if (hk < 0.35) {
+          const w = 1 - hk / 0.35;
+          ctx.globalAlpha = w;
+          for (let i = 0; i < 3; i++) {
+            const ang = -Math.PI / 2 + (i - 1) * 0.5 - b.facing * 0.3;
+            const r0 = 70;
+            const r1 = 70 + 40 * (0.5 + w * 0.5);
+            ctx.beginPath();
+            ctx.moveTo(hb.x + Math.cos(ang) * r0, hb.y + Math.sin(ang) * r0);
+            ctx.lineTo(hb.x + Math.cos(ang) * r1, hb.y + Math.sin(ang) * r1);
+            ctx.lineWidth = 10;
+            ctx.strokeStyle = INK;
+            ctx.stroke();
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = '#ffd426';
+            ctx.stroke();
+          }
+        }
+        ctx.globalAlpha = Math.min(1, (r.stunSec - hk) / 0.2, hk / 0.1);
+        ctx.font = `900 30px ${FONT}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i < 3; i++) {
+          const ang = this.simT * 6 + (i * Math.PI * 2) / 3;
+          const sx = hb.x + Math.cos(ang) * 56;
+          const sy = hb.y - 50 + Math.sin(ang) * 14;
+          ctx.lineWidth = 6;
+          ctx.strokeStyle = INK;
+          ctx.strokeText('★', sx, sy);
+          ctx.fillStyle = '#ffe66b';
+          ctx.fillText('★', sx, sy);
+        }
+      }
+      ctx.restore();
+    }
   }
 
   /** ワールド座標 → 画面座標（カメラのズーム・ゆれを含む） */
@@ -1862,7 +2024,16 @@ export class BattleStage {
     }
     // 待機のコマ割りがあれば、息づかいは絵が受け持つので、体全体の呼吸は弱くする
     const idleFrames = !!a.frames && a.action === 'idle' && !a.walking && hasFrameAction(a.frames, 'idle');
-    const idleW = !this.toggles.idle ? 0 : a.action === 'idle' ? (idleFrames ? 0.3 : 1) : a.action === 'victory' ? 0.3 : 0.35;
+    // 負けてダウンのコマ割りで倒れる（2026-12-18）。倒れる動きは絵が受け持つので、体全体の傾き・伸び縮み・呼吸はつけない
+    const downFrames = !!a.frames && a.action === 'defeat' && hasFrameAction(a.frames, 'down');
+    if (downFrames) {
+      pose.tilt = 0;
+      pose.sx = 1;
+      pose.sy = 1;
+      // 倒れたあとは目を×にする（倒れ始めはダメージ目のまま）
+      if (lt >= 0.34) pose.face.eyes = 'ko';
+    }
+    const idleW = !this.toggles.idle || downFrames ? 0 : a.action === 'idle' ? (idleFrames ? 0.3 : 1) : a.action === 'victory' ? 0.3 : 0.35;
     applyIdle(pose, t, a.seed, idleW);
     if (a.walking && a.action === 'idle' && (a.frames || (a.rig && walksOnLegs(a.rig.def)))) {
       // 切り絵・コマ割り：足を交互に上げて歩く（足の動きは絵の側）。体全体はわずかに前のめりにするだけ
@@ -1889,6 +2060,7 @@ export class BattleStage {
       pose.face.eyeScaleY *= 1 - 0.45 * k;
       pose.face.mouthScaleY = Math.max(pose.face.mouthScaleY, 1 + 0.4 * k * (0.6 + 0.4 * br));
     }
+    this.applyRoarPose(a, pose, t);
     if (!this.toggles.flash) pose.flash = 0;
     if (!this.toggles.afterimage) pose.ghost = false;
     // 顔：手動切り替え → 自動まばたき
