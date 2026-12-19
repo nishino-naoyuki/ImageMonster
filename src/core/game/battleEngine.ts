@@ -1,5 +1,5 @@
 /**
- * バトルエンジン（1対1・100秒、09 §1〜§6、正本 §1.32〜1.35・§4）。
+ * バトルエンジン（1対1・80秒、09 §1〜§6、正本 §1.32〜1.35・§4）。
  * 計算は決定論的（seed と監督指示の時刻だけで再現できる）。表示（セルルック2D）とは分離し、
  * 画面は step() が返すイベントを演出に変換する。CPU同士の試合も同じエンジンで一気に計算する。
  *
@@ -22,8 +22,8 @@ import type { GoodsDef } from './goods.ts';
 import { DAMAGE_STATUS, INITIAL_SKILL_IDS, STATUS_LABEL, learnableSkills, skillById, type SkillDef, type StatusKind } from './skills.ts';
 export type { StatusKind } from './skills.ts';
 
-/** 試合時間（秒、ゲーム内時間）【確定：DEC-20261212-31、2026-12-15 ユーザー依頼で 120→100】 */
-export const BATTLE_TIME_LIMIT = 100;
+/** 試合時間（秒、ゲーム内時間）【確定：DEC-20261212-31、2026-12-15 ユーザー依頼で 120→100、2026-12-19 ユーザー依頼で 100→80】 */
+export const BATTLE_TIME_LIMIT = 80;
 export const COMMAND_COOLDOWN = 10;
 const COMMAND_DURATION = 10;
 const DT = 0.1;
