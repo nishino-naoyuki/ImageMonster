@@ -15,8 +15,11 @@ import type {
 const ASSET_BASE = '/assets/appearance/';
 const DRAW_ORDER: AppearancePartCategory[] = ['ears', 'horns', 'crests', 'eyes', 'noses', 'mouths'];
 
-/** 目の状態。open 以外は目パーツを隠して線で描く（閉じ目・ダメージ目・喜び目のパーツが素材にないため） */
-export type EyeMode = 'open' | 'closed' | 'hurt' | 'happy';
+/**
+ * 目の状態。open 以外は目パーツを隠して線で描く（閉じ目・ダメージ目・喜び目のパーツが素材にないため）。
+ * ko（×目）は負けて倒れたとき（ダウンのコマ割り）に使う。2026-12-18 追加
+ */
+export type EyeMode = 'open' | 'closed' | 'hurt' | 'happy' | 'ko';
 
 export interface FaceState {
   eyes: EyeMode;
@@ -288,7 +291,7 @@ export class MonsterSprite {
     if (face.eyes !== 'open') this.drawLineEyes(ctx, face.eyes);
   }
 
-  /** 素材にない「閉じ目・ダメージ目・喜び目」を、目の位置と大きさから太線で描く */
+  /** 素材にない「閉じ目・ダメージ目・喜び目・×目」を、目の位置と大きさから太線で描く */
   private drawLineEyes(ctx: CanvasRenderingContext2D, mode: Exclude<EyeMode, 'open'>): void {
     const spots = this.eyeSpots();
     const lw = Math.max(6, this.snapshot.layout.faceWidth * 0.035);
@@ -306,6 +309,13 @@ export class MonsterSprite {
         // 閉じ目：下向きのゆるい弧
         ctx.moveTo(-hw, -hh * 0.1);
         ctx.quadraticCurveTo(0, hh * 0.9, hw, -hh * 0.1);
+      } else if (mode === 'ko') {
+        // ×目（目を回して倒れた）
+        const r = Math.max(hw, hh) * 0.85;
+        ctx.moveTo(-r, -r);
+        ctx.lineTo(r, r);
+        ctx.moveTo(r, -r);
+        ctx.lineTo(-r, r);
       } else if (mode === 'happy') {
         // 喜び目：上向きの弧（＾）
         ctx.moveTo(-hw, hh * 0.45);

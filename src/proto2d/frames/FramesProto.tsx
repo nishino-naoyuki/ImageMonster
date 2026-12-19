@@ -21,7 +21,9 @@ const ACTIONS: { id: FrameAction; label: string }[] = [
   { id: 'dodge', label: '回避' },
   { id: 'guard', label: 'ガード' },
   { id: 'hurt', label: 'のけぞり' },
-  { id: 'idle', label: '待機' }
+  { id: 'idle', label: '待機' },
+  // 2026-12-18 追加
+  { id: 'down', label: 'ダウン' }
 ];
 const ELEMENTS: { id: AppearanceElementId; name: string }[] = [
   { id: 'fire', name: '炎' },
@@ -60,6 +62,8 @@ function faceFor(anim: FrameAnim, pick: FramePick, t: number) {
     if (pick.frame >= a.fireFrame && pick.frame <= a.fireFrame + 1) mouth = 1.5;
     else if (pick.frame >= 2 && pick.frame < a.fireFrame) mouth = 0.75;
   }
+  // ダウン：倒れたあとは×目（バトルと同じ）
+  if (pick.action === 'down') return { eyes: pick.frame >= 3 ? ('ko' as const) : ('hurt' as const), eyeScaleY: 1, mouthScaleY: 0.7, mouthTilt: 0 };
   return { eyes: 'open' as const, eyeScaleY: t % 3.2 < 0.13 ? 0.12 : 1, mouthScaleY: mouth, mouthTilt: 0 };
 }
 

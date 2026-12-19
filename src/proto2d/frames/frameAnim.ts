@@ -5,6 +5,7 @@
  *   {ID}_{属性}_walk.png（8コマ）・{ID}_{属性}_punch.png（6コマ）・{ID}_{属性}_special.png（8コマ）・{ID}.json
  *   2026-12-17 追加：_dodge（回避）・_guard（ガード）・_hurt（のけぞり）・_idle（待機）（各6コマ）。
  *   無い種族・属性は、その場面だけ従来どおり walk の1コマ目で見せる
+ *   2026-12-18 追加：_down（負けて倒れる、6コマ。6コマ目が倒れきった姿）。無い・使わない組は従来の負けの姿勢（walk の1コマ目）
  *   1コマ 512×512、足の裏 y=footY、体の中心 x=centerX、右向き、顔は描かれていない。
  *
  * 描き方：コマの絵をボディ画像と同じ 800×800 の座標へ拡大して置き、その上に MonsterSprite.faceCanvas
@@ -139,6 +140,22 @@ export const NEW_ACTION_SKIP: ReadonlySet<string> = new Set([
 ]);
 const NEW_ACTIONS: readonly FrameAction[] = ['dodge', 'guard', 'hurt', 'idle'];
 
+/**
+ * ダウン（down）の素材のうち、歩きの絵と色がはっきりちがうため使わない組（種族ID_属性）。2026-12-18 の検品で決めた
+ * （docs/design/27_ダウンアニメ検品報告.md の 3 章）。負けた瞬間に体の色が変わって見えてしまうので、従来の負けの姿勢にもどす。
+ * 回避・ガードなどの NEW_ACTION_SKIP とは別の一覧（ダウンの絵は色ずれのある組がちがう）。描き直した素材を置いたら、ここから外す
+ */
+export const DOWN_SKIP: ReadonlySet<string> = new Set([
+  // 光属性：体が白っぽい（歩きは金色）。差が小さい 02・04・12・21 は使う
+  '00_light', '01_light', '03_light', '05_light', '06_light', '07_light', '08_light', '09_light', '10_light', '11_light',
+  '13_light', '14_light', '15_light', '16_light', '17_light', '18_light', '19_light', '20_light', '22_light', '23_light',
+  '24_light',
+  // 悪魔：髪の色が歩きとちがう（歩きは全属性で紫）
+  '14_water', '14_grass', '14_lightning', '14_earth',
+  // プロト：結晶が青（歩きは属性の色）
+  '24_fire', '24_grass', '24_lightning', '24_earth', '24_dark'
+]);
+
 /** 種族・属性のコマ割り素材を読む。無ければ null（その種族は切り絵か1枚絵で動かす） */
 export function loadFrameSetCached(speciesId: string, element: AppearanceElementId): Promise<FrameSet | null> {
   const key = `${speciesId}_${element}`;
@@ -152,6 +169,7 @@ export function loadFrameSetCached(speciesId: string, element: AppearanceElement
         if (f) s.def.face = { ...s.def.face, ...f };
         // 色が歩きとちがう組は、新しい4つの動きを使わない（従来の表示にもどす）
         if (NEW_ACTION_SKIP.has(key)) for (const a of NEW_ACTIONS) delete s.sheets[a];
+        if (DOWN_SKIP.has(key)) delete s.sheets.down;
         return s;
       })
       .catch(() => null);
@@ -242,6 +260,9 @@ export function pickFrame(
     case 'victory':
       // 両腕を広げたコマ（必殺技の1コマ目）で勝ちほこる
       return { action: 'special', frame: 1 };
+    case 'defeat':
+      // 負けた：倒れる（ダウン）。最後のコマ（倒れきった姿）で止めて、結果が出るまで見せる
+      return hasFrameAction(anim, 'down') ? timed('down') : { action: 'walk', frame: 0 };
     case 'hit':
     case 'bigHit': {
       // ガードで受けた：受け止めたコマ（hitFrame）から、こらえて構えをとくまで
@@ -309,6 +330,9 @@ export function drawFrameAnim(
     ctx.translate(def.centerX * (1 - s), def.footY * (1 - s) + dy * s);
     ctx.scale(s, s);
   }
+  // コマごとの縦ずれ（浮いている種族のダウン。frameSprite.ts の frameDy）
+  const fdy = def.actions[pick.action]?.frameDy?.[pick.frame] ?? 0;
+  if (fdy) ctx.translate(0, fdy);
   ctx.drawImage(sheet, pick.frame * cell, 0, cell, cell, 0, 0, cell, cell);
   ctx.restore();
   if (!face || !showsFace(anim, pick)) return;

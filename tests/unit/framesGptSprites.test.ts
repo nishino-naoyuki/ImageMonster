@@ -6,6 +6,7 @@
  * - 仕様に無いファイル（名前の打ち間違いなど）が置かれていないか
  * - コマの選び方（pickFrame）：待機・回避・ガード・のけぞりを選び、素材が無ければ歩きの1コマ目にもどすか
  * - 顔を描かないコマ（noFace）と、顔の傾き・位置の直し（2026-12-17 オーナー指摘の修正。検品報告 26 の 8 章）
+ * - ダウン（down、2026-12-18 追加）：175本そろっているか、JSON の定義、負けたときのコマの選び方（検品報告 27）
  *
  * 素材は git に入っていない（OneDrive で管理、約480MB＋新しい700本）ので、フォルダが無い環境では素材の検査を飛ばす。
  * 仕様：docs/design/25_回避・ガード・のけぞり・待機のコマ割りアニメプロンプト（コピペ用）.md、検品の結果：docs/design/26_回避ガードのけぞり待機アニメ検品報告.md
@@ -15,7 +16,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { dodgeLead, NEW_ACTION_SKIP, pickFrame, showsFace, type FrameAnim } from '../../src/proto2d/frames/frameAnim.ts';
+import { DOWN_SKIP, dodgeLead, NEW_ACTION_SKIP, pickFrame, showsFace, type FrameAnim } from '../../src/proto2d/frames/frameAnim.ts';
 import type { FrameAction, FrameSheetDef } from '../../src/proto2d/frames/frameSprite.ts';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -26,7 +27,7 @@ const SPECIES = Array.from({ length: 25 }, (_, i) => String(i).padStart(2, '0'))
 const ELEMENTS = ['fire', 'water', 'grass', 'lightning', 'earth', 'light', 'dark'] as const;
 const OLD_ACTIONS = ['walk', 'punch', 'special'] as const;
 const NEW_ACTIONS = ['dodge', 'guard', 'hurt', 'idle'] as const;
-const ALL_ACTIONS = [...OLD_ACTIONS, ...NEW_ACTIONS];
+const ALL_ACTIONS = [...OLD_ACTIONS, ...NEW_ACTIONS, 'down' as const];
 
 const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 function pngHeader(file: string): { width: number; height: number; bitDepth: number; colorType: number } | null {
@@ -81,8 +82,9 @@ function decodeRgba(file: string): { width: number; height: number; data: Uint8A
 }
 const readDef = (sp: string): FrameSheetDef => JSON.parse(fs.readFileSync(path.join(DIR, sp, `${sp}.json`), 'utf8').replace(/^﻿/, '')) as FrameSheetDef;
 
-describe.skipIf(!HAS_SPRITES)('コマ割り素材（frames_gpt）がそろっている', () => {
-  it('25種族×7属性×7つの動きの PNG があり、RGBA・1コマ 512×512・コマ数が JSON どおり', () => {
+// 素材が増えて（1,400本）全部のテストを並べて動かすと 5 秒をこえることがあるので、待ち時間を長くする
+describe.skipIf(!HAS_SPRITES)('コマ割り素材（frames_gpt）がそろっている', { timeout: 60_000 }, () => {
+  it('25種族×7属性×8つの動き（ダウンを含む）の PNG があり、RGBA・1コマ 512×512・コマ数が JSON どおり', () => {
     const problems: string[] = [];
     for (const sp of SPECIES) {
       const def = readDef(sp);
@@ -135,6 +137,48 @@ describe.skipIf(!HAS_SPRITES)('コマ割り素材（frames_gpt）がそろって
       }
     }
     expect(problems).toEqual([]);
+  });
+
+  it('{ID}.json にダウン（6コマ、最後のコマで止める）と、コマごとの顔の位置がある', () => {
+    const problems: string[] = [];
+    for (const sp of SPECIES) {
+      const def = readDef(sp);
+      const d = def.actions.down;
+      if (!d) {
+        problems.push(`${sp}.json: actions.down が無い`);
+        continue;
+      }
+      if (d.frames !== 6 || d.durations.length !== 6 || d.durations.some((x) => !(x > 0))) problems.push(`${sp}.json: down のコマ数・時間`);
+      if (d.loop) problems.push(`${sp}.json: down はくり返さない`);
+      if (d.restFrame !== 5) problems.push(`${sp}.json: down.restFrame`);
+      const face = def.face.down;
+      if (!face || face.length !== 6 || face.some((o) => o.length !== 3 || o.some((v) => !Number.isFinite(v)))) problems.push(`${sp}.json: face.down`);
+      if (d.fit && !(d.fit[0] > 0.3 && d.fit[0] <= 1.5)) problems.push(`${sp}.json: down.fit ${JSON.stringify(d.fit)}`);
+      // 大きさ合わせは、のけぞり（hurt）と同じ倍率（ダウンの絵はのけぞりと同じ大きさで描かれている）
+      if ((d.fit?.[0] ?? 1) !== (def.actions.hurt?.fit?.[0] ?? 1)) problems.push(`${sp}.json: down.fit の倍率が hurt とちがう`);
+      if (d.frameDy && (d.frameDy.length !== 6 || d.frameDy.some((v) => !(v >= 0 && v <= 100)) || d.frameDy[5] !== 0)) problems.push(`${sp}.json: down.frameDy`);
+    }
+    // 浮いている種族（フェアリー・魚類・ゴースト・フェニックス）は、のけぞりの高さから地面へ下りる
+    for (const sp of ['02', '10', '13', '20']) if (!readDef(sp).actions.down?.frameDy?.[0]) problems.push(`${sp}.json: down.frameDy が無い`);
+    // ゴーレム・昆虫は、あおむけに倒れて顔が見えないコマで顔を描かない
+    for (const sp of ['06', '07']) if (JSON.stringify(readDef(sp).actions.down?.noFace) !== '[3,4,5]') problems.push(`${sp}.json: down.noFace`);
+    expect(problems).toEqual([]);
+  });
+
+  it('ダウンの最後のコマは倒れきっていて、足元が地面（y=490）にある', () => {
+    for (const sp of SPECIES) {
+      const img = decodeRgba(path.join(DIR, sp, `${sp}_fire_down.png`));
+      let top = 512;
+      let bottom = -1;
+      for (let y = 0; y < 512; y++) for (let x = 5 * 512; x < 6 * 512; x++) {
+        if (img.data[(y * img.width + x) * 4 + 3]! <= 16) continue;
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+      }
+      expect(bottom, sp).toBe(490);
+      // 立っているときより低い（倒れている）
+      expect(top, sp).toBeGreaterThan(180);
+    }
   });
 
   it('オーナー指摘の修正：ガードで顔が隠れる種族は顔を描かず、待機の顔は傾けない', () => {
@@ -199,7 +243,7 @@ describe.skipIf(!HAS_SPRITES)('コマ割り素材（frames_gpt）がそろって
 
 describe('色ずれで使わない組の一覧', () => {
   it('どれも「種族ID_属性」の正しい組', () => {
-    for (const k of NEW_ACTION_SKIP) {
+    for (const k of [...NEW_ACTION_SKIP, ...DOWN_SKIP]) {
       const [sp, el] = k.split('_');
       expect(SPECIES).toContain(sp);
       expect(ELEMENTS as readonly string[]).toContain(el);
@@ -216,7 +260,8 @@ function fakeAnim(actions: FrameAction[]): FrameAnim {
     dodge: { frames: 6, durations: [0.06, 0.08, 0.16, 0.1, 0.1, 0.1], evadeFrame: 2 },
     guard: { frames: 6, durations: [0.08, 0.1, 0.12, 0.12, 0.1, 0.1], holdFrame: 1, hitFrame: 2 },
     hurt: { frames: 6, durations: [0.06, 0.12, 0.1, 0.1, 0.09, 0.08], hitFrame: 0, peakFrame: 1 },
-    idle: { frames: 6, durations: Array(6).fill(0.2), loop: true }
+    idle: { frames: 6, durations: Array(6).fill(0.2), loop: true },
+    down: { frames: 6, durations: [0.1, 0.12, 0.12, 0.14, 0.16, 0.2], hitFrame: 0, restFrame: 5 }
   };
   const sheets = Object.fromEntries(actions.map((a) => [a, {} as HTMLImageElement]));
   return {
@@ -281,5 +326,20 @@ describe('コマの選び方（回避・ガード・のけぞり・待機）', (
     expect(dodgeLead(old)).toBeNull();
     // 攻撃・必殺技は今までどおり
     expect(pickFrame(full, 'attack', 0.31, false, 0, 3, NONE)).toEqual({ action: 'punch', frame: 2 });
+  });
+});
+
+describe('コマの選び方（ダウン）', () => {
+  it('負けたら倒れて、最後のコマ（倒れきった姿）のまま止まる', () => {
+    const anim = fakeAnim(['walk', 'punch', 'special', 'down']);
+    expect(pickFrame(anim, 'defeat', 0, false, 0, 3, NONE)).toEqual({ action: 'down', frame: 0 });
+    expect(pickFrame(anim, 'defeat', 0.25, false, 0, 3, NONE)).toEqual({ action: 'down', frame: 2 });
+    expect(pickFrame(anim, 'defeat', 0.9, false, 0, 3, NONE)).toEqual({ action: 'down', frame: 5 });
+    expect(pickFrame(anim, 'defeat', 30, false, 0, 3, NONE)).toEqual({ action: 'down', frame: 5 });
+  });
+
+  it('ダウンの素材が無い（色ずれで使わない）組は、従来どおり歩きの1コマ目', () => {
+    const anim = fakeAnim(['walk', 'punch', 'special']);
+    expect(pickFrame(anim, 'defeat', 1, false, 0, 3, NONE)).toEqual({ action: 'walk', frame: 0 });
   });
 });

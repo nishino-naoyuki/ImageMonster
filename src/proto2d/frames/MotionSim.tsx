@@ -32,7 +32,8 @@ const LABEL: Record<FrameAction, string> = {
   dodge: '回避',
   guard: 'ガード',
   hurt: 'のけぞり',
-  idle: '待機'
+  idle: '待機',
+  down: 'ダウン'
 };
 
 /** ステージの大きさ（px）と、スプライト（800×800）を描く倍率 */

@@ -5,9 +5,10 @@
 
 /**
  * 動きの名前。dodge（回避）・guard（ガード）・hurt（のけぞり）・idle（待機）は 2026-12-17 追加
- * （docs/design/25_回避・ガード・のけぞり・待機のコマ割りアニメプロンプト（コピペ用）.md）
+ * （docs/design/25_回避・ガード・のけぞり・待機のコマ割りアニメプロンプト（コピペ用）.md）。
+ * down（負けて倒れる）は 2026-12-18 追加（docs/design/27_ダウンアニメ検品報告.md）
  */
-export type FrameAction = 'walk' | 'punch' | 'shoot' | 'special' | 'dodge' | 'guard' | 'hurt' | 'idle';
+export type FrameAction = 'walk' | 'punch' | 'shoot' | 'special' | 'dodge' | 'guard' | 'hurt' | 'idle' | 'down';
 
 export interface FrameActionDef {
   frames: number;
@@ -21,12 +22,19 @@ export interface FrameActionDef {
   holdFrame?: number;
   /** のけぞり：一番のけぞるコマ（強い攻撃ではここを長く見せる） */
   peakFrame?: number;
+  /** ダウン：倒れきったコマ（結果が出るまでここで止める。2026-12-18 追加） */
+  restFrame?: number;
   /**
    * 絵の大きさ・高さの合わせ [倍率, 縦ずれ px]（2026-12-17 追加）。この動きの絵が walk と大きさ・足元がずれている素材を、
    * 読み込み側で walk にそろえる：x' = centerX + (x − centerX)·倍率、y' = footY + (y + 縦ずれ − footY)·倍率。
    * face の値はそろえたあとの（walk の）座標で書く
    */
   fit?: [number, number];
+  /**
+   * コマごとに fit の縦ずれへ足す px（2026-12-18 追加）。浮いている種族のダウンは、はじめのコマが地面から浮いて
+   * 描かれているので、のけぞりと同じ高さから地面へなめらかに下りるようにする。face の値はこれも足したあとの座標で書く
+   */
+  frameDy?: number[];
   /**
    * 顔パーツを描かないコマの番号（2026-12-17 追加）。ガードで腕・花びら・殻などが顔を覆うコマのように、
    * 絵の上に顔を重ねると不自然になるコマに使う

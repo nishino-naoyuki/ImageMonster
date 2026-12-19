@@ -4,6 +4,8 @@
  *   el=fire など  属性
  *   sp=00,01     種族をしぼる
  *   all          全コマ（歩き8・パンチ6・必殺技8）を並べる
+ *   new          回避・ガード・のけぞり・待機の24コマ
+ *   down         ダウン（負けて倒れる）の6コマに×目を重ねる（2026-12-18 追加）
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { createAppearanceSnapshot } from '../../core/appearance/appearanceGenetics.ts';
@@ -33,7 +35,15 @@ const ALL_PICKS: FramePick[] = [
 const NEW_PICKS: FramePick[] = (['dodge', 'guard', 'hurt', 'idle'] as const).flatMap((action) =>
   Array.from({ length: 6 }, (_, i): FramePick => ({ action, frame: i }))
 );
-const PICKS = params.has('new') ? NEW_PICKS : params.has('all') ? [...ALL_PICKS, ...NEW_PICKS] : MAIN_PICKS;
+/** ダウン（6コマ、2026-12-18 追加）。?grid&down で一覧 */
+const DOWN_PICKS: FramePick[] = Array.from({ length: 6 }, (_, i): FramePick => ({ action: 'down', frame: i }));
+const PICKS = params.has('down')
+  ? DOWN_PICKS
+  : params.has('new')
+    ? NEW_PICKS
+    : params.has('all')
+      ? [...ALL_PICKS, ...NEW_PICKS, ...DOWN_PICKS]
+      : MAIN_PICKS;
 
 export function FramesGrid() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -58,6 +68,8 @@ export function FramesGrid() {
           // 左端：今までの1枚絵（比較用）
           const cells: (FramePick | null)[] = [null, ...PICKS];
           const anim = await loadFrameAnim(s, s.faceCenter);
+          // ダウンの一覧は、バトルと同じく×目で見せる
+          if (params.has('down')) s.render({ eyes: 'ko', eyeScaleY: 1, mouthScaleY: 0.7, mouthTilt: 0 });
           for (let c = 0; c < cells.length; c++) {
             const x0 = c * C;
             ctx.fillStyle = (r + c) % 2 ? '#3b5670' : '#44627b';
