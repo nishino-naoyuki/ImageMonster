@@ -367,7 +367,7 @@ export function RanchWalkers(props: { snapshot: WorldSnapshot; paused: boolean; 
         ctx.drawImage(s.image, frame * BAKE, 0, BAKE, BAKE, -s.footX, -s.footY, BAKE, BAKE);
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         if (delegateRef.current && w.id === delegateRef.current) {
-          const fs = Math.max(10, 15 * sc);
+          const fs = Math.max(20, 20 * sc);
           const ty = y - s.footY * k * 0.8;
           ctx.font = `900 ${fs}px sans-serif`;
           const tw = ctx.measureText('代表').width + fs * 0.8;

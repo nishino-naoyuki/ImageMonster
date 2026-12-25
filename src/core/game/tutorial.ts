@@ -8,6 +8,9 @@
  * - 文言は【仮決め】。
  */
 import { PHOTO_COIN_COST, PHOTO_COIN_DAILY, PHOTO_COIN_MAX } from './photoCoins.ts';
+import { WEEK_TICKET_COST, WEEK_TICKET_DAILY, WEEK_TICKET_MAX } from './weekTickets.ts';
+import { goodsById } from './goods.ts';
+import { SKILL_KIND_GUIDE, STAT_GUIDE } from './guides.ts';
 import type { Snap } from './dayProcessor.ts';
 import { birthDateLabel, dueDayFor, isBreedingSeason } from './breedingCycle.ts';
 import { DAYS_PER_WEEK, DAYS_PER_YEAR, isCompetitionAge } from './rules.ts';
@@ -22,9 +25,13 @@ function countTutorialJuveniles(s: Snap): number {
 export type TutorialStepId =
   | 'welcome'
   | 'openTraining'
+  | 'stats'
   | 'choosePlan'
   | 'openTournament'
   | 'enterTournament'
+  | 'openShop'
+  | 'buyGoods'
+  | 'equipGoods'
   | 'advanceWeek'
   | 'buyDam'
   | 'openBreeding'
@@ -40,6 +47,9 @@ export type TutorialAction =
   | 'choosePlan'
   | 'openTournament'
   | 'enterTournament'
+  | 'openShop'
+  | 'buyGoods'
+  | 'equipGoods'
   | 'advanceWeek'
   | 'openBreeding'
   | 'breed'
@@ -47,7 +57,7 @@ export type TutorialAction =
   | 'photoRegister';
 
 /** 案内を出す画面（App の Screen のうち、チュートリアルで使うもの） */
-export type TutorialScreen = 'home' | 'training' | 'tournament' | 'breeding' | 'photoBirth';
+export type TutorialScreen = 'home' | 'training' | 'tournament' | 'breeding' | 'photoBirth' | 'shop';
 
 export interface TutorialState {
   /** none：始めていない（旧セーブ）／active：案内中／done：最後まで見た／skipped：スキップした */
@@ -132,8 +142,8 @@ function nextEventStep(t: TutorialState): TutorialState {
 
 export interface TutorialStep {
   id: TutorialStepId;
-  /** 大きな区切り（1〜5）。あいさつ・おわりは 0 */
-  chapter: 0 | 1 | 2 | 3 | 4 | 5;
+  /** 大きな区切り（1〜6）。あいさつ・おわりは 0 */
+  chapter: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   /** 案内を出す画面。ほかの画面にいるときは goTo を出す */
   screens: readonly TutorialScreen[];
   /** 話す人：1 トレーナー／2 牧場長 */
@@ -148,18 +158,24 @@ export interface TutorialStep {
 export const TUTORIAL_STEPS: readonly TutorialStep[] = [
   { id: 'welcome', chapter: 0, screens: ['home'], speaker: 1, title: 'ようこそ！', goTo: 'ホームに戻ってください' },
   { id: 'openTraining', chapter: 1, screens: ['home'], speaker: 1, title: '育成：画面を開く', waitFor: 'openTraining', goTo: 'ホームの「育成」を開いてください' },
+  // 各パラメータの説明（2026-12-20 ユーザーの依頼。その後もシステム →「パラメータの説明」で見られる）
+  { id: 'stats', chapter: 1, screens: ['training'], speaker: 1, title: '育成：能力の見かた', goTo: 'ホームの「育成」を開いてください' },
   { id: 'choosePlan', chapter: 1, screens: ['training'], speaker: 1, title: '育成：今週の行動を選ぶ', waitFor: 'choosePlan', goTo: 'ホームの「育成」を開いてください' },
   { id: 'openTournament', chapter: 2, screens: ['home', 'training'], speaker: 1, title: '大会：画面を開く', waitFor: 'openTournament', goTo: 'ホームの「大会」を開いてください' },
   { id: 'enterTournament', chapter: 2, screens: ['tournament'], speaker: 1, title: '大会：登録する', waitFor: 'enterTournament', goTo: 'ホームの「大会」を開いてください' },
-  { id: 'advanceWeek', chapter: 3, screens: ['home'], speaker: 1, title: '1週進める', waitFor: 'advanceWeek', goTo: 'ホームに戻って「次の週へ」を押してください' },
+  // 道具（グッズ）：SHOP で1つ買って装備する（2026-12-20 ユーザーの依頼「試しに○○リングを買ってみましょう」）
+  { id: 'openShop', chapter: 3, screens: ['home', 'tournament'], speaker: 1, title: 'グッズ：SHOP を開く', waitFor: 'openShop', goTo: 'ホームの上の「SHOP」を開いてください' },
+  { id: 'buyGoods', chapter: 3, screens: ['shop'], speaker: 1, title: 'グッズ：1つ買ってみる', waitFor: 'buyGoods', goTo: 'ホームの上の「SHOP」を開いてください' },
+  { id: 'equipGoods', chapter: 3, screens: ['shop'], speaker: 1, title: 'グッズ：装備する', waitFor: 'equipGoods', goTo: 'ホームの上の「SHOP」を開いてください' },
+  { id: 'advanceWeek', chapter: 4, screens: ['home'], speaker: 1, title: '1週進める', waitFor: 'advanceWeek', goTo: 'ホームに戻って「次の週へ」を押してください' },
   // 大会のあとに、繁殖用のメスの購入（DEC-20261212-38）を牧場長が説明してから出す（2026-12-19 ユーザー指示）
-  { id: 'buyDam', chapter: 4, screens: ['home'], speaker: 2, title: '繁殖：繁殖用のメスを迎える', goTo: 'ホームに戻ってください' },
-  { id: 'openBreeding', chapter: 4, screens: ['home'], speaker: 2, title: '種付け：画面を開く', waitFor: 'openBreeding', goTo: 'ホームの「誕生」→「交配」を開いてください' },
-  { id: 'breed', chapter: 4, screens: ['breeding'], speaker: 2, title: '種付け：父と母を選ぶ', waitFor: 'breed', goTo: 'ホームの「誕生」→「交配」を開いてください' },
-  { id: 'birth', chapter: 4, screens: ['home', 'breeding'], speaker: 2, title: '出産の時期', goTo: 'ホームに戻ってください' },
-  { id: 'openPhotoBirth', chapter: 5, screens: ['home'], speaker: 2, title: '写真から誕生：画面を開く', waitFor: 'openPhotoBirth', goTo: 'ホームに戻ってください' },
+  { id: 'buyDam', chapter: 5, screens: ['home'], speaker: 2, title: '繁殖：繁殖用のメスを迎える', goTo: 'ホームに戻ってください' },
+  { id: 'openBreeding', chapter: 5, screens: ['home'], speaker: 2, title: '種付け：画面を開く', waitFor: 'openBreeding', goTo: 'ホームの「誕生」→「交配」を開いてください' },
+  { id: 'breed', chapter: 5, screens: ['breeding'], speaker: 2, title: '種付け：父と母を選ぶ', waitFor: 'breed', goTo: 'ホームの「誕生」→「交配」を開いてください' },
+  { id: 'birth', chapter: 5, screens: ['home', 'breeding'], speaker: 2, title: '出産の時期', goTo: 'ホームに戻ってください' },
+  { id: 'openPhotoBirth', chapter: 6, screens: ['home'], speaker: 2, title: '写真から誕生：画面を開く', waitFor: 'openPhotoBirth', goTo: 'ホームに戻ってください' },
   // ホームでも出す：写真を選ばずに戻ったとき・幼年枠がいっぱいのときに「次へ」で先へ進めるように
-  { id: 'photoRegister', chapter: 5, screens: ['photoBirth', 'home'], speaker: 2, title: '写真から誕生：1体迎える', waitFor: 'photoRegister', goTo: 'ホームに戻ってください' },
+  { id: 'photoRegister', chapter: 6, screens: ['photoBirth', 'home'], speaker: 2, title: '写真から誕生：1体迎える', waitFor: 'photoRegister', goTo: 'ホームに戻ってください' },
   { id: 'finish', chapter: 0, screens: ['home', 'breeding'], speaker: 1, title: 'チュートリアルはここまで！', goTo: 'ホームに戻ってください' }
 ];
 
@@ -477,10 +493,19 @@ export function tutorialHoldsDamOffer(s: Snap): boolean {
 // ───────────────────────── 文言 ─────────────────────────
 
 /**
- * 1週進めるのに使うトークンの数。トークン制はまだゲームに入っていないので null（案内でも触れない）。
- * トークン制を入れるときに数を入れると、「1週進める」の案内に消費の説明が出る。
+ * 1週進めるのに使うチケットの数（時間進行チケット weekTickets.ts、2026-12-20）。
+ * null にすると「1週進める」の案内で消費の説明を出さない。
  */
-export const WEEK_TOKEN_COST: number | null = null;
+export const WEEK_TOKEN_COST: number | null = WEEK_TICKET_COST;
+
+/** チュートリアルで試しに買うグッズ（2026-12-20 ユーザーの例「試しにXXXリングを買ってみましょう」）。800 MIL・戦術のタブ */
+export const TUTORIAL_GOODS_ID = 'crit_ring';
+
+/** ステップの説明の板（能力の見かたなど）。無いステップは null */
+export function tutorialBoard(id: TutorialStepId): { title: string; rows: readonly (readonly [string, string])[] } | null {
+  if (id === 'stats') return { title: '8つの能力と技の種類', rows: [...STAT_GUIDE.map((r) => [r.name, r.short] as const), ...SKILL_KIND_GUIDE.slice(0, 2).map((r) => [r.name, r.short] as const)] };
+  return null;
+}
 
 /** ステップの説明文（箱庭の状態で変わる）。\n は段落の区切り（画面では改行して見せる） */
 export function tutorialText(s: Snap, id: TutorialStepId, tokenCost: number | null = WEEK_TOKEN_COST): string {
@@ -492,19 +517,36 @@ export function tutorialText(s: Snap, id: TutorialStepId, tokenCost: number | nu
   const slotFree = juveniles < JUVENILE_SLOT_MAX;
   switch (id) {
     case 'welcome':
-      return '今日からよろしくお願いします！ 牧場の1年を、実際に動かしながら案内しますね。育成 → 大会 → 1週進める → 種付け → 写真から誕生 の順に見ていきましょう。';
+      return '今日からよろしくお願いします！ 牧場の1年を、実際に動かしながら案内しますね。育成 → 大会 → グッズ → 1週進める → 種付け → 写真から誕生 の順に見ていきましょう。';
     case 'openTraining':
       return 'まずは育成です。下の「育成」を押してください。';
+    case 'stats':
+      return '練習の前に、能力の見かたを覚えましょう。モンスターには8つの能力があります。\n技には「物理技」と「特殊技」があります。物理技（体を使う技）は筋力で強くなり、相手の頑丈さで弱まります。特殊技（離れて撃つ技が多い）は知力で強くなり、相手の精神力で弱まります。\n今の値は練習で伸び、「潜在」の値が伸びられる上限です。くわしい説明は、あとでもホームの「システム」→「パラメータの説明」で見られます。';
     case 'choosePlan':
       return '伸ばしたい能力の「軽・普・強」を押すと、今週の練習が決まります。強いほどよく伸びますが、疲労もたまります。疲れたら「休養」、迷ったら「おまかせ」で大丈夫です。';
     case 'openTournament':
       return '練習が決まりました！ 次は大会です。この画面の「大会に登録」か、ホームの「大会」を押してください。';
     case 'enterTournament':
       return '大会は毎週の最終日に開かれます。カレンダーで今週を選び、出す子を選んで「バトルに登録」を押しましょう。賞金とランキングのポイントがもらえます。';
+    case 'openShop':
+      return '大会の前に、グッズで準備しましょう。グッズを装備すると、バトルで能力が上がったり、特別な効果が出たりします。ホームの上の「SHOP」を押してください。';
+    case 'buyGoods': {
+      const g = goodsById(TUTORIAL_GOODS_ID);
+      return g
+        ? `試しに「${g.name}」を買ってみましょう。「${g.category}」のタブにあります（${g.description}、${g.price.toLocaleString()} MIL）。「${g.price.toLocaleString()} MIL で買う」を押してください。` +
+            (s.meta.playerMil < g.price ? '\n今はお金が足りないので、「次へ」で進みましょう。' : '')
+        : 'グッズを1つ買ってみましょう。';
+    }
+    case 'equipGoods':
+      return s.monsters.some((m) => m.lifeStage === 1)
+        ? '買ったグッズは、右の「持っているグッズ」に入ります。「○○に装備」を押して、現役の子に着けましょう。\n装備できるのは1体に1個まで。大会に1回出るたびに耐久が1減り、0になると壊れます。持ち物はホームの上の「持ち物」でも確かめられます。'
+        : '買ったグッズは、右の「持っているグッズ」に入ります。今は現役の子がいないので装備はまた今度。「次へ」で進みます。';
     case 'advanceWeek':
       return (
         '「次の週へ」を押すと1週間進み、決めた練習をして、登録した大会の日にはバトルが始まります。進めるたびに自動でセーブされます。' +
-        (tokenCost === null ? '' : `1週進めるごとにトークンを${tokenCost}つ使います。押す前に、育成と大会の登録を確かめましょう。`)
+        (tokenCost === null
+          ? ''
+          : `\n1週進めるごとに時間進行チケットを${tokenCost}枚使います。残りの枚数は「次の週へ」の上に出ています（毎日${WEEK_TICKET_DAILY}枚もらえて、${WEEK_TICKET_MAX}枚まで持てます）。押す前に、育成と大会の登録を確かめましょう。`)
       );
     case 'buyDam': {
       // 繁殖メスの販売は1年目に1回だけ（app/damOffer.ts の needsDamOffer と同じ条件。core から app は読めない）
@@ -525,7 +567,7 @@ export function tutorialText(s: Snap, id: TutorialStepId, tokenCost: number | nu
         ? '4月第1週〜5月最終週は種付けの季節です。「誕生」を押して「交配」を選んでください。'
         : '種付けができるのは4月第1週〜5月最終週だけです。今は期間外ですが、画面を見ておきましょう。「誕生」を押して「交配」を選んでください。';
     case 'breed':
-      if (!inSeason) return '右で母と父を選ぶと、相性や生まれそうな種族が分かります。種付けできるのは4月第1週〜5月最終週です。季節が来たら試してみましょう。「次へ」で進みます。';
+      if (!inSeason) return '右で母と父を選ぶと、血統の相性や近い血の重なりが分かります。種付けできるのは4月第1週〜5月最終週です。季節が来たら試してみましょう。「次へ」で進みます。';
       if (!hasDam) return '今は母になるメスが繁殖牧場にいないので、種付けはできません。12月に現役のメスを引退させると、次の春から種付けできます。「次へ」で進みます。';
       return '右で母と父を選び、相性を見て「種付けする」を押します。父の配合料は一覧の下ほど安いので、所持金と相談しましょう。くわしい配合の話は記録室で。';
     case 'birth':

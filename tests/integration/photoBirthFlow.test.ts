@@ -22,6 +22,7 @@ import type { PhotoMonsterMasters } from '../../src/core/photo/photoMonsterGener
 import type { RegionsDistrictsMaster } from '../../src/core/types/master.ts';
 import { LocalDayAdvanceAuthority } from '../../src/infra/authorities/localAuthorities.ts';
 import { ImamonDatabase } from '../../src/infra/db/imamonDb.ts';
+import { ancestorNameFor } from '../../src/core/game/names.ts';
 import {
   exportWorldBackupJson,
   importWorldBackupJson,
@@ -198,7 +199,9 @@ describe('S04 → S03：幼年枠への登録と保存', () => {
     expect(saved.pedigreeAncestors!.map((a) => [a.monsterId, a.speciesId, a.attrId])).toEqual(
       c.ancestors.map((a) => [a.monsterId, a.speciesId, a.attrId])
     );
-    expect(saved.pedigreeAncestors![0]!.name.startsWith('ボルケン')).toBe(true);
+    // 祖先の名前は「〇〇の父」ではなく、祖先の ID から作る架空の名前（2026-12-20）
+    expect(saved.pedigreeAncestors![0]!.name).toBe(ancestorNameFor(saved.pedigreeAncestors![0]!.monsterId));
+    expect(saved.pedigreeAncestors![0]!.name).not.toMatch(/の[父母]+$/);
 
     const loaded = await loadWorldSnapshot(db, world.meta.worldId);
     expect(loaded?.recoveredFromBackup).toBe(false);

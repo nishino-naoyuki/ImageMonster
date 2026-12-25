@@ -17,7 +17,7 @@ import { analyzeRgbaPixels } from '../core/photo/photoAnalyzerCore.ts';
 import type { PhotoMonsterMasters } from '../core/photo/photoMonsterGenerator.ts';
 import type { MonsterEntity, StatTuple8 } from '../core/types/monster.ts';
 import { dayToCalendarDate } from '../core/types/world.ts';
-import { createPhotoBirthCandidate } from './photoBirth.ts';
+import { createPhotoBirthCandidate } from '../core/game/photoBirth.ts';
 
 export const DAM_OFFER_PRICES = [20000, 35000, 50000] as const;
 const SELLERS = ['北川 ミツ', '岩倉 権六', '森本 サチ'];

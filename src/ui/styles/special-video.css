@@ -39,7 +39,7 @@
   border-radius: 20px;
   background: rgba(0, 0, 0, 0.45);
   color: #fff;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   opacity: 0;
   animation: sv-in 0.4s 0.8s ease-out forwards;
@@ -290,7 +290,7 @@
 }
 @keyframes sv-plate-open { from { opacity: 0; clip-path: inset(0 50% 0 50%); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
 .sv-victory-tname {
-  font-size: 32px;
+  font-size: 34px;
   letter-spacing: 0.2em;
   background: linear-gradient(#fffbe6, #f3d27a 60%, #c98f1c);
   -webkit-background-clip: text;
@@ -300,7 +300,7 @@
 }
 .sv-victory-seal {
   padding: 2px 10px 4px;
-  font-size: 26px;
+  font-size: 30px;
   letter-spacing: 0.1em;
   color: #fff;
   background: #b8141c;
@@ -321,7 +321,7 @@
   color: #fff;
   text-shadow: 0 0 3px #000, 0 0 16px var(--cap-glow), 0 0 32px var(--cap-glow);
 }
-.sv-victory-name span { font-size: 30px; letter-spacing: 0.1em; color: #ffe9b0; }
+.sv-victory-name span { font-size: 34px; letter-spacing: 0.1em; color: #ffe9b0; }
 
 /* 世界大会の優勝は、開幕と同じスピード感のある極太ゴシックで */
 .sv-victory.is-world .sv-victory-main { transform: skewX(-12deg); }

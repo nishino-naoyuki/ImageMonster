@@ -99,6 +99,32 @@ export function listCpuTrainers(regions: RegionsDistrictsMaster, worldSeed: stri
   return out;
 }
 
+/** トレーナー（＝CPU の牧場）の ID から作る（ID は tr-{地区}-{区分}-{番号}）。形が違えば null */
+export function cpuTrainerById(id: string, worldSeed: string | number): CpuTrainer | null {
+  const m = id.match(/^tr-(.+)-([0-3])-(\d+)$/);
+  return m ? makeTrainer(worldSeed, m[1]!, Number(m[2]) as 0 | 1 | 2 | 3, Number(m[3])) : null;
+}
+
+/** 牧場の ID から地区と区分を読む（DEC-20261220-16：生まれた子はその牧場の地区・区分になる） */
+export function ranchPlaceOf(id: string): { district: string; tier: 0 | 1 | 2 | 3 } | null {
+  const m = id.match(/^tr-(.+)-([0-3])-(\d+)$/);
+  return m ? { district: m[1]!, tier: Number(m[2]) as 0 | 1 | 2 | 3 } : null;
+}
+
+/** 全国の牧場の ID（トレーナー1人＝1牧場）。名前などは要らないときに使う */
+export function listRanchIds(regions: RegionsDistrictsMaster): string[] {
+  const out: string[] = [];
+  for (const r of regions.regions) {
+    for (const d of r.districts) {
+      for (const tier of [0, 1, 2, 3] as const) {
+        const n = trainerCount(d.baselineActivePop, tier);
+        for (let slot = 0; slot < n; slot++) out.push(`tr-${d.id}-${tier}-${slot}`);
+      }
+    }
+  }
+  return out;
+}
+
 /** 個体の担当トレーナーの ID（地区が見つからないときは区分の1人目） */
 export function cpuTrainerIdOf(c: Pick<CpuMonster, 'id' | 'district' | 'tier'> & { trainerId?: string }, regions: RegionsDistrictsMaster): string {
   if (c.trainerId) return c.trainerId;

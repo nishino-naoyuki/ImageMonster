@@ -5,6 +5,10 @@
  */
 import type { Snap } from '../core/game/dayProcessor.ts';
 import { photoCoinsOf, setPhotoCoins } from '../core/game/photoCoins.ts';
+import { GOODS, GOODS_DURABILITY } from '../core/game/goods.ts';
+import { AMULET_GRADES, amuletStock, type AmuletGrade } from '../core/game/rival.ts';
+import type { OwnedGoods } from '../core/game/state.ts';
+import { setWeekTickets, weekTicketsOf } from '../core/game/weekTickets.ts';
 import type { LifeStage, MonsterEntity, StatTuple8 } from '../core/types/monster.ts';
 
 export function isDebugMode(): boolean {
@@ -35,6 +39,14 @@ export interface DebugEdit {
   playerMil: number;
   /** 写真コイン（DEC-20261218-06） */
   photoCoins: number;
+  /** 時間進行チケット（weekTickets.ts、2026-12-20） */
+  weekTickets: number;
+  /** 戦闘グッズの数（グッズID → 個数、2026-12-20 ユーザーの依頼「お守りなどのテストに使う」） */
+  goods: Record<string, number>;
+  /** 能力アップお守りの数 */
+  amulets: Record<AmuletGrade, number>;
+  /** 配合の方法が分かった希少種（種族ID） */
+  rareRecipes: string[];
   currentDay: number;
   monsters: DebugMonsterEdit[];
 }
@@ -46,6 +58,10 @@ export function debugEditOf(s: Snap): DebugEdit {
   return {
     playerMil: s.meta.playerMil,
     photoCoins: photoCoinsOf(s.progress),
+    weekTickets: weekTicketsOf(s.progress),
+    goods: Object.fromEntries(GOODS.map((g) => [g.id, s.progress.goods.filter((o) => o.goodsId === g.id).length])),
+    amulets: { ...amuletStock(s.progress) },
+    rareRecipes: [...(s.progress.rareRecipes ?? [])],
     currentDay: day,
     monsters: s.monsters.map((m) => ({
       monsterId: m.monsterId,
@@ -84,5 +100,31 @@ export function applyDebugEdit(s: Snap, e: DebugEdit): Snap {
     };
   });
   const meta = { ...s.meta, playerMil: Math.floor(clamp(e.playerMil, -1e9, 1e10)), currentDay: day, ...(day !== s.meta.currentDay ? { lastTxId: `${s.meta.worldId}:day:${day}` } : {}) };
-  return setPhotoCoins({ ...s, meta, monsters }, e.photoCoins);
+  const withCoins = setWeekTickets(setPhotoCoins({ ...s, meta, monsters }, e.photoCoins), e.weekTickets);
+  const amulets = Object.fromEntries(AMULET_GRADES.map((g) => [g, Math.floor(clamp(e.amulets[g] ?? 0, 0, 99))])) as Record<AmuletGrade, number>;
+  const { goods, goodsSeq } = debugGoods(withCoins.progress.goods, withCoins.progress.goodsSeq, e.goods);
+  return { ...withCoins, progress: { ...withCoins.progress, goods, goodsSeq, amulets, ...(AMULET_GRADES.some((g) => amulets[g] > 0) ? { amuletsSeen: true } : {}), rareRecipes: [...new Set(e.rareRecipes)] } };
+}
+
+/**
+ * グッズを指定の数にそろえる。減らすときは装備していないもの・耐久の少ないものから消す。
+ * 増やした分は耐久いっぱい（GOODS_DURABILITY）の新品
+ */
+export function debugGoods(owned: readonly OwnedGoods[], seq: number, counts: Record<string, number>): { goods: OwnedGoods[]; goodsSeq: number } {
+  let next = seq;
+  const out: OwnedGoods[] = [];
+  for (const def of GOODS) {
+    const want = Math.floor(clamp(counts[def.id] ?? 0, 0, 99));
+    const have = owned.filter((o) => o.goodsId === def.id).sort((a, b) => Number(!!b.equippedTo) - Number(!!a.equippedTo) || b.durability - a.durability);
+    out.push(...have.slice(0, want));
+    for (let i = have.length; i < want; i++) {
+      next += 1;
+      out.push({ uid: `g${next}`, goodsId: def.id, durability: GOODS_DURABILITY, equippedTo: null });
+    }
+  }
+  // グッズの表に無い ID（旧データ）はそのまま残す
+  out.push(...owned.filter((o) => !GOODS.some((g) => g.id === o.goodsId)));
+  const order = new Map(owned.map((o, i) => [o.uid, i]));
+  out.sort((a, b) => (order.get(a.uid) ?? 1e9) - (order.get(b.uid) ?? 1e9));
+  return { goods: out, goodsSeq: next };
 }

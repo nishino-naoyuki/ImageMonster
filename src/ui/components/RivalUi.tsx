@@ -11,6 +11,7 @@ import {
   STYLE_LABEL,
   amuletImagePath,
   amuletStock,
+  amuletsKnown,
   isRevengeStep,
   rivalForStep,
   rivalMarkOf,
@@ -34,12 +35,7 @@ import type { AppMasters } from '../masterLoader.ts';
  * - AmuletIcon：能力アップお守りの画像（無いときは色の丸）
  */
 
-/** 代表・エースの札を付ける ID の表（トーナメント表など、たくさん出すところ用） */
-export function rivalMarks(p: GameProgress): Record<string, 'delegate' | 'rival'> {
-  const c = p.rival?.current;
-  if (!c || c.outcome) return {};
-  return { ...(c.delegateId ? { [c.delegateId]: 'delegate' as const } : {}), [c.aceId]: 'rival' as const };
-}
+export { rivalMarks } from '../../core/game/rival.ts';
 
 /** いまのライバルの立ち絵のパス（札の小さな顔に使う） */
 export function currentRivalFace(s: Snap, masters: AppMasters): string | null {
@@ -112,7 +108,7 @@ export function RivalCorner(props: { snapshot: Snap; masters: AppMasters; onOpen
       </div>
       <div class="rival-corner-row">
         <span class="g-rival-tag is-rival">ライバル</span>
-        {ace && <Portrait monster={{ name: ace.name, appearance: cpuAppearance(masters, ace.speciesId, ace.attrId) }} masters={masters} size={30} />}
+        {ace && <Portrait monster={{ name: ace.name, appearance: cpuAppearance(masters, ace.speciesId, ace.attrId, ace.id) }} masters={masters} size={30} />}
         <span class="rival-corner-rate">
           ライバル <b>{winRatePct(c.rival)}%</b>（{wl(c.rival)}）
         </span>
@@ -158,6 +154,8 @@ export function RivalBook(props: { snapshot: Snap; masters: AppMasters }) {
             );
           })}
         </div>
+        {amuletsKnown(s.progress) && (
+        <>
         <h3 style={{ marginTop: '12px' }}>持っているお守り</h3>
         <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
           {AMULET_GRADES.map((g) => (
@@ -168,6 +166,8 @@ export function RivalBook(props: { snapshot: Snap; masters: AppMasters }) {
           ))}
         </div>
         <div class="g-muted" style={{ marginTop: '6px' }}>お守りは交配（母に持たせる）か写真誕生で使えます。1回の誕生に1つ。</div>
+        </>
+        )}
       </div>
       <div class="g-panel is-scroll" style={{ flex: 1 }}>
         {!selDef ? (
@@ -208,7 +208,7 @@ export function RivalBook(props: { snapshot: Snap; masters: AppMasters }) {
                         {winRatePct(y.player)}%（{wl(y.player)}）
                       </td>
                       <td style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        {ace && <Portrait monster={{ name: ace.name, appearance: cpuAppearance(masters, ace.speciesId, ace.attrId) }} masters={masters} size={28} />}
+                        {ace && <Portrait monster={{ name: ace.name, appearance: cpuAppearance(masters, ace.speciesId, ace.attrId, ace.id) }} masters={masters} size={28} />}
                         {y.aceName}
                       </td>
                       <td>

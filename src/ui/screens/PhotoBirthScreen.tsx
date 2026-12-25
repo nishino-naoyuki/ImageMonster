@@ -1,4 +1,4 @@
-import { AMULET_GRADES, AMULET_LABEL, AMULET_PHOTO_CAP_ADD, AMULET_POT_RATE, amuletStock, type AmuletGrade } from '../../core/game/rival.ts';
+import { AMULET_GRADES, AMULET_LABEL, AMULET_PHOTO_CAP_ADD, AMULET_POT_RATE, amuletStock, usableAmulet, type AmuletGrade } from '../../core/game/rival.ts';
 import { AmuletIcon } from '../components/RivalUi.tsx';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { formatHudDate } from '../../app/gameSession.ts';
@@ -7,15 +7,13 @@ import {
   JUVENILE_SLOT_MAX,
   MONSTER_NAME_MAX,
   countJuveniles,
-  createPhotoBirthCandidate,
+  createPlayerPhotoBirth,
   hasFreeJuvenileSlot,
   isRareBirth,
-  photoPotCapOf,
   suggestMonsterName,
   validateMonsterName,
   type PhotoBirthCandidate
 } from '../../app/photoBirth.ts';
-import { dexOf, dexPhotoBoost } from '../../core/game/dex.ts';
 import { PHOTO_COIN_COST, PHOTO_COIN_DAILY, PHOTO_COIN_MAX, PHOTO_COIN_PRICE_YEN, photoCoinsOf } from '../../core/game/photoCoins.ts';
 import type { PedigreeEntry } from '../../core/genetics/pedigreeService.ts';
 import { toMonsterPublicView } from '../../core/types/monster.ts';
@@ -223,12 +221,12 @@ export function PhotoBirthScreen(props: {
       const result = await analyzePhotoBlobAndDiscard(file);
       setFile(null); // 元の写真への参照を手放す
       // 結果はここで決まる。以降の演出は結果に影響しない
-      // 図鑑の報酬：A 水準の割合と、7属性そろった種族の因子ボーナス（DEC-20261218-02）
-      const dexBoost = snapshot.progress ? dexPhotoBoost(dexOf(snapshot.progress), masters.species.map((sp) => sp.id)) : undefined;
-      const c = createPhotoBirthCandidate({ analysis: result, snapshot, masters, forceProto: FORCE_RARE, dexBoost, photoPotCap: photoPotCapOf(snapshot), withPhotoSkill: true, amulet: amulet && stock[amulet] > 0 ? amulet : null });
+      // 図鑑の報酬・牧場長のランク・お守りの反映は core/game/photoBirth.ts
+      const usedAmulet = usableAmulet(snapshot.progress, amulet);
+      const c = createPlayerPhotoBirth({ analysis: result, snapshot, masters, forceProto: FORCE_RARE, amulet: usedAmulet });
       const isRare = isRareBirth(c, masters.species);
       // 結果が決まったところでコインを使う（読み込みに失敗したときは使わない）。使ったことはすぐ保存する
-      if (!(await onSpendCoin(amulet && stock[amulet] > 0 ? amulet : null))) throw new Error('写真コインが足りません');
+      if (!(await onSpendCoin(usedAmulet))) throw new Error('写真コインが足りません');
       setAmulet(null);
       const wait = ANALYZE_MIN_MS - (Date.now() - started);
       if (wait > 0) await sleep(wait);
@@ -451,7 +449,7 @@ export function PhotoBirthScreen(props: {
           {phase === 'select' && AMULET_GRADES.some((g) => stock[g] > 0) && (
             <div class="s04-amulet" style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
               <span>お守りを使う？</span>
-              <button type="button" class={`s04-btn ${amulet === null ? 's04-btn-blue' : ''}`} style={{ padding: '4px 12px', fontSize: '16px' }} onClick={() => setAmulet(null)}>
+              <button type="button" class={`s04-btn ${amulet === null ? 's04-btn-blue' : ''}`} style={{ padding: '4px 12px', fontSize: '20px' }} onClick={() => setAmulet(null)}>
                 使わない
               </button>
               {AMULET_GRADES.filter((g) => stock[g] > 0).map((g) => (
@@ -459,7 +457,7 @@ export function PhotoBirthScreen(props: {
                   key={g}
                   type="button"
                   class={`s04-btn ${amulet === g ? 's04-btn-blue' : ''}`}
-                  style={{ padding: '4px 12px', fontSize: '16px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                  style={{ padding: '4px 12px', fontSize: '20px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                   title={`潜在能力 +${Math.round(AMULET_POT_RATE[g] * 100)}%・潜在の上限 +${AMULET_PHOTO_CAP_ADD[g]}`}
                   onClick={() => setAmulet(g)}
                 >

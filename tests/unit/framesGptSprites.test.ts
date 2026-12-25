@@ -17,7 +17,7 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { DOWN_SKIP, dodgeLead, NEW_ACTION_SKIP, pickFrame, showsFace, type FrameAnim } from '../../src/proto2d/frames/frameAnim.ts';
-import type { FrameAction, FrameSheetDef } from '../../src/proto2d/frames/frameSprite.ts';
+import type { FrameAction, FrameElementDef, FrameSheetDef } from '../../src/proto2d/frames/frameSprite.ts';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const DIR = path.join(ROOT, 'public/sprites/frames_gpt');
@@ -158,10 +158,10 @@ describe.skipIf(!HAS_SPRITES)('コマ割り素材（frames_gpt）がそろって
       if ((d.fit?.[0] ?? 1) !== (def.actions.hurt?.fit?.[0] ?? 1)) problems.push(`${sp}.json: down.fit の倍率が hurt とちがう`);
       if (d.frameDy && (d.frameDy.length !== 6 || d.frameDy.some((v) => !(v >= 0 && v <= 100)) || d.frameDy[5] !== 0)) problems.push(`${sp}.json: down.frameDy`);
     }
-    // 浮いている種族（フェアリー・魚類・ゴースト・フェニックス）は、のけぞりの高さから地面へ下りる
-    for (const sp of ['02', '10', '13', '20']) if (!readDef(sp).actions.down?.frameDy?.[0]) problems.push(`${sp}.json: down.frameDy が無い`);
-    // ゴーレム・昆虫は、あおむけに倒れて顔が見えないコマで顔を描かない
-    for (const sp of ['06', '07']) if (JSON.stringify(readDef(sp).actions.down?.noFace) !== '[3,4,5]') problems.push(`${sp}.json: down.noFace`);
+    // 浮いている種族（フェアリー・魚類・フェニックス）は、のけぞりの高さから地面へ下りる（ゴーストは描き直した絵そのものが地面へ下りる）
+    for (const sp of ['02', '10', '20']) if (!readDef(sp).actions.down?.frameDy?.[0]) problems.push(`${sp}.json: down.frameDy が無い`);
+    // ゴーレム・昆虫も、倒れたコマで頭が見えているので顔を描く（2026-12-20 オーナー指摘「顔がないのもあります」で、描かない決まりをやめた）
+    for (const sp of ['06', '07']) if (readDef(sp).actions.down?.noFace) problems.push(`${sp}.json: down.noFace`);
     expect(problems).toEqual([]);
   });
 
@@ -177,7 +177,8 @@ describe.skipIf(!HAS_SPRITES)('コマ割り素材（frames_gpt）がそろって
       }
       expect(bottom, sp).toBe(490);
       // 立っているときより低い（倒れている）
-      expect(top, sp).toBeGreaterThan(180);
+      // 植物（11）は、倒れても大きな花びらの分だけ高いので、決まりを 170 にする（上端は y=176。2026-12-20 オーナー決定）
+      expect(top, sp).toBeGreaterThan(sp === '11' ? 170 : 180);
     }
   });
 
@@ -186,8 +187,9 @@ describe.skipIf(!HAS_SPRITES)('コマ割り素材（frames_gpt）がそろって
     for (const sp of ['06', '11', '12', '13', '21']) expect(readDef(sp).actions.guard?.noFace, sp).toEqual([1, 2, 3]);
     // 軟体・蛇・機械・機獣の待機は、顔を回さない（傾いて見えるため）
     for (const sp of ['08', '09', '12', '21']) expect(readDef(sp).face.idle?.map((o) => o[2]), sp).toEqual([0, 0, 0, 0, 0, 0]);
-    // サル・植物・機械・ゴーストは新しい動きの絵が walk より 1〜2 割小さいので、大きさを合わせる
-    for (const sp of ['03', '11', '12', '13']) for (const a of NEW_ACTIONS) expect(readDef(sp).actions[a]?.fit?.[0], `${sp} ${a}`).toBeGreaterThan(1.05);
+    // サルは新しい動きの絵が walk より 1〜2 割小さいので、大きさを合わせる（植物・機械・ゴーストは 2026-12-19 の描き直しで walk と同じ大きさになったので、合わせない）
+    for (const a of NEW_ACTIONS) expect(readDef('03').actions[a]?.fit?.[0], `03 ${a}`).toBeGreaterThan(1.05);
+    for (const sp of ['11', '12', '13']) for (const a of [...NEW_ACTIONS, 'down' as const]) expect(readDef(sp).actions[a]?.fit, `${sp} ${a}`).toBeUndefined();
   });
 
   it('ゴースト（13）の回避に白いふちが無い', () => {
@@ -225,6 +227,31 @@ describe.skipIf(!HAS_SPRITES)('コマ割り素材（frames_gpt）がそろって
     }
   });
 
+  it('属性ごとの上書き（{ID}_{属性}.json）は、全部の動きの顔の位置がコマ数ぶんあり、消す項目が種族の JSON にある', () => {
+    const problems: string[] = [];
+    let n = 0;
+    for (const sp of SPECIES) {
+      const def = readDef(sp);
+      for (const el of ELEMENTS) {
+        const file = path.join(DIR, sp, `${sp}_${el}.json`);
+        if (!fs.existsSync(file)) continue;
+        n++;
+        const o = JSON.parse(fs.readFileSync(file, 'utf8')) as FrameElementDef;
+        if (o.speciesId !== sp || o.element !== el) problems.push(`${sp}_${el}: speciesId/element`);
+        for (const a of ALL_ACTIONS) {
+          const face = o.face[a];
+          if (!face || face.length !== def.actions[a]?.frames || face.some((r) => r.length !== 3 || r.some((v) => !Number.isFinite(v)))) problems.push(`${sp}_${el}: face.${a}`);
+        }
+        for (const [a, over] of Object.entries(o.actions ?? {})) {
+          const base = def.actions[a as FrameAction] as unknown as Record<string, unknown> | undefined;
+          for (const [k, v] of Object.entries(over)) if (v === null && !(base && k in base)) problems.push(`${sp}_${el}: actions.${a}.${k}`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+    expect(n).toBeGreaterThan(0);
+  });
+
   it('仕様に無いファイルが置かれていない（名前の打ち間違い・重複など）', () => {
     const extra: string[] = [];
     for (const sp of fs.readdirSync(DIR)) {
@@ -234,7 +261,7 @@ describe.skipIf(!HAS_SPRITES)('コマ割り素材（frames_gpt）がそろって
         extra.push(`${sp}/`);
         continue;
       }
-      const ok = new Set([`${sp}.json`, ...ELEMENTS.flatMap((el) => ALL_ACTIONS.map((a) => `${sp}_${el}_${a}.png`))]);
+      const ok = new Set([`${sp}.json`, ...ELEMENTS.filter((el) => el !== 'fire').map((el) => `${sp}_${el}.json`), ...ELEMENTS.flatMap((el) => ALL_ACTIONS.map((a) => `${sp}_${el}_${a}.png`))]);
       for (const f of fs.readdirSync(d)) if (!ok.has(f)) extra.push(`${sp}/${f}`);
     }
     expect(extra).toEqual([]);

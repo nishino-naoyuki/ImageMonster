@@ -1103,7 +1103,9 @@ export class BattleEngine {
 
   private baseDamage(s: SideState, o: SideState, k: SkillDef): number {
     const A = k.kind === 'phys' ? s.eff[1] : s.eff[2];
-    const B = k.kind === 'phys' ? o.eff[3] : o.eff[4];
+    const B0 = k.kind === 'phys' ? o.eff[3] : o.eff[4];
+    // 種族の必殺技「つらぬく」：相手の防御の一部を無視する（2026-12-20）
+    const B = k.speciesFx?.type === 'pierce' ? B0 * (1 - k.speciesFx.value) : B0;
     const burn = k.kind === 'phys' && s.dmgSt?.kind === 'burn' ? BURN_PHYS : 1;
     return k.power * (Math.max(1, A) / A0) * ((2 * K) / (Math.max(0, B) + K)) * burn;
   }
@@ -1115,6 +1117,8 @@ export class BattleEngine {
     const g = s.input.goods;
     let p = 0.8 + k.accuracy + ((dex - spd) / (dex + spd + 100)) * 0.3;
     p -= Math.min(0.3, (Math.abs(gap - k.optRange) / Math.max(1, k.maxRange)) * 0.45);
+    // 種族の必殺技「ほぼ必ず当たる」（2026-12-20）
+    if (k.speciesFx?.type === 'sure') p = 0.98;
     if (g?.effect.type === 'acc') p += g.effect.add;
     // 混乱していると、狙いが定まらず命中率が3分の1（DEC-20261213-19）。拘束されていると20分の1（DEC-20261218-01）
     return Math.max(0.35, Math.min(0.98, p)) * (s.actSt?.kind === 'conf' ? CONF_HIT : s.actSt?.kind === 'bind' ? BIND_HIT : 1);
@@ -1138,7 +1142,7 @@ export class BattleEngine {
     const em = this.elementMult(k, o);
     const g = s.input.goods;
     const critRate = 0.05 + (g?.effect.type === 'crit' ? g.effect.add : 0) + (k.ultimate ? 0.05 : 0) + (punish ? PUNISH_CRIT + (g?.id === 'counter_ring' ? 0.05 : 0) : 0);
-    const crit = this.rng.nextFloat() < critRate;
+    const crit = this.rng.nextFloat() < critRate || k.speciesFx?.type === 'crit';
     let dmg = this.baseDamage(s, o, k) * em * (0.9 + this.rng.nextFloat() * 0.2) * (crit ? 1.5 : 1) * (punish ? PUNISH_MULT : 1);
     // 遅い側が飛び道具に身を固めて前進している間は受けるダメージを減らす（DEC-20261213-18）
     if (o.moving && o.want < gap && k.maxRange >= 4 && this.speedOf(o) * 1.15 < this.speedOf(s)) dmg *= ADVANCE_GUARD;
@@ -1176,6 +1180,7 @@ export class BattleEngine {
     const inflicted: BattleEvent[] = [];
     if (!guarded && o.hp > 0) {
       if (k.status) this.inflict(side, k.status.kind, k.status.chance, inflicted);
+      if (k.status2) this.inflict(side, k.status2.kind, k.status2.chance, inflicted);
       const sp = SPECIES_STATUS[s.input.speciesId];
       if (sp && k.kind === 'phys' && (k.range === 'near' || k.fx === 'ultRush')) this.inflict(side, sp, SPECIES_STATUS_CHANCE, inflicted);
     }
@@ -1199,7 +1204,29 @@ export class BattleEngine {
       distance: this.distance
     });
     events.push(...inflicted);
+    this.speciesAfterHit(side, k, dealt, guarded, events);
     if (guarded) this.readCounter((1 - side) as 0 | 1, k, events);
+  }
+
+  /** 種族の必殺技の、当たったあとの働き（回復・スタミナ・ゲージ）（2026-12-20） */
+  private speciesAfterHit(side: 0 | 1, k: SkillDef, dealt: number, guarded: boolean, events: BattleEvent[]): void {
+    const fx = k.speciesFx;
+    if (!fx) return;
+    const s = this.sides[side];
+    const o = this.sides[(1 - side) as 0 | 1];
+    if (fx.type === 'drain' || fx.type === 'heal') {
+      if (s.hp <= 0) return;
+      const add = Math.round(fx.type === 'drain' ? dealt * fx.value : s.maxHp * fx.value);
+      if (add <= 0 || s.hp >= s.maxHp) return;
+      s.hp = Math.min(s.maxHp, s.hp + add);
+      events.push({ t: this.t, side, type: 'heal', ...this.snapshot(), distance: this.distance, text: `${k.name}でHP回復！` });
+    } else if (fx.type === 'staUp') {
+      s.sta = Math.min(s.maxSta, s.sta + fx.value);
+    } else if (!guarded && fx.type === 'staBreak') {
+      o.sta = Math.max(0, o.sta - fx.value);
+    } else if (!guarded && fx.type === 'gaugeBreak') {
+      o.gauge = Math.max(0, o.gauge - fx.value);
+    }
   }
 
   /**

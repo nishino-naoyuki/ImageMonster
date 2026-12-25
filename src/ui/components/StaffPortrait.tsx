@@ -68,7 +68,7 @@ export function StaffPortrait(props: {
           color: '#0f1b33',
           border: '2px solid #0f1b33',
           fontWeight: 900,
-          fontSize: '18px',
+          fontSize: '20px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center'

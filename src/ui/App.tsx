@@ -1,23 +1,20 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { advanceWeekAndSave, findDistrict, formatHudWeek, startNewGame, type NewGameInput, type WeekAdvanceOutcome } from '../app/gameSession.ts';
-import { enteredIds, ensureProgress, withEntry, type GameMasters, type Snap } from '../core/game/dayProcessor.ts';
-import { clearDexFresh, hasDexNews, syncDex } from '../core/game/dex.ts';
+import { withEntry, type Snap } from '../core/game/dayProcessor.ts';
+import { clearDexFresh } from '../core/game/dex.ts';
 import { DexNewsModal } from './components/DexPanel.tsx';
-import { needsEntry } from '../app/tournamentEntry.ts';
+import { afterShopUpdate, gameMastersOf, homeOverlayOf, isEntryMissing, openWorld } from '../app/worldFlow.ts';
 import type { DailyPlan } from '../core/game/state.ts';
 import { weekInfo, type Bracket } from '../core/game/tournament.ts';
-import { currentEventTutorial, finishOpening, isOpeningActive, isTutorialActive, startEventTutorial, startTutorial, tutorialAct, tutorialHoldsDamOffer, tutorialHoldsHomeEvents, tutorialNext, tutorialSkip, withOpening } from '../core/game/tutorial.ts';
-import { grantStarterGift } from '../app/starterGift.ts';
-import { PHOTO_COIN_MAX, claimDailyPhotoCoin, spendPhotoCoin } from '../core/game/photoCoins.ts';
-import { needsDamOffer } from '../app/damOffer.ts';
+import { currentEventTutorial, finishOpening, isOpeningActive, isTutorialActive, startEventTutorial, startTutorial, tutorialAct, tutorialNext, tutorialSkip, withOpening } from '../core/game/tutorial.ts';
+import { claimDailyGifts, payForPhotoBirth, payForWeek } from '../core/game/wallet.ts';
+import { choosePlan } from '../core/game/weekPlan.ts';
 import { DamOfferModal } from './components/DamOfferModal.tsx';
-import { needsYearEndReview } from '../app/yearEndReview.ts';
 import { YearEndReviewModal } from './components/YearEndReviewModal.tsx';
-import { nextGameEvent } from '../app/gameEvents.ts';
 import { GameEventModal } from './components/GameEventModal.tsx';
 import { RivalCorner } from './components/RivalUi.tsx';
 import { RivalDecider } from './components/RivalDecider.tsx';
-import { consumeAmulet, needsDecider, type AmuletGrade } from '../core/game/rival.ts';
+import { needsDecider, type AmuletGrade } from '../core/game/rival.ts';
 import { isDebugMode } from '../app/debugEdit.ts';
 import { DebugPanel } from './components/DebugPanel.tsx';
 import { TutorialGuide } from './components/TutorialGuide.tsx';
@@ -25,7 +22,7 @@ import { OpeningTalk } from './components/OpeningTalk.tsx';
 import { BirthScene } from './components/BirthScene.tsx';
 import { JUVENILE_SLOT_MAX, countJuveniles, registerPhotoBirth, type PhotoBirthCandidate } from '../app/photoBirth.ts';
 import type { WorldMetaRecord } from '../core/ports/authorities.ts';
-import type { WorldSnapshot } from '../core/types/world.ts';
+import { dayToCalendarDate, type WorldSnapshot } from '../core/types/world.ts';
 import { LocalDayAdvanceAuthority } from '../infra/authorities/localAuthorities.ts';
 import { imamonDb } from '../infra/db/imamonDb.ts';
 import {
@@ -46,6 +43,7 @@ import { ManagementScreen } from './screens/ManagementScreen.tsx';
 import { RecordsScreen } from './screens/RecordsScreen.tsx';
 import { MonstersScreen } from './screens/MonstersScreen.tsx';
 import { ShopScreen } from './screens/ShopScreen.tsx';
+import { ItemsScreen } from './screens/ItemsScreen.tsx';
 import { TournamentScreen } from './screens/TournamentScreen.tsx';
 import { TrainingScreen } from './screens/TrainingScreen.tsx';
 import { NewGameScreen } from './screens/NewGameScreen.tsx';
@@ -60,7 +58,7 @@ import { installUiSounds } from './sound.ts';
  * S05〜S11・SHOP（2026-12-12）：育成・詳細・大会・バトル・交配・経営・記録室・SHOP。
  * 進行データ（CPU箱庭など）は箱庭を開いたときに用意する（旧セーブにも後から付く）。
  */
-type Screen = 'title' | 'newGame' | 'home' | 'photoBirth' | 'training' | 'detail' | 'tournament' | 'battle' | 'breeding' | 'management' | 'records' | 'shop' | 'monsters';
+type Screen = 'title' | 'newGame' | 'home' | 'photoBirth' | 'training' | 'detail' | 'tournament' | 'battle' | 'breeding' | 'management' | 'records' | 'shop' | 'monsters' | 'items';
 
 const STAGE_WIDTH = 1280;
 const STAGE_HEIGHT = 720;
@@ -101,7 +99,6 @@ export function App() {
   /** デバッグモード（?debug=1、DEC-20261212-43） */
   const [debugMode] = useState(() => isDebugMode());
   const [debugOpen, setDebugOpen] = useState(false);
-  const gameMasters = (m: AppMasters): GameMasters => ({ calendar: m.calendar, regions: m.regions, species: m.species, attributes: m.attributes });
   /** 進行データ付きにしてから持つ（旧セーブ・新規箱庭にはここで付く） */
   const setWorld = (w: WorldSnapshot | null, newGame = false) => {
     if (!w) {
@@ -109,21 +106,11 @@ export function App() {
       return;
     }
     if (!masters) return;
-    const had = Boolean(w.progress);
-    const ensured = ensureProgress(w, gameMasters(masters));
-    // ゲーム開始イベント：現役モンスターを譲ってもらう（DEC-20261212-19）
-    const gift = grantStarterGift(ensured, masters);
-    // チュートリアルは新規ゲームの開始時にだけ始める。その前に牧場長のオープニング（イマモンの説明）を出す（2026-12-19）
-    const started = newGame ? withOpening(startTutorial(gift.snapshot)) : gift.snapshot;
-    // 図鑑：旧セーブ・新規ゲームは今いる子とアーカイブをまとめて登録する（知らせは出さない、DEC-20261218-02）
-    const synced = syncDex(started, { announce: Boolean(started.progress.dex) });
-    // 写真コイン：ログインした日に1枚（上限30、DEC-20261218-06）
-    const coin = claimDailyPhotoCoin(synced, new Date());
-    const snap = coin.snapshot;
-    if (coin.granted > 0) setToast(`今日の写真コインを${coin.granted}枚もらいました（${snap.progress.photoCoins?.balance ?? 0} / ${PHOTO_COIN_MAX}枚）`);
-    setWorldRaw(snap);
+    const { snapshot, giftText, changed } = openWorld(w, masters, { newGame, now: new Date() });
+    if (giftText) setToast(giftText);
+    setWorldRaw(snapshot);
     // 譲ってもらったことは、ホームのイベント画面（EV-G01・挿絵つき）で見せる（2026-12-13）
-    if (!had || snap !== ensured) void saveWorldSnapshot(imamonDb, snap).then((saved) => setWorldRaw(saved as Snap));
+    if (changed) void saveWorldSnapshot(imamonDb, snapshot).then((saved) => setWorldRaw(saved as Snap));
   };
 
   // ボタンの操作音（決定・選択・キャンセル）。2026-12-17 効果音を追加
@@ -236,6 +223,7 @@ export function App() {
     else if (screen === 'tournament') updateTutorial(tutorialAct(world, 'openTournament'));
     else if (screen === 'breeding') updateTutorial(tutorialAct(world, 'openBreeding'));
     else if (screen === 'photoBirth') updateTutorial(tutorialAct(world, 'openPhotoBirth'));
+    else if (screen === 'shop') updateTutorial(tutorialAct(world, 'openShop'));
     // 大会の週を初めて迎えたときの案内（月例・夏・秋・冬・春、2026-12-18）はホームで始める
     else if (screen === 'home' && masters) updateTutorial(startEventTutorial(world, weekInfo(masters.calendar, world.meta.currentDay)));
   }, [screen, world?.progress.tutorial, world?.meta.currentDay]);
@@ -253,9 +241,13 @@ export function App() {
 
   /** 1週進める（DEC-20261212-18）。大会の日にプレイヤーが出る大会があれば、その日で止めてバトル画面へ（null を返す） */
   const handleAdvanceWeek = async (base?: Snap): Promise<WeekAdvanceOutcome | null> => {
-    const w = base ?? world;
-    if (!w || !masters) throw new Error('箱庭が読み込まれていません');
-    const gm = gameMasters(masters);
+    const w0 = base ?? world;
+    if (!w0 || !masters) throw new Error('箱庭が読み込まれていません');
+    // 時間進行チケットを1週分使う（2026-12-20）。足りなければ進めない
+    const paid = payForWeek(w0);
+    if (!paid.ok) return { applied: false, snapshot: w0, dateInfo: dayToCalendarDate(w0.meta.currentDay), events: [], reason: paid.reason, battle: null, dailyActions: [] };
+    const w = paid.snapshot;
+    const gm = gameMastersOf(masters);
     const out = await serial(() => advanceWeekWithTutorial({ db: imamonDb, snapshot: w, dayAuthority: dayAuthorityRef.current, calendar: masters.calendar, masters: gm }));
     if (out.applied) setWorldRaw(out.snapshot as Snap);
     if (out.battle) {
@@ -275,7 +267,7 @@ export function App() {
 
   const handleFinishBattle = async (bracket: Bracket): Promise<WeekAdvanceOutcome> => {
     if (!world || !masters) throw new Error('箱庭が読み込まれていません');
-    const gm = gameMasters(masters);
+    const gm = gameMastersOf(masters);
     const w = world;
     const finished = [...finishedBrackets.current.filter((b) => b.key !== bracket.key), bracket];
     const out = await serial(() => advanceWeekWithTutorial({ db: imamonDb, snapshot: w, dayAuthority: dayAuthorityRef.current, calendar: masters.calendar, masters: gm, playerBracket: finished }));
@@ -291,18 +283,22 @@ export function App() {
   };
 
   /** 画面での変更（装備・売却・施設強化など）を保存する */
+  /** デバッグで世界を進める前のバックアップ：セーブのバックアップを作り、バックアップのファイルもダウンロードする（2026-12-20） */
+  const handleDebugBackup = async () => {
+    if (!world) return;
+    await serial(() => saveWorldSnapshot(imamonDb, world, true));
+    await handleExportWorld(world.meta.worldId);
+  };
+
   const handleUpdate = async (next: Snap, message: string) => {
     const saved = (await serial(() => saveWorldSnapshot(imamonDb, next))) as Snap;
     setWorldRaw(saved);
     if (message) setToast(message);
   };
 
-  const withPlan = (w: Snap, monsterId: string, plan: DailyPlan): Snap =>
-    tutorialAct({ ...w, progress: { ...w.progress, plans: { ...w.progress.plans, [monsterId]: plan } } }, 'choosePlan');
-
   const handleTrainingDecide = async (monsterId: string, plan: DailyPlan) => {
     if (!world) return null;
-    const next = withPlan(world, monsterId, plan);
+    const next = choosePlan(world, monsterId, plan);
     return handleAdvanceWeek(next);
   };
 
@@ -320,11 +316,11 @@ export function App() {
     if (!world) return;
     const onVisible = () => {
       if (document.visibilityState !== 'visible') return;
-      const coin = claimDailyPhotoCoin(world, new Date());
-      if (coin.snapshot === world) return;
-      setWorldRaw(coin.snapshot);
-      void serial(() => saveWorldSnapshot(imamonDb, coin.snapshot));
-      if (coin.granted > 0) setToast(`今日の写真コインを${coin.granted}枚もらいました（${coin.snapshot.progress.photoCoins?.balance ?? 0} / ${PHOTO_COIN_MAX}枚）`);
+      const daily = claimDailyGifts(world, new Date());
+      if (daily.snapshot === world) return;
+      setWorldRaw(daily.snapshot);
+      void serial(() => saveWorldSnapshot(imamonDb, daily.snapshot));
+      if (daily.text) setToast(daily.text);
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
@@ -333,10 +329,9 @@ export function App() {
   /** 写真から誕生1回分のコインを使って、すぐ保存する（足りなければ false、DEC-20261218-06） */
   const handleSpendPhotoCoin = async (amulet: AmuletGrade | null): Promise<boolean> => {
     if (!world) return false;
-    const paid = spendPhotoCoin(world);
-    if (!paid) return false;
     // 能力アップお守りも一緒に使う（docs/design/27 §5）
-    const next = amulet ? { ...paid, progress: consumeAmulet(paid.progress, amulet) ?? paid.progress } : paid;
+    const next = payForPhotoBirth(world, amulet);
+    if (!next) return false;
     setWorldRaw(next);
     const saved = (await serial(() => saveWorldSnapshot(imamonDb, next))) as Snap;
     setWorldRaw({ ...saved, progress: saved.progress ?? next.progress });
@@ -442,6 +437,7 @@ export function App() {
           {screen === 'home' && world && (
             <HomeScreen
               snapshot={world}
+              masters={masters}
               regionId={masters ? findDistrict(masters.regions, world.playerCenter.areaId)?.region.id ?? null : null}
               onAdvanceDay={() => handleAdvanceWeek()}
               onBackToTitle={backToTitle}
@@ -455,29 +451,25 @@ export function App() {
               onRestartTutorial={() => updateTutorial(withOpening(startTutorial(world)))}
               pendingEvents={homeEvents}
               onPendingShown={() => setHomeEvents(null)}
-              tournamentAlert={(() => {
-                const w = weekInfo(masters.calendar, world.meta.currentDay);
-                const hasActive = world.monsters.some((m) => m.lifeStage === 1);
-                return hasActive && needsEntry(w) && enteredIds(world.progress, w.absWeek).length === 0 ? '今週 未登録' : null;
-              })()}
-              overlay={
-                // オープニング（牧場長の説明）の間は、イベント（ベテランからの贈りものも）を出さない
-                isOpeningActive(world.progress.tutorial) ? null : !tutorialHoldsDamOffer(world) && needsDamOffer(world) ? (
-                  <DamOfferModal snapshot={world} masters={masters} onDone={handleUpdate} />
-                ) : needsYearEndReview(world) ? (
-                  <YearEndReviewModal snapshot={world} masters={masters} onDone={handleUpdate} />
-                ) : (() => {
-                    const ev = nextGameEvent(world, masters);
-                    // 案内の最初の週は、開始イベント（G01）とデバッグで出したイベントだけ出す
-                    if (ev && ev.id !== 'G01' && !world.progress.debugEvent && tutorialHoldsHomeEvents(world)) return null;
-                    if (ev) return <GameEventModal key={ev.key} snapshot={world} masters={masters} event={ev} onDone={handleUpdate} />;
-                    // 図鑑に新しく登録した子・節目の報酬の知らせ（DEC-20261218-02）。案内の途中は出さない
-                    if (hasDexNews(world.progress) && !isTutorialActive(world.progress.tutorial)) {
-                      return <DexNewsModal snapshot={world} masters={masters} onDone={() => void handleUpdate({ ...world, progress: clearDexFresh(world.progress) }, '')} onOpenDex={() => { void handleUpdate({ ...world, progress: clearDexFresh(world.progress) }, ''); openFromHome('records'); }} />;
-                    }
+              tournamentAlert={isEntryMissing(world, masters.calendar) ? '今週 未登録' : null}
+              overlay={(() => {
+                // 何を出すかの順番は app/worldFlow.ts の homeOverlayOf
+                const o = homeOverlayOf(world, masters);
+                switch (o?.kind) {
+                  case 'damOffer':
+                    return <DamOfferModal snapshot={world} masters={masters} onDone={handleUpdate} />;
+                  case 'yearEnd':
+                    return <YearEndReviewModal snapshot={world} masters={masters} onDone={handleUpdate} />;
+                  case 'event':
+                    return <GameEventModal key={o.event.key} snapshot={world} masters={masters} event={o.event} onDone={handleUpdate} />;
+                  case 'dexNews': {
+                    const done = () => void handleUpdate({ ...world, progress: clearDexFresh(world.progress) }, '');
+                    return <DexNewsModal snapshot={world} masters={masters} onDone={done} onOpenDex={() => { done(); openFromHome('records'); }} />;
+                  }
+                  default:
                     return null;
-                  })()
-              }
+                }
+              })()}
             />
           )}
 
@@ -488,7 +480,7 @@ export function App() {
               initialMonsterId={focusId}
               onBack={() => setScreen('home')}
               onDecide={handleTrainingDecide}
-              onSavePlan={(id, plan) => void handleUpdate(withPlan(world, id, plan), '')}
+              onSavePlan={(id, plan) => void handleUpdate(choosePlan(world, id, plan), '')}
               onOpenDetail={(id) => {
                 setFocusId(id);
                 setScreen('detail');
@@ -588,7 +580,16 @@ export function App() {
             />
           )}
 
-          {screen === 'shop' && world && <ShopScreen snapshot={world} masters={masters} onBack={() => setScreen('home')} onUpdate={handleUpdate} />}
+          {screen === 'items' && world && <ItemsScreen snapshot={world} masters={masters} onBack={() => setScreen('home')} onUpdate={handleUpdate} />}
+
+          {screen === 'shop' && world && (
+            <ShopScreen
+              snapshot={world}
+              masters={masters}
+              onBack={() => setScreen('home')}
+              onUpdate={(next, message) => handleUpdate(afterShopUpdate(world, next), message)}
+            />
+          )}
 
           {screen === 'photoBirth' && world && (
             <PhotoBirthScreen
@@ -634,7 +635,7 @@ export function App() {
               DEBUG
             </button>
           )}
-          {debugMode && debugOpen && world && <DebugPanel key={world.meta.currentDay} snapshot={world} masters={masters} onApply={handleUpdate} onClose={() => setDebugOpen(false)} />}
+          {debugMode && debugOpen && world && <DebugPanel key={world.meta.currentDay} snapshot={world} masters={masters} onApply={handleUpdate} onBackup={handleDebugBackup} onClose={() => setDebugOpen(false)} />}
 
           {toast && (
             <button

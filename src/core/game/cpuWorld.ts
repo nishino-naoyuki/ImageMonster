@@ -8,6 +8,7 @@
  *   寿命で死んだ現役は、これまでどおりすぐ1歳の個体で補充する【仮決め】。
  */
 import { isCpuRetireDay } from './breedingCycle.ts';
+import { cpuTrainerIdOf, listRanchIds, ranchPlaceOf } from './cpuTrainers.ts';
 import { suggestMonsterName } from './names.ts';
 import { GROWTH_TYPE_REF_PARAMS, BASE_LIFESPAN_WEIGHTS, BASE_LIFESPAN_YEARS, CONSTITUTION_LIFESPAN_MULT } from '../photo/photoMonsterGenerator.ts';
 import type { ISeededRng } from '../rng/seededRng.ts';
@@ -39,8 +40,13 @@ export const CPU_POT_STAT_MAX = 999;
 export type CpuPotPattern = 'species' | 'balanced' | 'twinPeak' | 'random';
 const INIT_GROWTH_WEIGHTS = [25, 40, 25, 10]; // §1.2 初期配置
 const CONSTITUTION_WEIGHTS = [5, 15, 45, 25, 10];
-/** 引退して繁殖入りした CPU を全国で何体まで覚えておくか【仮決め】 */
+/** 引退して繁殖入りした CPU を全国で何体まで覚えておくか【仮決め】（牧場が分からない旧い処理だけで使う） */
 const MAX_RETIRED = 80;
+/** 全国の繁殖オスの数（DEC-20261220-16：約100体） */
+export const CPU_STALLION_TARGET = 100;
+/** 牧場ごとの繁殖メスの上限・新しい箱庭で最初に置く数【仮決め v4.53】 */
+export const CPU_MARES_PER_RANCH_MAX = 3;
+export const CPU_MARES_PER_RANCH_INIT = 2;
 
 function weighted(rng: ISeededRng, w: readonly number[]): number {
   const total = w.reduce((a, b) => a + b, 0);
@@ -67,7 +73,7 @@ export function cpuGrowthParams(gt: GrowthType) {
 }
 
 /** 合計 total を重み w の比で8能力に配る。上限 CPU_POT_STAT_MAX を超えた分は残りの能力へ同じ比で回す */
-function distributeWithCap(total: number, w: readonly number[]): StatTuple8 {
+export function distributeWithCap(total: number, w: readonly number[]): StatTuple8 {
   const out = [0, 0, 0, 0, 0, 0, 0, 0];
   const open = new Set(w.map((_, i) => i));
   let rest = Math.min(total, CPU_POT_STAT_MAX * 8);
@@ -131,6 +137,23 @@ function grownStats(pot: StatTuple8, gt: GrowthType, ageDays: number, tier: numb
   return cur.map((v) => Math.round(v * 100) / 100) as StatTuple8;
 }
 
+/** 配合で決まった子の中身（DEC-20261220-16）。createCpuMonster のくじの代わりに使う */
+export interface CpuBredGenes {
+  speciesId: string;
+  attrId: number;
+  sex: 0 | 1;
+  growthType: GrowthType;
+  growthParams: [number, number, number, number, number];
+  constitution: Constitution;
+  stability: 1 | 2 | 3 | 4 | 5;
+  factorMask32: number;
+  lineageId: number;
+  lifespanDays: number;
+  pot: StatTuple8;
+  sireId: string;
+  damId: string;
+}
+
 export function createCpuMonster(params: {
   rng: ISeededRng;
   id: string;
@@ -138,19 +161,24 @@ export function createCpuMonster(params: {
   species: SpeciesDef[];
   today: number;
   ageDays: number;
+  /** 区分・性別・牧場を決めて作る（無ければくじ） */
+  tier?: 0 | 1 | 2 | 3;
+  sex?: 0 | 1;
+  trainerId?: string;
+  genes?: CpuBredGenes;
 }): CpuMonster {
-  const { rng, id, district, species, today, ageDays } = params;
+  const { rng, id, district, species, today, ageDays, genes } = params;
   const base = species.filter((s) => !s.isRare);
-  const sp = base[rng.nextInt(0, base.length - 1)]!;
-  const attrId = rng.nextInt(0, 6);
-  const gt = weighted(rng, INIT_GROWTH_WEIGHTS) as GrowthType;
-  const tier = weighted(rng, CPU_TIER_WEIGHTS) as 0 | 1 | 2 | 3;
-  const constitution = weighted(rng, CONSTITUTION_WEIGHTS) as Constitution;
-  const { pot } = rollCpuPotential(rng, sp.tendency, CPU_POT_MULT[tier]);
+  const sp = (genes && species.find((s) => s.id === genes.speciesId)) || base[rng.nextInt(0, base.length - 1)]!;
+  const attrId = genes ? genes.attrId : rng.nextInt(0, 6);
+  const gt = genes ? genes.growthType : (weighted(rng, INIT_GROWTH_WEIGHTS) as GrowthType);
+  const tier = params.tier ?? (weighted(rng, CPU_TIER_WEIGHTS) as 0 | 1 | 2 | 3);
+  const constitution = genes ? genes.constitution : (weighted(rng, CONSTITUTION_WEIGHTS) as Constitution);
+  const pot = genes ? genes.pot : rollCpuPotential(rng, sp.tendency, CPU_POT_MULT[tier]).pot;
   const baseYears = BASE_LIFESPAN_YEARS[weighted(rng, BASE_LIFESPAN_WEIGHTS)]!;
-  let lifespanDays = Math.max(DAYS_PER_YEAR, Math.round(baseYears * CONSTITUTION_LIFESPAN_MULT[constitution] * DAYS_PER_YEAR));
+  let lifespanDays = genes ? genes.lifespanDays : Math.max(DAYS_PER_YEAR, Math.round(baseYears * CONSTITUTION_LIFESPAN_MULT[constitution] * DAYS_PER_YEAR));
   if (lifespanDays <= ageDays + 30) lifespanDays = ageDays + 30 + rng.nextInt(30, 700);
-  const learn = learnableSkills(attrId).filter((s) => !(INITIAL_SKILL_IDS as readonly number[]).includes(s.id));
+  const learn = learnableSkills(attrId, sp.id).filter((s) => !(INITIAL_SKILL_IDS as readonly number[]).includes(s.id));
   const skillIds: number[] = [...INITIAL_SKILL_IDS];
   // 覚えている通常技：初期技2つ＋（1＋年齢）個、最大3個【仮決め 2026-12-13 DEC-20261213-09：1歳でも3つ以上の技を使い、たいあたりばかりにしない】。
   // 足の遅い種族（素早さの傾向が2以下）は、咆哮（ほうこう）・カウンターを覚えやすい（重み3）
@@ -171,12 +199,13 @@ export function createCpuMonster(params: {
     const ults = learn.filter((s) => s.ultimate);
     if (ults.length > 0) skillIds.push(ults[rng.nextInt(0, ults.length - 1)]!.id);
   }
+  const sexRoll = rng.nextInt(0, 1) as 0 | 1;
   return {
     id,
     name: suggestMonsterName(rng.nextInt(1, 0x7ffffff)),
     speciesId: sp.id,
     attrId,
-    sex: rng.nextInt(0, 1) as 0 | 1,
+    sex: genes ? genes.sex : params.sex ?? sexRoll,
     district,
     birthDay: today - ageDays,
     lifespanDays,
@@ -188,13 +217,52 @@ export function createCpuMonster(params: {
     tier,
     skillIds,
     retired: false,
-    lineageId: sp.numId,
+    lineageId: genes ? genes.lineageId : sp.numId,
     constitution,
     hist: [],
     matches: 0,
     wins: 0,
-    titles: []
+    titles: [],
+    ...(params.trainerId ? { trainerId: params.trainerId } : {}),
+    ...(genes
+      ? { sireId: genes.sireId, damId: genes.damId, growthParams: genes.growthParams, stability: genes.stability, factorMask32: genes.factorMask32 >>> 0 }
+      : {})
   };
+}
+
+/**
+ * 繁殖オスとしての評価（0〜100）。現役時代の実績から【仮決め】。配合料（app/breeding.ts の studFee）と、
+ * 全国の繁殖オス約100体に誰を残すか（DEC-20261220-16）に使う
+ */
+export function cpuStudScore(c: Pick<CpuMonster, 'matches' | 'wins' | 'titles'>): number {
+  const winRate = c.matches > 0 ? c.wins / c.matches : 0;
+  return Math.min(100, c.titles.length * 18 + winRate * 40 + Math.min(20, c.wins * 0.5));
+}
+
+/** 繁殖オス（引退して繁殖入りしたオス） */
+export function isCpuStallion(c: CpuMonster): boolean {
+  return c.retired && c.sex === 0 && !c.fromPlayer;
+}
+
+/** 牧場の繁殖メス（引退して繁殖入りしたメスで、牧場が決まっているもの） */
+export function isCpuMare(c: CpuMonster): boolean {
+  return c.retired && c.sex === 1 && !c.fromPlayer && !!c.trainerId;
+}
+
+/** 繁殖オスを1体作る（親を持たない個体。新しい箱庭と、全国で100体に足りないときの補充）【仮決め】 */
+export function createCpuStallion(rng: ISeededRng, id: string, district: string, species: SpeciesDef[], today: number): CpuMonster {
+  const ageDays = (3 + rng.nextInt(0, 5)) * DAYS_PER_YEAR + rng.nextInt(0, DAYS_PER_YEAR - 1);
+  const c = createCpuMonster({ rng, id, district, species, today, ageDays, sex: 0, tier: weighted(rng, [10, 40, 35, 15]) as 0 | 1 | 2 | 3 });
+  const wins = rng.nextInt(5, 60);
+  const titles = Array.from({ length: rng.nextInt(0, 3) }, (_, k) => `地区大会 優勝（${k + 1}）`);
+  return { ...c, retired: true, retiredDay: today, matches: wins + rng.nextInt(5, 40), wins, titles, lifespanDays: Math.max(c.lifespanDays, ageDays + DAYS_PER_YEAR * 3) };
+}
+
+/** 牧場の繁殖メスを1体作る（その牧場の区分。新しい箱庭と、メスが足りないときの補充）【仮決め】 */
+export function createCpuMare(rng: ISeededRng, id: string, ranchId: string, district: string, tier: 0 | 1 | 2 | 3, species: SpeciesDef[], today: number): CpuMonster {
+  const ageDays = (3 + rng.nextInt(0, 3)) * DAYS_PER_YEAR + rng.nextInt(0, DAYS_PER_YEAR - 1);
+  const c = createCpuMonster({ rng, id, district, species, today, ageDays, sex: 1, tier, trainerId: ranchId });
+  return { ...c, retired: true, retiredDay: today, lifespanDays: Math.max(c.lifespanDays, ageDays + DAYS_PER_YEAR * 3) };
 }
 
 /** 新規箱庭の CPU 現役を全国に配置する（年齢は1〜7歳、若いほど多い） */
@@ -217,14 +285,13 @@ export function initCpuWorld(params: {
       }
     }
   }
-  // 繁殖入りしている CPU（外部の種牡候補）を最初から少し置く【仮決め：全国40体・3〜8歳】
+  // 繁殖入りしている CPU を最初から置く（DEC-20261220-16）：全国の繁殖オス約100体（3〜8歳）と、牧場ごとの繁殖メス【仮決め v4.53】
+  // （旧：繁殖入りの CPU を全国40体、オスとメスをくじで）
   const districts = regions.regions.flatMap((r) => r.districts.map((d) => d.id));
-  for (let i = 0; i < 40; i++) {
-    const ageDays = (3 + rng.nextInt(0, 5)) * DAYS_PER_YEAR + rng.nextInt(0, DAYS_PER_YEAR - 1);
-    const c = createCpuMonster({ rng, id: `cpu-${++seq}`, district: districts[rng.nextInt(0, districts.length - 1)]!, species, today, ageDays });
-    const wins = rng.nextInt(5, 60);
-    const titles = Array.from({ length: rng.nextInt(0, 3) }, (_, k) => `地区大会 優勝（${k + 1}）`);
-    cpu.push({ ...c, retired: true, retiredDay: today, matches: wins + rng.nextInt(5, 40), wins, titles, lifespanDays: Math.max(c.lifespanDays, ageDays + DAYS_PER_YEAR * 3) });
+  for (let i = 0; i < CPU_STALLION_TARGET; i++) cpu.push(createCpuStallion(rng, `cpu-${++seq}`, districts[rng.nextInt(0, districts.length - 1)]!, species, today));
+  for (const ranchId of listRanchIds(regions)) {
+    const place = ranchPlaceOf(ranchId)!;
+    for (let i = 0; i < CPU_MARES_PER_RANCH_INIT; i++) cpu.push(createCpuMare(rng, `cpu-${++seq}`, ranchId, place.district, place.tier, species, today));
   }
   return { cpu, seq };
 }
@@ -283,8 +350,12 @@ export function cpuDailyStep(params: {
   isTournamentDay: boolean;
   species: SpeciesDef[];
   seq: number;
+  /** あれば、引退した子の行き先を DEC-20261220-16 の形にする（メスは牧場の繁殖メス、オスは全国の繁殖オス約100体） */
+  regions?: RegionsDistrictsMaster;
 }): { cpu: CpuMonster[]; seq: number; removed: CpuMonster[]; retiredByDistrict: Record<string, number> } {
-  const { rng, today, isTournamentDay, species } = params;
+  const { rng, today, isTournamentDay, species, regions } = params;
+  const retiringF: CpuMonster[] = [];
+  const retiringM: CpuMonster[] = [];
   const retireDay = isCpuRetireDay(today);
   const retiredByDistrict: Record<string, number> = {};
   let seq = params.seq;
@@ -335,6 +406,12 @@ export function cpuDailyStep(params: {
     // 引退（12月の最終日だけ、DEC-20261212-39）：衰退開始から1年たった現役は引退し、3割が繁殖入り（全国 MAX_RETIRED まで）
     if (retireDay && !c.retired && isCpuRetireEligible(c, today)) {
       retiredByDistrict[c.district] = (retiredByDistrict[c.district] ?? 0) + 1;
+      if (regions) {
+        // DEC-20261220-16：行き先は全員の引退がそろってから決める
+        if (c.fromPlayer) removed.push(c);
+        else (c.sex === 1 ? retiringF : retiringM).push({ ...c, retired: true, retiredDay: today, hist: [], trainerId: c.trainerId ?? cpuTrainerIdOf(c, regions) });
+        continue;
+      }
       if (rng.nextFloat() < 0.3 && retiredCount < MAX_RETIRED && !c.fromPlayer) {
         next.push({ ...c, retired: true, retiredDay: today, hist: [] });
         retiredCount += 1;
@@ -344,6 +421,25 @@ export function cpuDailyStep(params: {
       continue;
     }
     next.push(c);
+  }
+  if (retiringF.length + retiringM.length > 0) {
+    // メス：その牧場の繁殖メスに入る（牧場ごとに CPU_MARES_PER_RANCH_MAX 体まで。成績の良い順）
+    const mares = new Map<string, number>();
+    for (const c of next) if (isCpuMare(c)) mares.set(c.trainerId!, (mares.get(c.trainerId!) ?? 0) + 1);
+    for (const c of [...retiringF].sort((a, b) => cpuStudScore(b) - cpuStudScore(a) || a.id.localeCompare(b.id))) {
+      const n = mares.get(c.trainerId!) ?? 0;
+      if (n < CPU_MARES_PER_RANCH_MAX) {
+        next.push(c);
+        mares.set(c.trainerId!, n + 1);
+      } else removed.push(c);
+    }
+    // オス：全国の繁殖オスを成績の良い順に CPU_STALLION_TARGET 体まで残す（入れ替わる）
+    const pool = [...next.filter(isCpuStallion), ...retiringM].sort((a, b) => cpuStudScore(b) - cpuStudScore(a) || a.id.localeCompare(b.id));
+    const keep = new Set(pool.slice(0, CPU_STALLION_TARGET).map((c) => c.id));
+    const drop = new Set(pool.filter((c) => !keep.has(c.id)).map((c) => c.id));
+    const kept = next.filter((c) => !drop.has(c.id));
+    removed.push(...next.filter((c) => drop.has(c.id)), ...retiringM.filter((c) => drop.has(c.id)));
+    return { cpu: [...kept, ...retiringM.filter((c) => keep.has(c.id))], seq, removed, retiredByDistrict };
   }
   return { cpu: next, seq, removed, retiredByDistrict };
 }

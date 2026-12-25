@@ -21,14 +21,14 @@ function play(a: ReturnType<typeof fighter>, b: ReturnType<typeof fighter>, seed
 }
 
 describe('バトル：技の多様化・遅い個体の対抗手段（2026-12-13）', () => {
-  it('すべての技に準備・硬直・ひるみ値・説明があり、必殺技は22（7属性×3＋ギガインパクト、DEC-20261213-12）', () => {
+  it('すべての技に準備・硬直・ひるみ値・説明があり、必殺技は22（7属性×3＋ギガインパクト、DEC-20261213-12）＋種族の必殺技25（2026-12-20）', () => {
     for (const k of SKILLS) {
       expect(k.prep).toBeGreaterThanOrEqual(0);
       expect(k.recov).toBeGreaterThan(0);
       expect(k.flinch).toBeGreaterThanOrEqual(0);
       expect(k.desc.length).toBeGreaterThan(0);
     }
-    expect(ultimateSkills().map((k) => k.name)).toHaveLength(22);
+    expect(ultimateSkills().map((k) => k.name)).toHaveLength(22 + 25);
   });
 
   it('初期技（たいあたり・ひっかき）だけでも、たいあたりばかりにならない', () => {

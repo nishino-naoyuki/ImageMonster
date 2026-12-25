@@ -144,6 +144,7 @@ function rivalView(s: Snap, c: RivalYear, bars: boolean): NonNullable<GameEvent[
     delegateId: c.delegateId,
     aceName: ace?.name ?? c.aceName,
     aceSpeciesId: ace?.speciesId ?? null,
+    aceId: ace?.id ?? null,
     aceAttrId: ace?.attrId ?? 0,
     player: c.player,
     rival: c.rival,

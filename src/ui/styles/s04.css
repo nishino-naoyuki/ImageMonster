@@ -99,7 +99,7 @@
 .s04-back {
   height: 48px;
   padding: 0 14px 0 10px;
-  font-size: 20px;
+  font-size: 24px;
   border-width: 3px;
   border-radius: 14px;
   box-shadow: 0 4px 0 #0f1b33;
@@ -122,7 +122,7 @@
   border: 3px solid #0f1b33;
   border-radius: 14px;
   box-shadow: 0 4px 0 #0f1b33, inset 0 3px 0 rgba(255, 255, 255, 0.45);
-  font-size: 24px;
+  font-size: 28px;
   white-space: nowrap;
 }
 
@@ -136,7 +136,7 @@
   align-items: center;
   gap: 8px;
   padding: 0 18px;
-  font-size: 21px;
+  font-size: 24px;
   white-space: nowrap;
 }
 
@@ -189,7 +189,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: 24px;
 }
 
 .s04-step-num.is-done {
@@ -201,7 +201,7 @@
 }
 
 .s04-step-label {
-  font-size: 18px;
+  font-size: 20px;
   white-space: nowrap;
 }
 
@@ -214,12 +214,12 @@
   align-items: center;
   gap: 10px;
   padding: 0 14px;
-  font-size: 20px;
+  font-size: 24px;
 }
 
 .s04-slot-num {
   color: #ffe066;
-  font-size: 22px;
+  font-size: 24px;
 }
 
 /* 写真（ポラロイド） */
@@ -259,11 +259,11 @@
   border: 3px dashed #0f1b33;
   border-radius: 6px;
   color: #1f5fbf;
-  font-size: 24px;
+  font-size: 28px;
 }
 
 .s04-photo-empty span {
-  font-size: 18px;
+  font-size: 20px;
   color: #3a4a66;
 }
 
@@ -273,7 +273,7 @@
   right: 0;
   bottom: 16px;
   text-align: center;
-  font-size: 22px;
+  font-size: 24px;
 }
 
 .s04-scanline {
@@ -340,21 +340,21 @@
 }
 
 .s04-panel-title {
-  font-size: 22px;
+  font-size: 24px;
 }
 
 .s04-panel-title.is-small {
-  font-size: 20px;
+  font-size: 24px;
 }
 
 .s04-note {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 800;
   line-height: 1.4;
 }
 
 .s04-note.is-sub {
-  font-size: 17px;
+  font-size: 20px;
   color: #3a4a66;
 }
 
@@ -440,7 +440,7 @@
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  font-size: 17px;
+  font-size: 20px;
 }
 
 .s04-attr-dot {
@@ -463,17 +463,19 @@
 /* 写真を選ぶボタン */
 .s04-pick {
   position: absolute;
-  left: 60px;
+  left: 40px;
   top: 590px;
-  width: 520px;
+  width: 560px;
   display: flex;
-  gap: 14px;
+  gap: 10px;
 }
 
 .s04-pick .s04-btn {
   flex: 1 1 0;
   height: 76px;
-  font-size: 22px;
+  font-size: 24px;
+  padding: 0 4px;
+  white-space: nowrap;
 }
 
 .s04-hidden-input {
@@ -494,7 +496,7 @@
   border: 3px solid #b91c1c;
   border-radius: 14px;
   color: #b91c1c;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.4;
 }
 
@@ -504,12 +506,12 @@
   bottom: 16px;
   width: 330px;
   height: 84px;
-  font-size: 32px;
+  font-size: 34px;
 }
 
 .s04-main-btn.is-inline {
   position: static;
-  font-size: 30px;
+  font-size: 34px;
 }
 
 /* 誕生 */
@@ -598,7 +600,7 @@
   background: rgba(255, 255, 255, 0.85);
   border: 3px dashed #0f1b33;
   border-radius: 16px;
-  font-size: 18px;
+  font-size: 20px;
 }
 
 .s04-name-panel {
@@ -622,13 +624,13 @@
   border: 2px solid #0f1b33;
   border-radius: 999px;
   padding: 1px 10px;
-  font-size: 19px;
+  font-size: 24px;
   white-space: nowrap;
   background: #ffffff;
 }
 
 .s04-chip.is-big {
-  font-size: 20px;
+  font-size: 24px;
   padding: 3px 14px;
 }
 
@@ -641,7 +643,7 @@
 }
 
 .s04-label {
-  font-size: 20px;
+  font-size: 24px;
 }
 
 .s04-name-row {
@@ -656,7 +658,7 @@
   border: 4px solid #0f1b33;
   border-radius: 14px;
   padding: 0 16px;
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 900;
   color: #0f1b33;
   background: #fffbe6;
@@ -670,7 +672,7 @@
 .s04-omakase {
   width: 120px;
   height: 56px;
-  font-size: 20px;
+  font-size: 24px;
   border-radius: 14px;
 }
 
@@ -700,19 +702,19 @@
   border-left-width: 10px;
   border-radius: 10px;
   padding: 3px 8px;
-  font-size: 17px;
+  font-size: 20px;
   line-height: 1.25;
 }
 
 .s04-ped-sub {
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 700;
   color: #3a4a66;
 }
 
 .s04-pedigree-btn {
   height: 44px;
-  font-size: 18px;
+  font-size: 20px;
   border-width: 3px;
   border-radius: 12px;
   box-shadow: 0 4px 0 #0f1b33;
@@ -737,7 +739,7 @@
   display: flex;
   align-items: center;
   padding: 0 16px;
-  font-size: 20px;
+  font-size: 24px;
 }
 
 .s04-notice {
@@ -751,7 +753,7 @@
   border: 3px solid #0f1b33;
   border-radius: 999px;
   box-shadow: 0 4px 0 #0f1b33;
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 900;
   color: #0f1b33;
   background: linear-gradient(180deg, #ffffff 0%, #e8eef8 100%);
@@ -816,7 +818,7 @@
   right: 0;
   bottom: 0;
   text-align: center;
-  font-size: 26px;
+  font-size: 30px;
   -webkit-text-stroke: 5px #ffffff;
   paint-order: stroke fill;
   text-shadow: 0 3px 0 rgba(15, 27, 51, 0.3);
@@ -1027,7 +1029,7 @@
 
 .s04.is-rare .s04-egg-stage.is-cracking .s04-egg-text {
   color: #b42318;
-  font-size: 32px;
+  font-size: 34px;
 }
 
 .s04.is-rare .s04-egg-stage.is-cracking .s04-gather {
@@ -1136,7 +1138,7 @@
 .s04-rare-banner small {
   margin-top: 6px;
   padding: 4px 18px;
-  font-size: 22px;
+  font-size: 24px;
   background: #0f1b33;
   color: #ffe066;
   border-radius: 999px;
@@ -1164,7 +1166,7 @@
   background: #ffd426;
   color: #0f1b33;
   font: inherit;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -1176,12 +1178,12 @@
 
 .s04-hud-box.is-coin {
   gap: 6px;
-  font-size: 19px;
+  font-size: 24px;
 }
 
 .s04-coin-num {
   color: #ffe066;
-  font-size: 22px;
+  font-size: 24px;
 }
 
 /* 解析スタートの右上に「コイン×1」の札 */
@@ -1197,7 +1199,7 @@
   border-radius: 999px;
   background: #ffd426;
   color: #0f1b33;
-  font-size: 18px;
+  font-size: 20px;
   white-space: nowrap;
 }
 

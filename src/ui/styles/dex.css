@@ -20,17 +20,17 @@
   gap: 4px;
 }
 .dex-count {
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 900;
   color: #fff;
 }
 .dex-count b {
-  font-size: 26px;
+  font-size: 30px;
   color: #ffe066;
 }
 .dex-pct {
   margin-left: 10px;
-  font-size: 18px;
+  font-size: 20px;
   color: #9be37a;
 }
 .dex-bar {
@@ -87,7 +87,7 @@
   background: #16264a;
 }
 .dex-attr {
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 900;
   padding: 2px 0 4px;
 }
@@ -101,7 +101,7 @@
 .dex-sp {
   text-align: left;
   white-space: nowrap;
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 900;
   color: #dbe6ff;
   padding-right: 6px;
@@ -119,7 +119,7 @@ tr.is-complete .dex-sp {
   border-radius: 6px;
   background: #7c3aed;
   color: #fff;
-  font-size: 16px;
+  font-size: 20px;
 }
 .dex-cell {
   width: 54px;
@@ -161,7 +161,7 @@ tr.is-complete .dex-sp {
 }
 .dex-q {
   color: #3b5aa0;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 900;
 }
 .dex-q.is-big {
@@ -189,14 +189,14 @@ tr.is-complete .dex-sp {
   flex-direction: column;
   gap: 6px;
   color: #fff;
-  font-size: 18px;
+  font-size: 20px;
 }
 .dex-hint {
   padding: 8px 10px;
   border-radius: 10px;
   background: #0f1b33;
   color: #ffe9a8;
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 1.5;
 }
@@ -216,10 +216,12 @@ tr.is-complete .dex-sp {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  width: 96px;
-  font-size: 17px;
+  width: auto;
+  font-size: 20px;
   font-weight: 900;
   color: #1b2a4a;
+  min-width: 96px;
+  white-space: nowrap;
 }
 .dex-fresh-reward {
   margin: 4px 0 10px;

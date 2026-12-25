@@ -8,6 +8,7 @@
  * 進行は GameProgress.dex に保存する（旧セーブには無い。syncDex が自牧場の個体とアーカイブから作る）。
  */
 import type { MonsterAppearanceSnapshot } from '../types/appearance.ts';
+import type { SpeciesDef } from '../types/master.ts';
 import type { MonsterEntity } from '../types/monster.ts';
 import type { WorldSnapshot } from '../types/world.ts';
 import { applyMoney } from './economy.ts';
@@ -113,6 +114,15 @@ export function dexPhotoBoost(dex: DexState, speciesIds: readonly string[]): { r
   const factorBonusBySpecies: Record<string, number> = {};
   for (const sp of dexCompletedSpecies(dex, speciesIds)) factorBonusBySpecies[sp] = DEX_SPECIES_FACTOR_BONUS;
   return { rareRate: dexPhotoRareRate(dex), factorBonusBySpecies };
+}
+
+/**
+ * 希少種は、その種族を一度でも仲間にする（誕生・迎える）までは名前も姿も「？？？」にする（2026-12-18 ユーザー指示）。
+ * 大会で見かけただけでは明かさない。
+ */
+export function isHiddenRare(species: readonly SpeciesDef[], dex: { owned: Record<string, unknown> }, speciesId: string): boolean {
+  const sp = species.find((x) => x.id === speciesId);
+  return !!sp?.isRare && !DEX_ATTR_IDS.some((a) => dex.owned[dexKey(speciesId, a)]);
 }
 
 /** 受け取った称号（新しい順） */

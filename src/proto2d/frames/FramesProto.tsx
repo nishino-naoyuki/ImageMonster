@@ -4,6 +4,7 @@
  * 描き方はバトル画面と同じ部品（frameAnim.ts）を使う。
  *   ?sp=00&el=fire   種族・属性
  *   ?grid            全種族の主なコマを並べる確認ページ（FramesGrid.tsx）
+ * 2026-12-19：炎以外の6属性は描き直した素材になり、顔の位置も属性ごと（{ID}_{属性}.json）。どちらを使っているかを画面に出す
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { createAppearanceSnapshot } from '../../core/appearance/appearanceGenetics.ts';
@@ -207,6 +208,18 @@ export function FramesProto() {
         </a>
       </div>
       {err && <div class="fr-err">{err}</div>}
+      {actor && (
+        <div class="fr-bar">
+          顔の位置：
+          {actor.anim.set.ownArt
+            ? `属性ごとの測定値（${sp}/${sp}_${el}.json、2026-12-19 の描き直し素材）`
+            : `種族共通（${sp}/${sp}.json と face_fix.json。炎の素材）`}
+          {' '}
+          <a href={`?grid&all&marker&el=${el}&sp=${sp}`} style={{ color: '#9fd3ff' }}>
+            この種族・属性の全コマ一覧
+          </a>
+        </div>
+      )}
       <div class="fr-stage">
         {ACTIONS.map((a) => (
           <figure>

@@ -1632,7 +1632,7 @@ export class BattleStage {
       }
       if (a.tiredTimer > (r < 0.1 ? 1.3 : 2.2)) {
         a.tiredTimer = 0;
-        this.popups.push({ text: r < 0.1 ? 'ゼェ…ゼェ…' : 'ハァハァ', x: h.x + a.facing * 70, y: h.y - 30, age: 0, big: false, sizePx: 22, color: '#bfe9ff', life: 1.0 });
+        this.popups.push({ text: r < 0.1 ? 'ゼェ…ゼェ…' : 'ハァハァ', x: h.x + a.facing * 70, y: h.y - 30, age: 0, big: false, sizePx: 24, color: '#bfe9ff', life: 1.0 });
       }
     }
   }
@@ -1958,11 +1958,11 @@ export class BattleStage {
       ctx.globalAlpha = alpha;
       ctx.font = `900 30px ${FONT}`;
       const nameW = ctx.measureText(g.name).width;
-      ctx.font = `800 15px ${FONT}`;
+      ctx.font = `800 20px ${FONT}`;
       const subW = g.sub ? ctx.measureText(g.sub).width : 0;
       const chip = 46;
       const w = Math.max(nameW, subW) + chip + 34;
-      const hgt = g.sub ? 70 : 52;
+      const hgt = g.sub ? 78 : 52;
       const cx = Math.max(w / 2 + 10, Math.min(STAGE_W - w / 2 - 10, h.x - a.facing * 60));
       const cy = h.y - 70 - hgt / 2;
       ctx.translate(cx, cy);
@@ -1985,7 +1985,7 @@ export class BattleStage {
       ctx.stroke();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = `900 ${g.el ? 26 : 15}px ${FONT}`;
+      ctx.font = `900 ${g.el ? 26 : 22}px ${FONT}`;
       ctx.lineJoin = 'round';
       ctx.lineWidth = 5;
       ctx.strokeStyle = INK;
@@ -1998,9 +1998,9 @@ export class BattleStage {
       ctx.textAlign = 'left';
       ctx.font = `900 30px ${FONT}`;
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(g.name, tx, g.sub ? -10 : 1);
+      ctx.fillText(g.name, tx, g.sub ? -13 : 1);
       if (g.sub) {
-        ctx.font = `800 15px ${FONT}`;
+        ctx.font = `800 20px ${FONT}`;
         ctx.fillStyle = '#ffe9a8';
         ctx.fillText(g.sub, tx, 20);
       }
@@ -2896,7 +2896,7 @@ export class BattleStage {
       ctx.strokeStyle = r.color;
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.font = `900 18px ${FONT}`;
+      ctx.font = `900 24px ${FONT}`;
       ctx.textAlign = 'center';
       ctx.lineWidth = 5;
       ctx.strokeStyle = INK;
@@ -3168,7 +3168,7 @@ export class BattleStage {
     ctx.fillStyle = '#ffffff';
     ctx.fillText(text, 0, 0);
     if (c.sub) {
-      ctx.font = `800 18px ${FONT}`;
+      ctx.font = `800 24px ${FONT}`;
       ctx.lineWidth = 5;
       ctx.strokeText(c.sub, 0, c.ult ? 52 : 38);
       ctx.fillStyle = '#ffe9a8';
@@ -3222,13 +3222,13 @@ export class BattleStage {
       ctx.roundRect(x, y, Math.max(0, w * r), 8, 4);
       ctx.fill();
       if (r < 0.1) {
-        ctx.font = `900 16px ${FONT}`;
+        ctx.font = `900 24px ${FONT}`;
         ctx.textAlign = 'center';
         ctx.fillStyle = '#ff5a3c';
         ctx.strokeStyle = INK;
         ctx.lineWidth = 4;
-        ctx.strokeText('スタミナ切れ！', a.homeX, y + 28);
-        ctx.fillText('スタミナ切れ！', a.homeX, y + 28);
+        ctx.strokeText('スタミナ切れ！', a.homeX, y + 34);
+        ctx.fillText('スタミナ切れ！', a.homeX, y + 34);
       }
       ctx.restore();
     }
@@ -3248,7 +3248,7 @@ export class BattleStage {
       const mx = (p.homeX + q.homeX) / 2;
       const my = (p.groundY + q.groundY) / 2 + 4;
       const label = `${this.gapM.toFixed(1)}m`;
-      ctx.font = `900 16px ${FONT}`;
+      ctx.font = `900 24px ${FONT}`;
       ctx.textAlign = 'center';
       ctx.lineWidth = 5;
       ctx.strokeStyle = INK;

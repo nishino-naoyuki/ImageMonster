@@ -1,7 +1,7 @@
+import { cpuAppearanceSnapshot } from '../../core/appearance/cpuFace.ts';
 import type { ComponentChildren } from 'preact';
-import { formatHudDate } from '../../app/gameSession.ts';
-import { DAYS_PER_MONTH, kazoeAge } from '../../core/game/rules.ts';
-import { createAppearanceSnapshot } from '../../core/appearance/appearanceGenetics.ts';
+import { formatHudDate } from '../../core/game/calendarText.ts';
+import { STAGE_LABEL, ageText, equippedGoodsId, sexMark } from '../../core/game/monsterView.ts';
 import type { AppearanceElementId, MonsterAppearanceSnapshot } from '../../core/types/appearance.ts';
 import type { MonsterEntity } from '../../core/types/monster.ts';
 import type { WorldSnapshot } from '../../core/types/world.ts';
@@ -96,26 +96,16 @@ export function Portrait(props: { monster: Pick<MonsterEntity, 'appearance' | 'n
 
 const ELEMENTS: AppearanceElementId[] = ['fire', 'water', 'grass', 'lightning', 'earth', 'light', 'dark'];
 
-/** 他牧場（CPU）のモンスターの見た目：種族の標準パーツ＋属性色 */
-export function cpuAppearance(masters: AppMasters, speciesId: string, attrId: number): MonsterAppearanceSnapshot {
-  const baseline = masters.speciesDefaults[speciesId]!;
-  const layout = masters.speciesLayouts[speciesId]!;
-  return createAppearanceSnapshot(speciesId, ELEMENTS[attrId] ?? 'fire', baseline, baseline, layout);
+/**
+ * 他牧場（CPU）のモンスターの見た目：属性色＋顔。
+ * seedKey（CPU の個体 ID）を渡すと、その子だけの顔になる（cpuFace.ts、2026-12-20）。渡さないと種族の標準顔（図鑑の見本など）
+ */
+export function cpuAppearance(masters: AppMasters, speciesId: string, attrId: number, seedKey?: string | null): MonsterAppearanceSnapshot {
+  return cpuAppearanceSnapshot(masters, speciesId, ELEMENTS[attrId] ?? 'fire', seedKey);
 }
 
-export const STAGE_LABEL = ['幼年', '現役', '繁殖'] as const;
-
-/** 年齢は数え年（生まれた年が0歳、1月1日に1つ年をとる、DEC-20261213-01）。1歳までは生後の月数も出す */
-export function ageText(today: number, birthDay: number): string {
-  const y = kazoeAge(today, birthDay);
-  if (y >= 2) return `${y}歳`;
-  const mo = Math.floor(Math.max(0, today - birthDay) / DAYS_PER_MONTH);
-  return `${y}歳（生後${mo}か月）`;
-}
-
-export function sexMark(sex: 0 | 1): string {
-  return sex === 0 ? '♂' : '♀';
-}
+/** 計算は core/game/monsterView.ts。画面からはこれまでどおりここから使える */
+export { STAGE_LABEL, ageText, equippedGoodsId, fmtMil, sexMark, yearStartStatsOf } from '../../core/game/monsterView.ts';
 
 export function speciesName(masters: AppMasters, id: string): string {
   return masters.species.find((s) => s.id === id)?.name ?? id;
@@ -160,22 +150,11 @@ export function MonsterList(props: {
   );
 }
 
-export function fmtMil(v: number): string {
-  return `${v.toLocaleString()} MIL`;
-}
-
-/** その年の年初（1月第1週）の能力値（DEC-20261212-47）。記録が無ければ今の値 */
-export function yearStartStatsOf(s: { meta: { currentDay: number }; progress?: { yearStartStats?: { year: number; stats: Record<string, number[]> } } }, m: { monsterId: string; currentStats: readonly number[] }): readonly number[] {
-  const r = s.progress?.yearStartStats;
-  const year = Math.floor(s.meta.currentDay / 350) + 1;
-  return (r && r.year === year ? r.stats[m.monsterId] : undefined) ?? m.currentStats;
-}
-
 /** 年初の値と伸び（例：年初 312 ＋48） */
 export function YearGrowth(props: { start: number; now: number }) {
   const diff = Math.floor(props.now) - Math.floor(props.start);
   return (
-    <span class="g-muted" style={{ fontSize: '17px', whiteSpace: 'nowrap' }} title="今年の年初（1月第1週）の値と、そこからの伸び">
+    <span class="g-muted" style={{ fontSize: '20px', whiteSpace: 'nowrap' }} title="今年の年初（1月第1週）の値と、そこからの伸び">
       年初 {Math.floor(props.start)}
       <b style={{ color: diff > 0 ? '#7CFC9A' : diff < 0 ? '#ff8a8a' : 'inherit', marginLeft: '4px' }}>{diff > 0 ? `＋${diff}` : diff < 0 ? `−${-diff}` : '±0'}</b>
     </span>
@@ -216,9 +195,4 @@ export function GoodsTag(props: { goodsId: string | null | undefined; size?: num
       {props.withName && <small>{def.name}</small>}
     </span>
   );
-}
-
-/** 自牧場の個体が装備中のグッズ ID */
-export function equippedGoodsId(goods: readonly { goodsId: string; equippedTo: string | null; durability: number }[], monsterId: string): string | null {
-  return goods.find((g) => g.equippedTo === monsterId && g.durability > 0)?.goodsId ?? null;
 }

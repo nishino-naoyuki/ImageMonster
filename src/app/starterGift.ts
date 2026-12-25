@@ -15,7 +15,7 @@ import { sha256Hex } from '../core/photo/hashUtils.ts';
 import { analyzeRgbaPixels } from '../core/photo/photoAnalyzerCore.ts';
 import type { PhotoMonsterMasters } from '../core/photo/photoMonsterGenerator.ts';
 import type { MonsterEntity, StatTuple8 } from '../core/types/monster.ts';
-import { createPhotoBirthCandidate } from './photoBirth.ts';
+import { createPhotoBirthCandidate } from '../core/game/photoBirth.ts';
 
 const GIVERS = ['山中 源蔵', '大河原 トメ', '鷹野 修', '白石 ハル'];
 

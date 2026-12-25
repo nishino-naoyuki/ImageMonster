@@ -122,21 +122,14 @@ function loadFireCrops(): Promise<Map<string, { src: Crop; dst: Crop }>> {
  * 回避・ガード・のけぞり・待機の素材のうち、歩きの絵と色がはっきりちがうため使わない組（種族ID_属性）。2026-12-17 の検品で決めた
  * （docs/design/26_回避ガードのけぞり待機アニメ検品報告.md の 4 章）。立ち止まるたびに体の色が変わって見えてしまうため、
  * この組は4つの動きとも従来の表示（歩きの1コマ目）にもどす。描き直した素材を置いたら、ここから外す
+ *
+ * 2026-12-19：描き直し素材を、1コマ目の平均色（歩きとの RGB の差）と目視で検品しなおし、色がそろった組を外した（炎のプロトも歩きの絵が変わり、色がそろった）
  */
 export const NEW_ACTION_SKIP: ReadonlySet<string> = new Set([
-  // 光属性：体が白っぽい（歩きは金色）
-  '00_light', '02_light', '03_light', '05_light', '06_light', '08_light', '09_light', '10_light', '11_light', '13_light',
-  '14_light', '16_light', '17_light', '18_light', '20_light', '21_light', '22_light', '23_light', '24_light',
-  // 鳥：体の色が暗い・模様がちがう
-  '01_water', '01_grass', '01_lightning', '01_dark',
-  // 犬：水の色がくすむ
-  '04_water',
-  // 悪魔：髪の色が歩きとちがう
-  '14_water', '14_grass', '14_lightning', '14_earth', '14_dark',
-  // 有蹄類：角が茶色（歩きは属性の色）・体の色
-  '17_water', '17_grass', '17_lightning', '17_dark',
-  // プロト：結晶が青（歩きは属性の色）
-  '24_fire', '24_grass', '24_lightning', '24_earth', '24_dark'
+  // 光の有蹄類：角と体が茶色っぽい（歩きは明るいクリーム色）
+  '17_light',
+  // 光のフェニックス：翼が白い（歩きは灰色がかっている）
+  '20_light'
 ]);
 const NEW_ACTIONS: readonly FrameAction[] = ['dodge', 'guard', 'hurt', 'idle'];
 
@@ -144,16 +137,12 @@ const NEW_ACTIONS: readonly FrameAction[] = ['dodge', 'guard', 'hurt', 'idle'];
  * ダウン（down）の素材のうち、歩きの絵と色がはっきりちがうため使わない組（種族ID_属性）。2026-12-18 の検品で決めた
  * （docs/design/27_ダウンアニメ検品報告.md の 3 章）。負けた瞬間に体の色が変わって見えてしまうので、従来の負けの姿勢にもどす。
  * 回避・ガードなどの NEW_ACTION_SKIP とは別の一覧（ダウンの絵は色ずれのある組がちがう）。描き直した素材を置いたら、ここから外す
+ *
+ * 2026-12-19：描き直し素材を、1コマ目の平均色（歩きとの RGB の差）と目視で検品しなおし、色がそろった組を外した（炎のプロトも歩きの絵が変わり、色がそろった）
  */
 export const DOWN_SKIP: ReadonlySet<string> = new Set([
-  // 光属性：体が白っぽい（歩きは金色）。差が小さい 02・04・12・21 は使う
-  '00_light', '01_light', '03_light', '05_light', '06_light', '07_light', '08_light', '09_light', '10_light', '11_light',
-  '13_light', '14_light', '15_light', '16_light', '17_light', '18_light', '19_light', '20_light', '22_light', '23_light',
-  '24_light',
-  // 悪魔：髪の色が歩きとちがう（歩きは全属性で紫）
-  '14_water', '14_grass', '14_lightning', '14_earth',
-  // プロト：結晶が青（歩きは属性の色）
-  '24_fire', '24_grass', '24_lightning', '24_earth', '24_dark'
+  // 光のフェニックス：翼が白い（歩きは灰色がかっている）
+  '20_light'
 ]);
 
 /** 種族・属性のコマ割り素材を読む。無ければ null（その種族は切り絵か1枚絵で動かす） */
@@ -164,9 +153,10 @@ export function loadFrameSetCached(speciesId: string, element: AppearanceElement
     p = Promise.all([loadFrameSet(FRAMES_DIR, speciesId, element), loadFaceFix()])
       .then(([s, fix]) => {
         if (!(s.sheets.walk && s.sheets.punch && s.sheets.special)) return null;
-        // 顔の位置の補正値があれば、JSON の face をそれで置きかえる
+        // 顔の位置の補正値があれば、JSON の face をそれで置きかえる。
+        // 属性ごとの上書き（{ID}_{属性}.json）を使った組は、その中の face が測り直した値なので使わない（2026-12-19）
         const f = fix[speciesId];
-        if (f) s.def.face = { ...s.def.face, ...f };
+        if (f && !s.ownArt) s.def.face = { ...s.def.face, ...f };
         // 色が歩きとちがう組は、新しい4つの動きを使わない（従来の表示にもどす）
         if (NEW_ACTION_SKIP.has(key)) for (const a of NEW_ACTIONS) delete s.sheets[a];
         if (DOWN_SKIP.has(key)) delete s.sheets.down;
@@ -208,8 +198,9 @@ export async function loadFrameAnim(sprite: MonsterSprite, anchor: { x: number; 
   const sy = cy / k;
   const tx = dst[0] + cx * (400 - src[0]) - def.centerX * sx;
   const ty = dst[1] + cy * (rawBottom - src[1]) - def.footY * sy;
-  // 顔の基準点を元画像の座標へ。炎のボディ画像の切り抜き範囲で戻す（コマの絵は炎の画像が基準のため）
-  const fire = (await loadFireCrops()).get(sprite.snapshot.speciesId);
+  // 顔の基準点を元画像の座標へ。炎のボディ画像の切り抜き範囲で戻す（コマの絵は炎の画像が基準のため）。
+  // 属性ごとに描き直した素材（set.ownArt）は、その属性のボディ画像が基準なので自分の切り抜き範囲で戻す（2026-12-19）
+  const fire = set.ownArt ? undefined : (await loadFireCrops()).get(sprite.snapshot.speciesId);
   const fs = fire?.src ?? src;
   const fd = fire?.dst ?? dst;
   const anchorRaw = {

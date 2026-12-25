@@ -1,17 +1,50 @@
 import { RivalTag, currentRivalFace } from './RivalUi.tsx';
 import { useMemo, useState } from 'preact/hooks';
-import { competitionStartDay, isCompetitionAge, DAYS_PER_WEEK, DAYS_PER_YEAR } from '../../core/game/rules.ts';
+import { competitionStartDay, DAYS_PER_WEEK, DAYS_PER_YEAR } from '../../core/game/rules.ts';
 import { RANK_LETTERS, weekInfo } from '../../core/game/tournament.ts';
 import { districtName, districtRanking, nationalRanking } from '../../core/game/tournamentDay.ts';
 import { playerCompetitors, type Snap } from '../../core/game/dayProcessor.ts';
+import { weeksUntilCompetition } from '../../core/game/monsterView.ts';
+import { countMonsters, juvenileRows } from '../../core/game/worldStats.ts';
 import { emptyCareer } from '../../core/game/economy.ts';
 import { cpuGoodsId } from '../../core/game/goods.ts';
 import { GoodsTag, equippedGoodsId, Modal, Portrait, ageText, cpuAppearance, fmtMil, sexMark, speciesName } from './GameUi.tsx';
 import type { AppMasters } from '../masterLoader.ts';
 import { StatsAndSkills } from './StatsAndSkills.tsx';
+import { CpuMonsterTabs } from './CpuMonsterTabs.tsx';
+
+export type SortDir = 1 | -1;
+export type SortState<K extends string> = { key: K; dir: SortDir };
+
+/** 見出しを押すと並べ替え（2026-12-20 ユーザー指示）。同じ見出しをもう一度押すと逆順 */
+export function SortTh<K extends string>(props: { label: string; k: K; sort: SortState<K>; onSort: (s: SortState<K>) => void; firstDir?: SortDir }) {
+  const on = props.sort.key === props.k;
+  return (
+    <th
+      class={`g-sort-th ${on ? 'is-on' : ''}`}
+      aria-sort={on ? (props.sort.dir === 1 ? 'ascending' : 'descending') : 'none'}
+      onClick={() => props.onSort(on ? { key: props.k, dir: (props.sort.dir * -1) as SortDir } : { key: props.k, dir: props.firstDir ?? 1 })}
+    >
+      {props.label}
+      <span class="g-sort-mark">{on ? (props.sort.dir === 1 ? '▲' : '▼') : '⇅'}</span>
+    </th>
+  );
+}
+
+export function cmpBy<T>(get: (r: T) => number | string, dir: SortDir) {
+  return (a: T, b: T) => {
+    const x = get(a);
+    const y = get(b);
+    const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'ja');
+    return c * dir;
+  };
+}
+
+type ActKey = 'position' | 'rank' | 'name' | 'species' | 'district' | 'points' | 'prize';
+type JuvKey = 'name' | 'species' | 'district' | 'age';
 
 /**
- * ランキング（現役・幼年）と自牧場の大会成績。
+ * 記録室「モンスター」タブ（2026-12-20 に「ランキング」から名前を変えた）：ランキング（現役・幼年）と自牧場の大会成績。
  * 2026-12-14：大会画面のタブから記録室へ移し、スマホで読める大きさにした（g-table is-large）。
  */
 export function TournamentRanking(props: { snapshot: Snap; masters: AppMasters }) {
@@ -41,18 +74,39 @@ export function TournamentRanking(props: { snapshot: Snap; masters: AppMasters }
   /** 幼年（0歳）の一覧：CPU も自牧場も、1歳になると現役になって大会に出られる（DEC-20261212-41） */
   const [listKind, setListKind] = useState<'active' | 'juvenile'>('active');
   const [juvId, setJuvId] = useState<string | null>(null);
-  const juvRows = useMemo(() => {
-    const inScope = (d: string) => scope === 'national' || d === scope;
-    const rows = s.progress.cpu
-      .filter((c) => !c.retired && !isCompetitionAge(today, c.birthDay) && inScope(c.district))
-      .map((c) => ({ id: c.id, name: c.name, speciesId: c.speciesId, district: c.district, birthDay: c.birthDay, sex: c.sex, isPlayer: false }));
-    if (inScope(s.playerCenter.areaId)) {
-      for (const m of s.monsters) {
-        if (m.lifeStage === 0) rows.push({ id: m.monsterId, name: m.name, speciesId: m.speciesId, district: s.playerCenter.areaId, birthDay: m.birthDay, sex: m.sex, isPlayer: true });
-      }
-    }
-    return rows.sort((a, b) => a.birthDay - b.birthDay);
-  }, [scope, s.progress.cpu, s.monsters, today]);
+  const juvRows = useMemo(() => juvenileRows(s, scope), [scope, s.progress.cpu, s.monsters, today]);
+
+  /** モンスターの数（2026-12-20 ユーザー依頼「全国の総モンスター数がどこかで見たい」）。引退していない CPU と自牧場の現役・幼年 */
+  const counts = useMemo(() => countMonsters(s, scope), [scope, s.progress.cpu, s.monsters, today]);
+
+  const [actSort, setActSort] = useState<SortState<ActKey>>({ key: 'position', dir: 1 });
+  const [juvSort, setJuvSort] = useState<SortState<JuvKey>>({ key: 'age', dir: -1 });
+  const sortedActive = useMemo(() => {
+    type R = (typeof viewRows)[number];
+    const get: Record<ActKey, (r: R) => number | string> = {
+      position: (r) => r.position,
+      rank: (r) => r.rankIndex,
+      name: (r) => r.name,
+      species: (r) => speciesName(masters, r.speciesId),
+      district: (r) => districtName(masters.regions, r.district),
+      points: (r) => r.stats.total10,
+      prize: (r) => r.stats.prize
+    };
+    const c = cmpBy(get[actSort.key], actSort.dir);
+    return [...viewRows].sort((a, b) => c(a, b) || a.position - b.position);
+  }, [viewRows, actSort]);
+  const sortedJuv = useMemo(() => {
+    type R = (typeof juvRows)[number];
+    const get: Record<JuvKey, (r: R) => number | string> = {
+      name: (r) => r.name,
+      species: (r) => speciesName(masters, r.speciesId),
+      district: (r) => districtName(masters.regions, r.district),
+      // 年上（生まれた日が早い）ほど大きい
+      age: (r) => -r.birthDay
+    };
+    const c = cmpBy(get[juvSort.key], juvSort.dir);
+    return [...juvRows].sort((a, b) => c(a, b) || a.birthDay - b.birthDay);
+  }, [juvRows, juvSort]);
   return (
     <>
             <div class="g-panel is-scroll" style={{ flex: 1 }}>
@@ -82,22 +136,32 @@ export function TournamentRanking(props: { snapshot: Snap; masters: AppMasters }
                     </optgroup>
                   ))}
                 </select>
-                <span class="g-muted" style={{ fontSize: '19px' }}>名前を押すと{listKind === 'juvenile' ? '能力' : '戦績と能力'}を見られます</span>
+                <span class="g-muted" style={{ fontSize: '24px' }}>名前を押すと{listKind === 'juvenile' ? '能力' : '戦績と能力'}・見出しを押すと並べ替え</span>
+              </div>
+              <div class="g-mon-count">
+                <span>
+                  {scope === 'national' ? '全国' : districtName(masters.regions, scope)}のモンスター <b>{(counts.inScope.active + counts.inScope.juvenile).toLocaleString()}</b>体（現役 {counts.inScope.active.toLocaleString()}・幼年 {counts.inScope.juvenile.toLocaleString()}）
+                </span>
+                {scope !== 'national' && (
+                  <span class="is-national">
+                    全国 <b>{(counts.national.active + counts.national.juvenile).toLocaleString()}</b>体（現役 {counts.national.active.toLocaleString()}・幼年 {counts.national.juvenile.toLocaleString()}）
+                  </span>
+                )}
               </div>
               {listKind === 'juvenile' ? (
                 <>
                   <table class="g-table is-large">
                     <thead>
                       <tr>
-                        <th>名前</th>
-                        <th>種族</th>
-                        <th>地区</th>
-                        <th>年齢</th>
+                        <SortTh label="名前" k="name" sort={juvSort} onSort={setJuvSort} />
+                        <SortTh label="種族" k="species" sort={juvSort} onSort={setJuvSort} />
+                        <SortTh label="地区" k="district" sort={juvSort} onSort={setJuvSort} />
+                        <SortTh label="年齢" k="age" sort={juvSort} onSort={setJuvSort} firstDir={-1} />
                         <th>大会に出られるまで</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {juvRows.slice(0, 200).map((r) => (
+                      {sortedJuv.slice(0, 200).map((r) => (
                         <tr key={r.id} class={r.isPlayer ? 'is-me' : ''} style={{ cursor: 'pointer' }} onClick={() => setJuvId(r.id)}>
                           <td style={{ textDecoration: 'underline' }}>
                             {r.name} {sexMark(r.sex)}
@@ -105,7 +169,7 @@ export function TournamentRanking(props: { snapshot: Snap; masters: AppMasters }
                           <td>{speciesName(masters, r.speciesId)}</td>
                           <td>{districtName(masters.regions, r.district)}</td>
                           <td>{ageText(today, r.birthDay)}</td>
-                          <td>あと{Math.max(1, Math.ceil((competitionStartDay(r.birthDay) - today) / DAYS_PER_WEEK))}週</td>
+                          <td>あと{weeksUntilCompetition(today, r.birthDay)}週</td>
                         </tr>
                       ))}
                     </tbody>
@@ -117,17 +181,17 @@ export function TournamentRanking(props: { snapshot: Snap; masters: AppMasters }
               <table class="g-table is-large">
                 <thead>
                   <tr>
-                    <th>順位</th>
-                    {scope !== 'national' && <th>ランク</th>}
-                    <th>名前</th>
-                    <th>種族</th>
-                    {scope === 'national' && <th>地区</th>}
-                    <th>ポイント</th>
-                    <th>賞金</th>
+                    <SortTh label="順位" k="position" sort={actSort} onSort={setActSort} />
+                    {scope !== 'national' && <SortTh label="ランク" k="rank" sort={actSort} onSort={setActSort} firstDir={-1} />}
+                    <SortTh label="名前" k="name" sort={actSort} onSort={setActSort} />
+                    <SortTh label="種族" k="species" sort={actSort} onSort={setActSort} />
+                    {scope === 'national' && <SortTh label="地区" k="district" sort={actSort} onSort={setActSort} />}
+                    <SortTh label="ポイント" k="points" sort={actSort} onSort={setActSort} firstDir={-1} />
+                    <SortTh label="賞金" k="prize" sort={actSort} onSort={setActSort} firstDir={-1} />
                   </tr>
                 </thead>
                 <tbody>
-                  {viewRows
+                  {sortedActive
                     .filter((r, i) => i < 100 || r.isPlayer)
                     .map((r) => (
                       <tr key={r.id} class={r.isPlayer ? 'is-me' : ''} style={{ cursor: 'pointer' }} onClick={() => setViewId(r.id)}>
@@ -163,9 +227,9 @@ export function TournamentRanking(props: { snapshot: Snap; masters: AppMasters }
               {mine ? (
                 <Portrait monster={mine} masters={masters} size={110} />
               ) : c ? (
-                <Portrait monster={{ name: c.name, appearance: cpuAppearance(masters, c.speciesId, c.attrId) }} masters={masters} size={110} />
+                <Portrait monster={{ name: c.name, appearance: cpuAppearance(masters, c.speciesId, c.attrId, c.id) }} masters={masters} size={110} />
               ) : null}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '22px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '24px' }}>
                 {goodsIdOf(viewRow.id) && (
                   <span>
                     装備中のグッズ：
@@ -190,7 +254,15 @@ export function TournamentRanking(props: { snapshot: Snap; masters: AppMasters }
               // 2026-12-13 変更（DEC-20261213-12）：能力はレーダーチャート、覚えている技も見せる
               const stats = mine ? mine.currentStats : c?.cur;
               if (!stats) return null;
-              return <StatsAndSkills stats={stats} attrId={mine?.attrId ?? c?.attrId ?? 0} skillIds={mine?.skillIds ?? c?.skillIds ?? []} equipped={mine?.equippedSkillIds} />;
+              const body = <StatsAndSkills stats={stats} attrId={mine?.attrId ?? c?.attrId ?? 0} skillIds={mine?.skillIds ?? c?.skillIds ?? []} equipped={mine?.equippedSkillIds} />;
+              // 他牧場のモンスターは血統表も見られる（2026-12-21）
+              return !mine && c ? (
+                <CpuMonsterTabs c={c} snapshot={s} masters={masters}>
+                  {body}
+                </CpuMonsterTabs>
+              ) : (
+                body
+              );
             })()}
           </Modal>
         );
@@ -209,16 +281,23 @@ export function TournamentRanking(props: { snapshot: Snap; masters: AppMasters }
               {mine ? (
                 <Portrait monster={mine} masters={masters} size={110} />
               ) : c ? (
-                <Portrait monster={{ name: c.name, appearance: cpuAppearance(masters, c.speciesId, c.attrId) }} masters={masters} size={110} />
+                <Portrait monster={{ name: c.name, appearance: cpuAppearance(masters, c.speciesId, c.attrId, c.id) }} masters={masters} size={110} />
               ) : null}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '22px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '24px' }}>
                 <span>
                   {speciesName(masters, speciesId)}・幼年 {ageText(today, birthDay)}・{mine ? `自牧場（${s.playerCenter.name}）` : `${districtName(masters.regions, district)}の牧場`}
                 </span>
                 <span>1歳になると現役になり、大会に出られます（あと{Math.max(1, Math.ceil((competitionStartDay(birthDay) - today) / DAYS_PER_WEEK))}週）</span>
               </div>
             </div>
-            {stats && <StatsAndSkills stats={stats} attrId={mine?.attrId ?? c?.attrId ?? 0} skillIds={mine?.skillIds ?? c?.skillIds ?? []} equipped={mine?.equippedSkillIds} />}
+            {stats &&
+              (!mine && c ? (
+                <CpuMonsterTabs c={c} snapshot={s} masters={masters}>
+                  <StatsAndSkills stats={stats} attrId={c.attrId} skillIds={c.skillIds} />
+                </CpuMonsterTabs>
+              ) : (
+                <StatsAndSkills stats={stats} attrId={mine?.attrId ?? c?.attrId ?? 0} skillIds={mine?.skillIds ?? c?.skillIds ?? []} equipped={mine?.equippedSkillIds} />
+              ))}
           </Modal>
         );
       })()}

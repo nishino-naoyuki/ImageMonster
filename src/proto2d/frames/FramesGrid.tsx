@@ -6,6 +6,9 @@
  *   all          全コマ（歩き8・パンチ6・必殺技8）を並べる
  *   new          回避・ガード・のけぞり・待機の24コマ
  *   down         ダウン（負けて倒れる）の6コマに×目を重ねる（2026-12-18 追加）
+ *   marker       顔の基準点に目印を描く
+ * 2026-12-19：炎以外の6属性は描き直した素材で、顔の位置は属性ごと（{ID}_{属性}.json）。
+ * 上の帯から属性・表示を切りかえられる。各行の左に「属性別」「共通」のどちらの顔位置かを出す
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { createAppearanceSnapshot } from '../../core/appearance/appearanceGenetics.ts';
@@ -102,7 +105,13 @@ export function FramesGrid() {
             ctx.restore();
             ctx.fillStyle = '#fff';
             ctx.font = 'bold 13px sans-serif';
-            ctx.fillText(c === 0 ? `${sp} 1枚絵` : `${pick!.action} ${pick!.frame + 1}${c === 1 && anim ? ` k=${anim.k.toFixed(3)}` : ''}`, x0 + 4, y0 + 15);
+            ctx.fillText(
+              c === 0
+                ? `${sp} 1枚絵${anim ? (anim.set.ownArt ? '（顔:属性別）' : '（顔:共通）') : ''}`
+                : `${pick!.action} ${pick!.frame + 1}${c === 1 && anim ? ` k=${anim.k.toFixed(3)}` : ''}`,
+              x0 + 4,
+              y0 + 15
+            );
           }
         } catch (e) {
           ctx.fillStyle = '#ffb0b0';
@@ -112,8 +121,40 @@ export function FramesGrid() {
       setMsg('done');
     })().catch((e: unknown) => setMsg(String(e)));
   }, []);
+  const link = (q: Record<string, string | null>) => {
+    const u = new URLSearchParams(location.search);
+    for (const [k, v] of Object.entries(q)) {
+      if (v === null) u.delete(k);
+      else u.set(k, v);
+    }
+    return `?${u.toString().replace(/=(?=&|$)/g, '')}`;
+  };
+  const ELS: [string, string][] = [
+    ['fire', '炎'],
+    ['water', '水'],
+    ['grass', '草'],
+    ['lightning', '雷'],
+    ['earth', '土'],
+    ['light', '光'],
+    ['dark', '闇']
+  ];
   return (
     <div>
+      <div style={{ padding: '6px', color: '#fff', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+        属性：
+        {ELS.map(([id, name]) => (
+          <a href={link({ el: id })} style={{ color: id === EL ? '#ffe08a' : '#9fd3ff' }}>
+            {name}
+          </a>
+        ))}
+        ｜表示：
+        <a href={link({ all: null, new: null, down: null })} style={{ color: '#9fd3ff' }}>主なコマ</a>
+        <a href={link({ all: '', new: null, down: null })} style={{ color: '#9fd3ff' }}>全コマ</a>
+        <a href={link({ new: '', all: null, down: null })} style={{ color: '#9fd3ff' }}>回避・ガード・のけぞり・待機</a>
+        <a href={link({ down: '', all: null, new: null })} style={{ color: '#9fd3ff' }}>ダウン</a>
+        <a href={link({ marker: params.has('marker') ? null : '' })} style={{ color: '#9fd3ff' }}>目印{params.has('marker') ? 'を消す' : 'を出す'}</a>
+        <a href="/frames.html" style={{ color: '#9fd3ff' }}>1体ずつ見る</a>
+      </div>
       <canvas ref={ref} />
       <div id="grid-status">{msg}</div>
     </div>

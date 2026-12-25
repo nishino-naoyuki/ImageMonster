@@ -8,13 +8,13 @@ import { ATTR_COLOR, RadarChart } from './RadarChart.tsx';
 export function StatsAndSkills(props: { stats: readonly number[]; attrId: number; skillIds: readonly number[]; equipped?: readonly number[] }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-      <RadarChart values={props.stats} size={460} color={ATTR_COLOR[props.attrId]} />
+      <RadarChart values={props.stats} size={370} color={ATTR_COLOR[props.attrId]} />
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <div style={{ fontSize: '22px', fontWeight: 900, color: '#ffe066' }}>
+        <div style={{ fontSize: '24px', fontWeight: 900, color: '#ffe066' }}>
           技{props.equipped ? '（濃い札が装備中）' : '（覚えている技）'}
         </div>
         <MonsterSkills skillIds={props.skillIds} equipped={props.equipped} />
-        <div style={{ fontSize: '22px' }}>能力の合計 {Math.floor(props.stats.reduce((a, b) => a + b, 0))}</div>
+        <div style={{ fontSize: '24px' }}>能力の合計 {Math.floor(props.stats.reduce((a, b) => a + b, 0))}</div>
       </div>
     </div>
   );

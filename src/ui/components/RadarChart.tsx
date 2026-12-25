@@ -43,6 +43,8 @@ export function RadarChart(props: {
   const showValues = props.showValues ?? true;
   // compact はラベルを描かないので、図形を大きく見せる
   const vb = props.compact ? `${CX - R - 8} ${CY - R - 8} ${2 * R + 16} ${2 * R + 16}` : `0 0 ${VW} ${VH}`;
+  // 小さく出すときも、画面上の文字が20px（補足の下限、DEC-20261225-01）を割らないようにする
+  const fs = Math.max(32, Math.ceil((20 * VW) / props.size));
   const h = props.compact ? props.size : Math.round((props.size * VH) / VW);
   return (
     <svg class="g-radar" viewBox={vb} width={props.size} height={h} role="img" aria-label={STAT_NAMES.map((s, i) => `${s}${Math.floor(props.values[i] ?? 0)}`).join('、')}>
@@ -70,10 +72,10 @@ export function RadarChart(props: {
           // 上下の軸はラベル2行ぶんずらす
           const dy = Math.abs(x - CX) < 8 ? (y < CY ? -16 : 12) : 0;
           return (
-            <text key={i} x={x + dx} y={y + dy + (showValues ? -4 : 10)} text-anchor={anchor} font-size="32" font-weight="900" fill="#ffffff" stroke="#0f1b33" stroke-width="5" paint-order="stroke">
+            <text key={i} x={x + dx} y={y + dy + (showValues ? -4 : 10)} text-anchor={anchor} font-size={fs} font-weight="900" fill="#ffffff" stroke="#0f1b33" stroke-width="5" paint-order="stroke">
               {name}
               {showValues && (
-                <tspan x={x + dx} dy="32" font-size="30">
+                <tspan x={x + dx} dy={fs} font-size={fs}>
                   <tspan fill={RANK_COLOR[rank]}>{RANK_LABEL[rank]}</tspan> {Math.floor(v)}
                 </tspan>
               )}

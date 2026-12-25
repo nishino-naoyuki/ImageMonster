@@ -2,12 +2,14 @@
  * S05〜S11 の進行データ（セーブに保存する。2026-12-12 追加、旧セーブには無い）。
  * WorldSnapshot.progress に入る。CPU箱庭（全国の現役）・大会成績・お金の記録・所持グッズなど。
  */
+import type { PedigreeEntry } from '../genetics/pedigreeService.ts';
 import type { GrowthType, MonsterEntity, StatTuple8 } from '../types/monster.ts';
 import type { DexState } from './dex.ts';
 import type { PhotoCoinState } from './photoCoins.ts';
 import type { AmuletGrade, AmuletStock, RivalState } from './rival.ts';
 import type { Intensity, SponsorTier } from './rules.ts';
 import type { TutorialState } from './tutorial.ts';
+import type { WeekTicketState } from './weekTickets.ts';
 
 /** 成績の記録1件（直近50週ランキング用）。w=通算週、p=ポイント×10、m=賞金、e=ポイント対象大会か */
 export interface ResultEntry {
@@ -57,7 +59,44 @@ export interface CpuMonster {
   trainerId?: string;
   /** 戦い方の賢さを決めて持つ（ライバルのエース）。無ければ区分から決める */
   tactics?: number;
+  /**
+   * 両親（CPU の種付けで生まれた子だけ、DEC-20261220-16）。無ければ親を持たない個体（血統は擬似血統で見せる）。
+   * 祖先は progress.cpuAncestors に残す
+   */
+  sireId?: string;
+  damId?: string;
+  /** 配合で決まった成長5パラメータ・安定度・因子（無ければ成長型の標準値・3・0） */
+  growthParams?: [number, number, number, number, number];
+  stability?: 1 | 2 | 3 | 4 | 5;
+  factorMask32?: number;
 }
+
+/** CPU 牧場の出産待ち（DEC-20261220-16）：4月に種付けし、dueDay（翌年3月最終週）に child が生まれる */
+export interface CpuPregnancy {
+  dueDay: number;
+  child: CpuMonster;
+}
+
+/** 箱庭からいなくなった他牧場の子のうち、地域大会以上で優勝した子の短い記録（産駒実績に出す。cpuOffspringLog.ts、2026-12-21） */
+export interface CpuOffspringRecord {
+  id: string;
+  name: string;
+  sex: 0 | 1;
+  speciesId: string;
+  attrId: number;
+  birthDay: number;
+  sireId: string | null;
+  damId: string | null;
+  matches: number;
+  wins: number;
+  titles: string[];
+  /** いなくなった日と理由 */
+  endDay: number;
+  reason: '引退' | '死亡';
+}
+
+/** 父ごとの、いなくなった他牧場の子（一覧に出さない子）の数と勝敗の合計（cpuOffspringLog.ts、2026-12-21） */
+export type CpuOffspringStats = Record<string, { count: number; matches: number; wins: number }>;
 
 export type PlanKind = 'auto' | 'train' | 'skill' | 'rest' | 'media';
 
@@ -222,6 +261,16 @@ export interface GameProgress {
   pregnancies?: Pregnancy[];
   /** CPU の出産予定：dueDay に地区ごとの数だけ生まれる（12月に引退した数、DEC-20261212-39）。旧データには無い */
   cpuBirths?: { dueDay: number; counts: Record<string, number> }[];
+  /** CPU 牧場の出産待ち（DEC-20261220-16）。旧データには無い */
+  cpuPregnancies?: CpuPregnancy[];
+  /** CPU 牧場の種付けを済ませた年（0 始まりの年。DEC-20261220-16）。旧データには無い */
+  cpuBreedYear?: number;
+  /** CPU の子の血統のために残す祖先（CPU の親になった個体と、その祖先。DEC-20261220-16）。旧データには無い */
+  cpuAncestors?: PedigreeEntry[];
+  /** 引退・寿命でいなくなった他牧場の子の記録（産駒実績用、2026-12-21）。旧データには無い */
+  cpuOffspringLog?: CpuOffspringRecord[];
+  /** いなくなった他牧場の子のうち、記録を残さない子の父ごとの数と勝敗の合計（2026-12-21）。旧データには無い */
+  cpuOffspringStats?: CpuOffspringStats;
   /** 1年目4月の繁殖用メス販売イベント（DEC-20261212-38）を済ませたか。旧データには無い */
   damOfferDone?: boolean;
   /** 12月の幼年売却イベント（DEC-20261212-42）を済ませた年。旧データには無い */
@@ -254,4 +303,10 @@ export interface GameProgress {
   rival?: RivalState;
   /** 能力アップお守りの数（ライバルを倒したときだけもらえる）。旧データには無い */
   amulets?: AmuletStock;
+  /** 能力アップお守りを一度でももらったか（もらうまで画面に出さない、2026-12-20） */
+  amuletsSeen?: boolean;
+  /** 時間進行チケット（weekTickets.ts、2026-12-20）。旧データには無い（ログインの配布で作る） */
+  weekTickets?: WeekTicketState;
+  /** 配合の方法が分かった希少種の種族 ID（rareRecipeEvents.ts、2026-12-20）。旧データには無い */
+  rareRecipes?: string[];
 }

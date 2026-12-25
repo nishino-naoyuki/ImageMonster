@@ -1,16 +1,16 @@
 import { RivalTag, rivalMarks } from '../components/RivalUi.tsx';
 import { useEffect, useState } from 'preact/hooks';
 import type { WeekAdvanceOutcome } from '../../app/gameSession.ts';
-import { activeTrainer, coachRankFor, directorRank, planOf, TRAINER_STOP_FATIGUE, type Snap } from '../../core/game/dayProcessor.ts';
+import { activeTrainer, coachRankFor, planOf, TRAINER_STOP_FATIGUE, type Snap } from '../../core/game/dayProcessor.ts';
 import { StaffTalk } from '../components/StaffTalk.tsx';
-import { restRecovery } from '../../core/game/growth.ts';
+import { currentDirector, juvenileComment } from '../../core/game/directorComment.ts';
+import { dayToCalendarDate } from '../../core/types/world.ts';
+import { AUTO_REST_FATIGUE, planLabel as planLabelOf, trainingComment, weekResultLines } from '../../core/game/weekPlan.ts';
 import {
-  INTENSITY_FATIGUE,
   INTENSITY_LABEL,
   RANK_LABEL,
   statRank,
   SKILL_LEARN_DAYS,
-  SKILL_LEARN_FATIGUE,
   STAT_NAMES,
   TRAINING_MENU_NAMES,
   type Intensity
@@ -72,46 +72,16 @@ export function TrainingScreen(props: {
   const isJuvenile = m.lifeStage === 0;
   const injured = m.injuryDaysLeft > 0;
   const skillRank = coachRankFor(s.staff, 8);
-  const learnable = learnableSkills(m.attrId).filter((k) => !m.skillIds.includes(k.id));
+  const learnable = learnableSkills(m.attrId, m.speciesId).filter((k) => !m.skillIds.includes(k.id));
   const sp = s.progress.skillProgress[m.monsterId];
 
-  // 1週間（7日）で休ませる日数の見込み（トレーナーの一言に使う）。大会の日（7日目）は練習しない
-  const restRec = restRecovery(m.constitution, s.facilities.restLv);
-  let f = m.fatigue;
-  let restDays = 0;
-  for (let d = 0; d < 6; d++) {
-    if (injured || plan.kind === 'rest' || (plan.kind === 'auto' && f >= 50) || ((plan.kind === 'train' || plan.kind === 'skill') && f >= TRAINER_STOP_FATIGUE)) {
-      f = Math.max(0, f - restRec);
-      restDays += 1;
-      continue;
-    }
-    f = Math.min(100, f + (plan.kind === 'train' ? INTENSITY_FATIGUE[plan.intensity ?? 1] : plan.kind === 'skill' ? SKILL_LEARN_FATIGUE : 10));
-  }
   /** 能力の横のランクは能力値の帯（DEC-20261212-45：S900〜/A750〜/B600〜/C450〜/D300〜/E） */
   const yearStart = yearStartStatsOf(s, m);
   const statLabel = (k: number) => RANK_LABEL[statRank(m.currentStats[k]!)];
 
-  const comment = (() => {
-    if (injured) return `今は治療中です。あと${m.injuryDaysLeft}日は休ませましょう。`;
-    if (m.fatigue >= 70) return 'かなり疲れています。今週は休養させないと怪我が心配です。';
-    if (restDays >= 2 && plan.kind !== 'rest') return `この練習だと疲れがたまり、${restDays}日ほど休ませることになりそうです。`;
-    if (isJuvenile) return `幼年のうちは牧場長（育成力 ${RANK_LABEL[directorRank(s.staff)]}）と一緒に育てます。1歳になると自動で現役になり、大会に出られます。`;
-    if (plan.kind === 'train' && plan.intensity === 2) return '強い練習はよく伸びますが、疲れもたまります。';
-    return '調子は良さそうです。どんどん鍛えましょう！';
-  })();
-
-  const planLabel = (p: DailyPlan): string =>
-    injured
-      ? '治療'
-      : p.kind === 'train'
-        ? `${TRAINING_MENU_NAMES[p.stat ?? 0]}（${INTENSITY_LABEL[p.intensity ?? 1]}）`
-        : p.kind === 'rest'
-          ? '休養'
-          : p.kind === 'skill'
-            ? `技習得「${skillById(p.skillId ?? 0)?.name ?? ''}」`
-            : p.kind === 'media'
-              ? 'メディア出演'
-              : 'おまかせ';
+  const juvLine = juvenileComment(m, s.staff, dayToCalendarDate(today).month).join('');
+  const comment = trainingComment(m, plan, s.facilities.restLv, juvLine);
+  const planLabel = (p: DailyPlan): string => (injured ? '治療' : planLabelOf(p));
 
   /** 行動を選んだらすぐ保存して、選んだことがわかるように表示する */
   const choose = (p: DailyPlan) => {
@@ -126,24 +96,8 @@ export function TrainingScreen(props: {
     try {
       const out = await props.onDecide(m.monsterId, plan);
       if (out?.applied) {
-        const gains = [0, 0, 0, 0, 0, 0, 0, 0];
-        const lines: string[] = [];
-        let rest = 0;
-        let lastFatigue = m.fatigue;
-        for (const d of out.dailyActions) {
-          for (const a of d.actions.filter((x) => x.monsterId === m.monsterId)) {
-            if (a.gains) a.gains.forEach((g, k) => (gains[k]! += g));
-            if (a.text.includes('休')) rest += 1;
-            if (a.injury) lines.push(`怪我：${a.injury}`);
-            if (a.text.includes('覚えました') || a.text.includes('身につき') || a.text.includes('出演')) lines.push(a.text);
-            lastFatigue = a.fatigueAfter;
-          }
-        }
-        const up = gains.map((g, k) => ({ g, k })).filter((x) => x.g > 0.05);
-        lines.unshift(up.length > 0 ? `能力アップ：${up.map((x) => `${STAT_NAMES[x.k]} +${x.g.toFixed(1)}`).join('　')}` : '能力は伸びませんでした');
-        lines.push(`休んだ日：${rest}日　疲労：${Math.round(lastFatigue)}`);
         // 「できごと」は出さない（ホームの「次の週へ」と同じ、2026-12-18）。この子の練習の結果だけ見せる
-        setResult({ lines, events: [] });
+        setResult({ lines: weekResultLines(m, out.dailyActions), events: [] });
       } else if (out && !out.applied) setResult({ lines: [out.reason ?? '週を進められませんでした'], events: [] });
     } finally {
       setBusy(false);
@@ -183,13 +137,13 @@ export function TrainingScreen(props: {
           <div class="g-panel" style={{ display: 'flex', gap: '14px', alignItems: 'center' }}>
             <Portrait monster={m} masters={masters} size={96} />
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '5px' }}>
-              <div style={{ fontSize: '22px' }}>
+              <div style={{ fontSize: '24px' }}>
                 {m.name} <span class="g-muted">{sexMark(m.sex)}</span> <GoodsTag goodsId={equippedGoodsId(s.progress.goods, m.monsterId)} size={26} withName /> <RivalTag progress={s.progress} id={m.monsterId} /> <span class={`g-stage-badge is-${m.lifeStage}`}>{STAGE_LABEL[m.lifeStage]}</span>
               </div>
               <div class="g-muted">
                 {speciesName(masters, m.speciesId)}・{ageText(today, m.birthDay)}
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr 40px', alignItems: 'center', gap: '8px', fontSize: '17px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '60px 1fr 40px', alignItems: 'center', gap: '8px', fontSize: '20px' }}>
                 <span>疲労</span>
                 <Bar value={m.fatigue} max={100} kind="fatigue" />
                 <span>{Math.round(m.fatigue)}</span>
@@ -198,7 +152,9 @@ export function TrainingScreen(props: {
           </div>
 
           <div class="g-panel" style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <h3>トレーニング（能力・年初からの伸び・ランク・強度）</h3>
+            <h3>
+              トレーニング<span class="g-muted">（能力・年初からの伸び・ランク・強度）</span>
+            </h3>
             {STAT_NAMES.map((name, k) => {
               const selected = plan.kind === 'train' && plan.stat === k;
               return (
@@ -261,7 +217,7 @@ export function TrainingScreen(props: {
             </div>
           </div>
           <button type="button" class="g-btn g-talk-btn" onClick={() => setTalkOpen(true)}>
-            💬 トレーナーの一言
+            💬 {isJuvenile ? '牧場長' : 'トレーナー'}の一言
           </button>
           <div style={{ flex: 1 }} />
           {picked && (
@@ -276,12 +232,13 @@ export function TrainingScreen(props: {
       </div>
 
       {talkOpen && (
-        <StaffTalk role={1} staff={activeTrainer(s.staff)} modal onClose={() => setTalkOpen(false)}>
-          <span class="stalk-line">{comment}</span>
+        <StaffTalk role={isJuvenile ? 2 : 1} staff={isJuvenile ? currentDirector(s.staff) : activeTrainer(s.staff)} modal onClose={() => setTalkOpen(false)}>
+          <span class="stalk-line">{isJuvenile ? juvLine : comment}</span>
+          {isJuvenile && comment !== juvLine && <span class="stalk-line">{comment}</span>}
           <span class="stalk-line">今週の行動：{planLabel(plan)}</span>
           {(plan.kind === 'auto' || plan.kind === 'train' || plan.kind === 'skill') && !injured && (
             <span class="stalk-line">
-              {m.name} の疲労は今 {Math.round(m.fatigue)} です。疲労が {plan.kind === 'auto' ? 50 : TRAINER_STOP_FATIGUE} 以上の日は、わたしの判断で休ませますね。
+              {m.name} の疲労は今 {Math.round(m.fatigue)} です。疲労が {plan.kind === 'auto' ? AUTO_REST_FATIGUE : TRAINER_STOP_FATIGUE} 以上の日は、わたしの判断で休ませますね。
             </span>
           )}
         </StaffTalk>
@@ -289,6 +246,7 @@ export function TrainingScreen(props: {
       {learnOpen && (
         <SkillLearnModal
           attrId={m.attrId}
+          speciesId={m.speciesId}
           learned={m.skillIds}
           baseDays={SKILL_LEARN_DAYS[skillRank]}
           selectedId={plan.kind === 'skill' ? plan.skillId : undefined}

@@ -14,6 +14,8 @@ type Filter = 'all' | 'normal' | 'ult';
 
 export function SkillLearnModal(props: {
   attrId: number;
+  /** 種族（種族の必殺技を出すため） */
+  speciesId?: string;
   learned: readonly number[];
   /** 技術指導スタッフのランクで決まる基本日数 */
   baseDays: number;
@@ -26,7 +28,7 @@ export function SkillLearnModal(props: {
   onClose: () => void;
 }) {
   const [filter, setFilter] = useState<Filter>('all');
-  const all = learnableSkills(props.attrId).filter((k) => !props.learned.includes(k.id));
+  const all = learnableSkills(props.attrId, props.speciesId).filter((k) => !props.learned.includes(k.id));
   // 途中の技を先頭に、あとは難易度のやさしい順
   const rows = all
     .filter((k) => (filter === 'normal' ? !k.ultimate : filter === 'ult' ? k.ultimate : true))
@@ -93,7 +95,7 @@ function SkillCard(props: { k: SkillDef; days: number; progress?: { days: number
     >
       <div class="sl-top">
         <span class="sl-attr" style={{ background: color }}>
-          {k.attrId === null ? '無' : ATTR_SHORT[k.attrId]}
+          {k.speciesId ? '種' : k.attrId === null ? '無' : ATTR_SHORT[k.attrId]}
         </span>
         <span class="sl-name">{k.name}</span>
         {k.ultimate && <em class="sl-ult">必殺技</em>}

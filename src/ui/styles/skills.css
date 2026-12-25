@@ -11,7 +11,7 @@
   gap: 8px;
 }
 .sk-label {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 900;
   color: #ffe066;
   min-width: 92px;
@@ -21,14 +21,23 @@
 }
 .sk-count {
   margin-left: auto;
-  font-size: 22px;
+  font-size: 24px;
   color: #c9d6f2;
 }
 .g-btn.sk-chip {
-  font-size: 21px;
+  font-size: 24px;
   min-height: 46px;
-  padding: 0 14px;
+  padding: 0 10px;
   border-width: 3px;
+}
+.sk-filters {
+  gap: 6px;
+}
+.sk-filters .sk-sep {
+  width: 4px;
+}
+.sk-filters .g-btn.sk-chip {
+  padding: 0 8px;
 }
 .sk-table {
   height: 400px;
@@ -42,7 +51,7 @@
   align-items: center;
   column-gap: 10px;
   padding: 8px 12px;
-  font-size: 21px;
+  font-size: 24px;
   border-bottom: 2px solid rgba(201, 214, 242, 0.15);
 }
 .sk-row.is-head {
@@ -55,7 +64,7 @@
 }
 .sk-head {
   font: inherit;
-  font-size: 22px;
+  font-size: 24px;
   text-decoration: underline dotted;
   font-weight: 900;
   color: #c9d6f2;
@@ -84,10 +93,10 @@
   border: 2px solid #0f1b33;
   color: #0f1b33;
   font-weight: 900;
-  font-size: 21px;
+  font-size: 24px;
 }
 .sk-name {
-  font-size: 23px;
+  font-size: 28px;
   font-weight: 900;
   color: #ffe066;
   display: flex;
@@ -97,7 +106,7 @@
 }
 .sk-name em {
   font-style: normal;
-  font-size: 19px;
+  font-size: 24px;
   padding: 1px 8px;
   border-radius: 999px;
 }
@@ -115,7 +124,7 @@
 }
 .sk-stars {
   color: #ffd426;
-  font-size: 22px;
+  font-size: 24px;
   letter-spacing: -1px;
   white-space: nowrap;
 }
@@ -126,14 +135,14 @@
   line-height: 1.25;
 }
 .sk-effect b {
-  font-size: 22px;
+  font-size: 24px;
 }
 .sk-effect small {
-  font-size: 20px;
+  font-size: 24px;
   color: #c9d6f2;
 }
 .sk-muted {
-  font-size: 21px;
+  font-size: 24px;
   color: #c9d6f2;
   line-height: 1.4;
 }
@@ -149,7 +158,7 @@
   border-radius: 14px;
   padding: 10px 14px;
   background: rgba(15, 27, 51, 0.85);
-  font-size: 21px;
+  font-size: 24px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -159,7 +168,7 @@
   border-radius: 999px;
   padding: 2px 14px;
   font-weight: 900;
-  font-size: 24px;
+  font-size: 28px;
   color: #0f1b33;
 }
 
@@ -178,7 +187,7 @@
   border: 3px solid #0f1b33;
   background: #ffffff;
   color: #0f1b33;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 900;
   white-space: nowrap;
 }
@@ -191,7 +200,7 @@
   height: 28px;
   border-radius: 999px;
   border: 2px solid #0f1b33;
-  font-size: 20px;
+  font-size: 24px;
 }
 .sk-badge.is-ult {
   background: linear-gradient(180deg, #ffe066, #ff9f40);
@@ -200,7 +209,7 @@
   opacity: 0.55;
 }
 .sk-badge small {
-  font-size: 19px;
+  font-size: 24px;
   color: #3d5077;
 }
 
@@ -250,7 +259,7 @@
   gap: 2px;
 }
 .ml-name {
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 900;
   color: #ffe066;
   display: flex;
@@ -259,7 +268,7 @@
   flex-wrap: wrap;
 }
 .ml-line {
-  font-size: 22px;
+  font-size: 24px;
   line-height: 1.35;
 }
 .ml-line.is-muted {
@@ -270,19 +279,19 @@
   font-weight: 900;
 }
 .ml-total {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 900;
   text-align: center;
 }
 .ml-total b {
-  font-size: 26px;
+  font-size: 30px;
   color: #ffd426;
 }
 .ml-fatigue {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 22px;
+  font-size: 24px;
 }
 .ml-fatigue .g-bar {
   flex: 1;
@@ -311,7 +320,7 @@
   padding-top: 8px;
 }
 .g-vs-side.has-info {
-  top: 62px;
+  top: 100px;
   height: auto;
 }
 .g-vs-side .vs-top {
@@ -333,7 +342,7 @@
   margin-top: 0;
 }
 .vs-skill-row {
-  margin: 8px auto 0;
+  margin: 4px auto 0;
   width: 540px;
 }
 .vs-skill-row .sk-badges {
@@ -341,7 +350,7 @@
 }
 /* 能力・技を出すと左右の幅が広がるので、VS の文字を小さくして真ん中へ */
 .g-vs:has(.has-info) .g-vs-mark {
-  font-size: 96px;
+  font-size: 74px;
   top: 34%;
 }
 
@@ -353,7 +362,7 @@
  */
 .g-vs:has(.has-info) .g-vs-title {
   top: 10px;
-  font-size: 22px;
+  font-size: 24px;
 }
 .g-vs:has(.has-info) .g-vs-main {
   top: 36px;
@@ -365,7 +374,7 @@
     0 6px 0 #0f1b33;
 }
 .g-vs:has(.has-info) .g-vs-main span {
-  font-size: 36px;
+  font-size: 40px;
   white-space: nowrap;
 }
 .g-vs:has(.has-info) .g-vs-main b {
@@ -378,7 +387,7 @@
   padding: 4px 0 6px;
 }
 .g-vs-side.has-info .g-vs-name {
-  font-size: 30px;
+  font-size: 34px;
   line-height: 1.2;
 }
 /* 属性・自牧場と出身を1行に */
@@ -386,7 +395,7 @@
 .g-vs-side.has-info .g-vs-district {
   display: inline-block;
   margin: 0 8px;
-  font-size: 20px;
+  font-size: 24px;
 }
 .g-vs-side.has-info .g-vs-rec {
   margin-top: 4px;
@@ -400,7 +409,7 @@
   display: grid;
   grid-template-columns: repeat(2, max-content);
   justify-content: center;
-  gap: 6px 8px;
+  gap: 3px 8px;
 }
 /* 「タップで試合開始」は左右の名札のあいだ（画面の真ん中）に出す */
 .g-vs:has(.has-info) .g-vs-hint {
@@ -410,7 +419,7 @@
   top: 448px;
   width: 170px;
   transform: translateX(-50%);
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 800;
   text-shadow: 0 2px 0 #0f1b33;
 }
@@ -458,7 +467,7 @@
   border-radius: 999px;
   border: 3px solid #0f1b33;
   color: #0f1b33;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 900;
   background: #8a94a6;
 }
@@ -493,6 +502,10 @@
   overflow-x: auto;
   flex: none;
   padding-bottom: 2px;
+  gap: 5px;
+}
+.ml-toolbar.tr-row .g-btn.sk-chip {
+  padding: 0 7px;
 }
 .ml-toolbar.tr-row > *,
 .ml-toolbar.tr-row .g-btn {
@@ -645,7 +658,73 @@
   100% { transform: rotate(var(--a)) translateX(var(--d)) scaleX(1.4); opacity: 0; }
 }
 
-/* 文字を大きくした分、カードの高さを広げる（2026-12-18 DEC-20261218-13。ボタンの中身は行の高さに数えられないことがある） */
+/* 文字を大きくした分、カードの高さを広げる（2026-12-18 DEC-20261218-13。ボタンの中身は行の高さに数えられないことがある）。
+ * 2026-12-20：名前1行＋3行が 132px に収まらず、名前が上にはみ出し、成績の行が折り返していた。
+ * 中身の高さ（名前 36px＋22px×1.35×3 行＋余白）が入る高さにし、各行は折り返さずに「…」で切る */
 .tr-card {
-  min-height: 132px;
+  min-height: 156px;
+  overflow: hidden;
+}
+.tr-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tr-card .ml-name {
+  flex-wrap: nowrap;
+  min-width: 0;
+  white-space: nowrap;
+}
+.tr-card-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tr-card .ml-name > .tr-rank,
+.tr-card .ml-name > .g-rival-tag {
+  flex: none;
+}
+.tr-card .ml-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sk-count {
+  white-space: nowrap;
+}
+
+/* 記録室「モンスター」タブ：モンスターの数と、押して並べ替えられる見出し（2026-12-20） */
+.g-mon-count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-bottom: 8px;
+  font-size: 24px;
+  color: #ffffff;
+}
+.g-mon-count b {
+  color: #ffe066;
+  font-size: 28px;
+}
+.g-mon-count .is-national {
+  color: #c9d6f2;
+}
+.g-sort-th {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.g-sort-th:hover {
+  filter: brightness(1.15);
+}
+.g-sort-mark {
+  margin-left: 4px;
+  font-size: 0.85em;
+  opacity: 0.45;
+}
+.g-sort-th.is-on .g-sort-mark {
+  opacity: 1;
+  color: #ffe066;
 }

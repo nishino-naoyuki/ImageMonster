@@ -21,7 +21,7 @@ export function MonsterSkills(props: { skillIds: readonly number[]; equipped?: r
     <div class="sk-badges">
       {shown.map((k) => (
         <span key={k.id} class={`sk-badge ${k.ultimate ? 'is-ult' : ''} ${eq.includes(k.id) ? '' : 'is-off'}`} title={`${k.desc}（${skillEffectText(k)}）`}>
-          <i style={{ background: skillAttrColor(k) }}>{k.attrId === null ? '無' : ATTR_SHORT[k.attrId]}</i>
+          <i style={{ background: skillAttrColor(k) }}>{k.speciesId ? '種' : k.attrId === null ? '無' : ATTR_SHORT[k.attrId]}</i>
           {k.name}
           {props.showPower !== false && k.power > 0 && <small>{k.power}</small>}
         </span>

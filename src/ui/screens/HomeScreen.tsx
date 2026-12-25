@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { formatHudWeek, formatWeekBand, type DayAdvanceOutcome } from '../../app/gameSession.ts';
 import { JUVENILE_SLOT_MAX, countJuveniles } from '../../app/photoBirth.ts';
 import { PHOTO_COIN_MAX, photoCoinsOf } from '../../core/game/photoCoins.ts';
+import { WEEK_TICKET_COST, WEEK_TICKET_DAILY, WEEK_TICKET_MAX, weekTicketsOf } from '../../core/game/weekTickets.ts';
 import { dayToCalendarDate, type WorldSnapshot } from '../../core/types/world.ts';
 import {
   S03_BACKGROUND,
@@ -13,7 +14,9 @@ import {
 import '../styles/s03.css';
 import { SkillListModal } from '../components/SkillListModal.tsx';
 import { RanchWalkers } from '../ranch/RanchWalkers.tsx';
-import { PhotoCoinIcon } from '../components/ItemIcons.tsx';
+import { PhotoCoinIcon, TicketIcon } from '../components/ItemIcons.tsx';
+import { StatGuideModal, TypeChartModal } from '../components/SystemGuides.tsx';
+import type { AppMasters } from '../masterLoader.ts';
 import { ranchBackgroundUrl } from '../ranch/ranchBackground.ts';
 import { playSe } from '../sound.ts';
 
@@ -40,7 +43,7 @@ const BG_PREVIEW = (() => {
   return { region: q?.get('bgregion') ?? undefined, month: m >= 1 && m <= 12 ? m : undefined };
 })();
 
-export type HomeTarget = 'training' | 'tournament' | 'breeding' | 'management' | 'records' | 'shop' | 'monsters';
+export type HomeTarget = 'training' | 'tournament' | 'breeding' | 'management' | 'records' | 'shop' | 'monsters' | 'items';
 
 function NextDayIcon() {
   return (
@@ -137,6 +140,18 @@ function GearIcon() {
   );
 }
 
+function MenuIcon(props: { open: boolean }) {
+  return (
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0f1b33" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
+      {props.open ? (
+        <path d="M6 6l12 12M18 6L6 18" />
+      ) : (
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      )}
+    </svg>
+  );
+}
+
 function PawIcon() {
   return (
     <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
@@ -160,6 +175,8 @@ function BagIcon() {
 
 export function HomeScreen(props: {
   snapshot: WorldSnapshot;
+  /** システムの「タイプ相性表」に使う */
+  masters: AppMasters;
   /** 活動拠点の地域ID（regions_districts.json の id）。下絵の季節・地域差分に使う */
   regionId?: string | null;
   /** null は「大会画面へ移ったので日付はまだ進めていない」 */
@@ -190,7 +207,11 @@ export function HomeScreen(props: {
     if (props.pendingEvents) props.onPendingShown?.();
   }, []);
   const [systemOpen, setSystemOpen] = useState(false);
+  // 右上のハンバーガーメニュー（2026-12-20 ユーザー案）
+  const [menuOpen, setMenuOpen] = useState(false);
   const [skillListOpen, setSkillListOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState<'stats' | 'types' | null>(null);
+  const tickets = weekTicketsOf(snapshot.progress);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -265,7 +286,7 @@ export function HomeScreen(props: {
       {/* 散歩するモンスター（DEC-20261213-13） */}
       <RanchWalkers
         snapshot={snapshot}
-        paused={birthMenuOpen || systemOpen || skillListOpen || !!props.overlay}
+        paused={birthMenuOpen || menuOpen || systemOpen || skillListOpen || !!guideOpen || !!props.overlay}
         {...(props.onOpenDetail ? { onSelect: props.onOpenDetail } : {})}
       />
 
@@ -280,37 +301,77 @@ export function HomeScreen(props: {
         </div>
       ))}
 
+      {/* 上部 HUD（2026-12-20 ユーザー依頼「画面上部がごちゃついてきた」）：
+          牧場名と地区は2段、日付と所持金は1つの箱にまとめ、メニューはハンバーガーにまとめて横幅を空ける */}
       <header class="s03-hud">
         <img class="s03-hud-logo" src={LOGO_URL} alt="IMAMON" />
         <div class="s03-hud-box s03-hud-center" title={center.ownerName ? `プレイヤー：${center.ownerName}` : ''}>
           <span class="s03-hud-center-name">{center.name}</span>
           <span class="s03-hud-district">{center.districtName}</span>
         </div>
-        <div class="s03-hud-box s03-hud-date">
-          <CalendarIcon />
-          <span>{hudDate}</span>
+        <div class="s03-hud-box s03-hud-status">
+          <span class="s03-hud-date">
+            <CalendarIcon />
+            {hudDate}
+          </span>
+          <span class="s03-hud-sep" aria-hidden="true" />
+          <span class="s03-hud-mil">
+            <CoinIcon />
+            {snapshot.meta.playerMil.toLocaleString()} MIL
+          </span>
         </div>
-        <div class="s03-hud-box s03-hud-mil">
-          <CoinIcon />
-          <span>{snapshot.meta.playerMil.toLocaleString()} MIL</span>
-        </div>
-        {/* 所持モンスター一覧（2026-12-13 DEC-20261213-12） */}
-        <button type="button" class="s03-sys-btn" onClick={() => onOpen('monsters')}>
-          <PawIcon />
-          モンスター
-        </button>
-        <button type="button" class="s03-sys-btn" onClick={() => onOpen('shop')}>
-          <BagIcon />
-          SHOP
-        </button>
-        <button type="button" class="s03-sys-btn" onClick={() => setSystemOpen(true)}>
-          <GearIcon />
-          システム
+        {/* モンスター・持ち物・SHOP・システムは、ハンバーガーメニューの中にまとめる（2026-12-20 ユーザー案「ハンバーガーメニューとかでもっとスッキリ」） */}
+        <button
+          type="button"
+          class={`s03-menu-btn ${menuOpen ? 'is-open' : ''}`}
+          aria-expanded={menuOpen}
+          aria-label="メニュー"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          <MenuIcon open={menuOpen} />
+          <span>メニュー</span>
         </button>
       </header>
+      {menuOpen && (
+        <>
+          <div class="s03-menu-backdrop" onClick={() => setMenuOpen(false)} />
+          <nav class="s03-menu" aria-label="メニュー">
+            {/* 所持モンスター一覧（2026-12-13 DEC-20261213-12） */}
+            <button type="button" class="s03-menu-item" onClick={() => { setMenuOpen(false); onOpen('monsters'); }}>
+              <PawIcon />
+              モンスター
+            </button>
+            <button type="button" class="s03-menu-item" onClick={() => { setMenuOpen(false); onOpen('items'); }}>
+              <TicketIcon kind="week" size={30} />
+              持ち物
+            </button>
+            <button type="button" class="s03-menu-item is-shop" onClick={() => { setMenuOpen(false); onOpen('shop'); }}>
+              <BagIcon />
+              SHOP
+            </button>
+            <button type="button" class="s03-menu-item" onClick={() => { setMenuOpen(false); setSystemOpen(true); }}>
+              <GearIcon />
+              システム
+            </button>
+          </nav>
+        </>
+      )}
 
       <nav class="s03-nav" aria-label="メインメニュー">
-        <button type="button" class="s03-btn is-next" data-se="none" disabled={busy} onClick={() => void advance()}>
+        <button
+          type="button"
+          class="s03-btn is-next"
+          data-se="none"
+          style={{ position: 'relative' }}
+          disabled={busy}
+          title={`時間進行チケット：1週に${WEEK_TICKET_COST}枚使います（毎日${WEEK_TICKET_DAILY}枚もらえて、${WEEK_TICKET_MAX}枚まで持てます）`}
+          onClick={() => void advance()}
+        >
+          {/* 時間進行チケットの残り（2026-12-20）。週を進めるたびに減る */}
+          <span class={`s03-ticket ${tickets < WEEK_TICKET_COST ? 'is-empty' : tickets <= 5 ? 'is-low' : ''}`} aria-label={`時間進行チケット 残り${tickets}枚`}>
+            <TicketIcon kind="week" size={34} />
+            残り<b>{tickets}</b>枚
+          </span>
           <NextDayIcon />
           次の週へ
         </button>
@@ -404,6 +465,8 @@ export function HomeScreen(props: {
       )}
 
       {skillListOpen && <SkillListModal onClose={() => setSkillListOpen(false)} />}
+      {guideOpen === 'stats' && <StatGuideModal onClose={() => setGuideOpen(null)} />}
+      {guideOpen === 'types' && <TypeChartModal masters={props.masters} onClose={() => setGuideOpen(null)} />}
       {systemOpen && (
         <div class="s03-modal-backdrop" onClick={(e) => e.target === e.currentTarget && setSystemOpen(false)}>
           <div class="s03-modal" role="dialog" aria-modal="true" aria-labelledby="s03-system-title">
@@ -412,6 +475,8 @@ export function HomeScreen(props: {
             </h2>
             <p class="s03-modal-text">
               「次の週へ」を押すたびに自動でセーブしています。
+              <br />
+              時間進行チケット：残り {tickets} 枚（1週に{WEEK_TICKET_COST}枚。毎日{WEEK_TICKET_DAILY}枚もらえて、{WEEK_TICKET_MAX}枚まで持てます）
               <br />
               セーブ名：{snapshot.meta.slotName}
             </p>
@@ -425,6 +490,26 @@ export function HomeScreen(props: {
                 }}
               >
                 技・必殺技の一覧
+              </button>
+              <button
+                type="button"
+                class="s03-modal-btn"
+                onClick={() => {
+                  setSystemOpen(false);
+                  setGuideOpen('stats');
+                }}
+              >
+                パラメータの説明
+              </button>
+              <button
+                type="button"
+                class="s03-modal-btn"
+                onClick={() => {
+                  setSystemOpen(false);
+                  setGuideOpen('types');
+                }}
+              >
+                タイプ相性表
               </button>
               <button
                 type="button"

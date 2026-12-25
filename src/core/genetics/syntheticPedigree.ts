@@ -1,5 +1,6 @@
 import { GROWTH_TYPE_REF_PARAMS } from '../photo/photoMonsterGenerator.ts';
 import { Mulberry32Rng } from '../rng/seededRng.ts';
+import { ancestorNameFor } from '../game/names.ts';
 import type { SpeciesDef } from '../types/master.ts';
 import type {
   Constitution,
@@ -217,7 +218,8 @@ export function generateSyntheticPedigree(params: {
 
     entries.push({
       monsterId: `${idPrefix}${i}`,
-      name: `${founder.name}の${labelOfSlot[i]}`,
+      // 架空の祖先にも名前を付ける（「〇〇の父」ではなく、ID から作るカタカナの名前。2026-12-20 ユーザー指示）
+      name: ancestorNameFor(`${idPrefix}${i}`),
       sireId: sireIdx >= 0 ? `${idPrefix}${sireIdx}` : null,
       damId: damIdx >= 0 ? `${idPrefix}${damIdx}` : null,
       speciesId: spDef.id,

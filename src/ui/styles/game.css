@@ -2,7 +2,7 @@
 
 .g-screen {
   position: absolute;
-  font-size: 19px;
+  font-size: 24px;
   inset: 0;
   overflow: hidden;
   background: radial-gradient(circle at 20% 0%, #24427c 0%, #16264a 55%, #0f1b33 100%);
@@ -22,8 +22,8 @@
   flex: 0 0 64px;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 0 18px;
+  gap: 10px;
+  padding: 0 14px;
   background: #0f1b33;
   border-bottom: 3px solid #ffd426;
 }
@@ -36,13 +36,13 @@
   border: 3px solid #ffffff;
   background: #2f4f8f;
   color: #fff;
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 900;
 }
 .g-title {
   flex: none;
   white-space: nowrap;
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 900;
   color: #ffe066;
   letter-spacing: 0.04em;
@@ -51,9 +51,15 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 18px;
+  white-space: normal;
+  font-size: 20px;
   color: #b9c8ea;
+  line-height: 1.15;
+  max-height: 46px;
+}
+.g-head .g-btn {
+  flex: none;
+  white-space: nowrap;
 }
 .g-head-spacer {
   flex: 1;
@@ -67,7 +73,7 @@
   border-radius: 999px;
   background: #16264a;
   border: 2px solid #3b5aa0;
-  font-size: 18px;
+  font-size: 20px;
   white-space: nowrap;
 }
 .g-chip.is-mil {
@@ -100,12 +106,12 @@
 }
 .g-panel h3 {
   margin: 0 0 8px;
-  font-size: 20px;
+  font-size: 24px;
   color: #ffe066;
 }
 .g-muted {
   color: #9fb1d8;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
 }
 .g-warn {
@@ -127,7 +133,7 @@
   border-bottom: none;
   background: #0f1b33;
   color: #b9c8ea;
-  font-size: 19px;
+  font-size: 24px;
   font-weight: 900;
 }
 .g-tab.is-active {
@@ -143,7 +149,7 @@
   border: 3px solid #0f1b33;
   background: #ffffff;
   color: #0f1b33;
-  font-size: 19px;
+  font-size: 24px;
   font-weight: 900;
   box-shadow: 0 4px 0 #0f1b33;
 }
@@ -159,12 +165,12 @@
 }
 .g-btn.is-big {
   min-height: 56px;
-  font-size: 21px;
+  font-size: 24px;
   padding: 0 28px;
 }
 .g-btn.is-small {
   min-height: 44px;
-  font-size: 18px;
+  font-size: 20px;
   padding: 0 10px;
   box-shadow: 0 3px 0 #0f1b33;
 }
@@ -183,7 +189,7 @@
   border-radius: 10px;
   background: #2a9d6b;
   border: 2px solid #9be37a;
-  font-size: 17px;
+  font-size: 20px;
   animation: g-pop 0.35s ease-out;
 }
 @keyframes g-pop {
@@ -217,7 +223,7 @@
   background: #0f1b33;
   color: #fff;
   text-align: left;
-  font-size: 18px;
+  font-size: 20px;
 }
 .g-monster-item.is-active {
   border-color: #ffd426;
@@ -232,7 +238,7 @@
   display: inline-block;
   padding: 1px 8px;
   border-radius: 999px;
-  font-size: 16px;
+  font-size: 20px;
   background: #3b5aa0;
 }
 .g-stage-badge.is-1 {
@@ -267,18 +273,18 @@
   grid-template-columns: 76px 1fr 64px;
   align-items: center;
   gap: 8px;
-  font-size: 18px;
+  font-size: 20px;
 }
 
 .g-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 20px;
+  font-size: 24px;
 }
 .g-table th {
   text-align: left;
   color: #ffe066;
-  font-size: 19px;
+  font-size: 24px;
   padding: 4px 6px;
   border-bottom: 2px solid #3b5aa0;
   position: sticky;
@@ -304,7 +310,7 @@
   background: rgba(5, 10, 24, 0.6);
 }
 .g-modal {
-  width: 620px;
+  width: 690px;
   max-height: 600px;
   overflow-y: auto;
   display: flex;
@@ -325,7 +331,8 @@
   margin: 0;
   text-align: center;
   color: #ffe066;
-  font-size: 24px;
+  font-size: 40px;
+  line-height: 1.2;
 }
 /* 中身が長くて窓がスクロールしても、OK などのボタンは窓の下に見えたままにする（2026-12-18） */
 .g-modal-actions {
@@ -347,7 +354,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 18px;
+  font-size: 24px;
   line-height: 1.5;
 }
 
@@ -366,7 +373,7 @@
   padding: 0 8px;
   border-radius: 10px;
   border: 2px solid transparent;
-  font-size: 20px;
+  font-size: 24px;
 }
 .g-train-row.is-selected {
   border-color: #ffd426;
@@ -386,7 +393,7 @@
 }
 .g-intensity .g-btn.is-small {
   min-width: 46px;
-  font-size: 19px;
+  font-size: 24px;
 }
 
 /* S06 血統 */
@@ -414,7 +421,7 @@
   border-radius: 6px;
   background: #0f1b33;
   border: 1px solid #3b5aa0;
-  font-size: 16px;
+  font-size: 20px;
   line-height: 1.2;
   overflow: hidden;
   white-space: nowrap;
@@ -426,11 +433,11 @@
   border-left: 4px solid #ff7aa8;
 }
 .g-ped-cell b {
-  font-size: 16px;
+  font-size: 20px;
 }
 
 /* S07 大会（2026-12-14 作り直し：スマホ前提）
-   画面は 1280×720 を縮めて表示するため、スマホでは約0.5〜0.6倍になる。文字は16px未満を使わない。
+   画面は 1280×720 を縮めて表示するため、スマホでは約0.5〜0.6倍になる。文字は補足で20px、本文で24px以上にする（DEC-20261225-01）。
    左：3か月カレンダー／右：選んだ週と登録 */
 .t-body {
   gap: 14px;
@@ -450,18 +457,18 @@
 .t-cal-title {
   flex: 1;
   text-align: center;
-  font-size: 30px;
+  font-size: 34px;
   font-weight: 900;
   color: #ffe066;
 }
 .g-btn.t-nav {
   min-height: 54px;
   min-width: 76px;
-  font-size: 26px;
+  font-size: 30px;
 }
 .g-btn.t-today {
   min-height: 54px;
-  font-size: 22px;
+  font-size: 24px;
 }
 .t-month {
   flex: 1 1 0;
@@ -476,7 +483,7 @@
   justify-content: center;
   border-radius: 12px;
   background: #0f1b33;
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 900;
   color: #ffe066;
 }
@@ -507,20 +514,21 @@
 .t-week-no {
   font-size: 20px;
   color: #b9c8ea;
+  letter-spacing: -0.03em;
 }
 .t-week-kind {
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-size: 30px;
+  font-size: 34px;
   font-weight: 900;
   line-height: 1.1;
 }
 .t-week-kind.has-season {
-  font-size: 25px;
+  font-size: 28px;
 }
 .t-week-kind small {
-  font-size: 22px;
+  font-size: 24px;
 }
 .t-week-marks {
   display: flex;
@@ -534,7 +542,7 @@
   border-radius: 999px;
   background: #2a9d6b;
   border: 2px solid #9be37a;
-  font-size: 19px;
+  font-size: 24px;
   line-height: 1.3;
   color: #ffffff;
 }
@@ -575,17 +583,17 @@
   gap: 8px;
 }
 .t-side-title {
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 900;
   color: #ffe066;
   line-height: 1.2;
 }
 .t-side-date {
-  font-size: 21px;
+  font-size: 24px;
   color: #b9c8ea;
 }
 .t-side-rule {
-  font-size: 20px;
+  font-size: 24px;
   line-height: 1.4;
   padding: 6px 10px;
   border-radius: 10px;
@@ -600,7 +608,7 @@
   gap: 8px;
 }
 .t-empty {
-  font-size: 20px;
+  font-size: 24px;
   line-height: 1.5;
   color: #b9c8ea;
 }
@@ -634,7 +642,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
+  font-size: 24px;
   color: #0f1b33;
 }
 .t-pick.is-picked .t-pick-check {
@@ -653,14 +661,14 @@
   gap: 2px;
 }
 .t-pick-name {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 900;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .t-pick-sub {
-  font-size: 19px;
+  font-size: 24px;
   color: #b9c8ea;
 }
 .t-pick-state {
@@ -668,13 +676,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  font-size: 19px;
+  font-size: 24px;
   line-height: 1.35;
 }
 .t-badge {
   padding: 1px 10px;
   border-radius: 999px;
-  font-size: 19px;
+  font-size: 24px;
   font-weight: 900;
   white-space: nowrap;
 }
@@ -700,10 +708,11 @@
 .g-btn.t-entry-btn {
   width: 100%;
   min-height: 64px;
-  font-size: 23px;
+  font-size: 24px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  padding: 0 6px;
 }
 .g-btn.t-entry-btn.is-cancel {
   background: #ffd0c8;
@@ -720,16 +729,16 @@
   gap: 6px;
 }
 .t-confirm-name {
-  font-size: 34px;
+  font-size: 40px;
   font-weight: 900;
   color: #ffe066;
 }
 .t-confirm-sub {
-  font-size: 22px;
+  font-size: 24px;
   color: #b9c8ea;
 }
 .t-confirm-week {
-  font-size: 22px;
+  font-size: 24px;
   line-height: 1.4;
 }
 
@@ -743,30 +752,30 @@
 .g-body.is-records .g-tab {
   flex: 1 0 auto;
   height: 50px;
-  font-size: 21px;
+  font-size: 24px;
   padding: 0 12px;
   white-space: nowrap;
 }
 .g-table.is-large {
-  font-size: 21px;
+  font-size: 24px;
 }
 .g-table.is-large th {
-  font-size: 20px;
-  padding: 8px;
+  font-size: 24px;
+  padding: 8px 5px;
 }
 .g-table.is-large td {
-  padding: 9px 8px;
+  padding: 9px 5px;
 }
 .g-select-big {
   height: 48px;
   padding: 0 10px;
   border-radius: 10px;
   font-family: inherit;
-  font-size: 21px;
+  font-size: 24px;
   font-weight: 800;
 }
 .g-big-h3 {
-  font-size: 22px !important;
+  font-size: 24px !important;
 }
 
 /* S08 バトル */
@@ -807,7 +816,7 @@
   text-align: right;
 }
 .g-fighter-name {
-  font-size: 21px;
+  font-size: 24px;
 }
 .g-hpbar {
   height: 18px;
@@ -854,7 +863,7 @@
   min-width: 110px;
   text-align: center;
   padding: 6px 14px;
-  font-size: 34px;
+  font-size: 40px;
   background: rgba(15, 27, 51, 0.85);
   border: 3px solid #ffd426;
   border-radius: 14px;
@@ -888,7 +897,7 @@
   border: 2px solid #3b5aa0;
   border-radius: 8px;
   background: #0f1b33;
-  font-size: 16px;
+  font-size: 20px;
 }
 .g-match > div {
   padding: 2px 6px;
@@ -918,10 +927,10 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 20px;
+  font-size: 24px;
 }
 .g-card b {
-  font-size: 22px;
+  font-size: 24px;
   color: #ffe066;
 }
 
@@ -930,7 +939,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 16px;
+  font-size: 20px;
 }
 .g-fighter.is-right .g-bar-row {
   flex-direction: row-reverse;
@@ -1009,7 +1018,7 @@
   animation: g-opening-pop 0.6s 0.25s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
 .g-opening-sub {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 800;
   color: #ffffff;
   text-shadow: 0 2px 0 #0f1b33;
@@ -1063,7 +1072,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
-  font-size: 17px;
+  font-size: 20px;
 }
 .g-parent-ped > div {
   display: flex;
@@ -1108,7 +1117,7 @@
   display: inline-block;
   padding: 4px 26px;
   margin-bottom: 6px;
-  font-size: 30px;
+  font-size: 34px;
   font-weight: 900;
   color: #0f1b33;
   background: #ffd426;
@@ -1136,11 +1145,11 @@
 }
 .g-opening-me small {
   display: block;
-  font-size: 18px;
+  font-size: 20px;
   color: #ffe066;
 }
 .g-opening-me b {
-  font-size: 34px;
+  font-size: 40px;
   font-weight: 900;
 }
 @keyframes g-slide-in {
@@ -1178,7 +1187,7 @@
   left: 0;
   right: 0;
   text-align: center;
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 900;
   color: #fff;
   text-shadow: 0 3px 0 #0f1b33;
@@ -1219,16 +1228,16 @@
   color: #fff;
 }
 .g-vs-name {
-  font-size: 34px;
+  font-size: 40px;
   font-weight: 900;
 }
 .g-vs-meta {
-  font-size: 19px;
+  font-size: 24px;
   color: #ffe066;
 }
 .g-vs-district {
   margin-top: 2px;
-  font-size: 20px;
+  font-size: 24px;
   font-weight: bold;
   color: #ffffff;
   text-shadow: 0 2px 0 #0f1b33;
@@ -1239,7 +1248,7 @@
   right: 0;
   bottom: 10px;
   text-align: center;
-  font-size: 18px;
+  font-size: 20px;
   color: #ffffff;
   opacity: 0.85;
   animation: g-vs-blink 1.2s ease-in-out infinite;
@@ -1273,12 +1282,12 @@
   font-style: italic;
 }
 .g-vs-rank span {
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 800;
 }
 .g-vs-rank em {
   font-style: normal;
-  font-size: 18px;
+  font-size: 20px;
   color: #cfe3ff;
 }
 .g-vs-wl {
@@ -1290,12 +1299,12 @@
   text-align: left;
 }
 .g-vs-wl span {
-  font-size: 17px;
+  font-size: 20px;
   color: #ffe066;
   font-weight: 800;
 }
 .g-vs-wl b {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 900;
 }
 @keyframes g-vs-left {
@@ -1399,7 +1408,7 @@
   position: relative;
 }
 .g-ending-title {
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 900;
   padding: 4px 24px;
   border-radius: 999px;
@@ -1451,7 +1460,7 @@
   }
 }
 .g-ending-sub {
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 800;
   text-shadow: 0 3px 0 #0f1b33;
 }
@@ -1478,7 +1487,7 @@
 }
 .g-ending-hint {
   margin-top: 16px;
-  font-size: 18px;
+  font-size: 20px;
   opacity: 0.8;
 }
 .g-confetti {
@@ -1533,7 +1542,7 @@
   max-width: 940px;
 }
 .g-levelup-title {
-  font-size: 34px;
+  font-size: 40px;
   font-weight: 900;
   color: #ffe066;
   text-shadow: 0 3px 0 #0f1b33, 0 0 18px rgba(255, 212, 38, 0.6);
@@ -1552,7 +1561,7 @@
   gap: 4px;
 }
 .g-levelup-imgs figcaption {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 800;
 }
 .g-levelup-imgs .is-before img {
@@ -1570,10 +1579,10 @@
 }
 .g-levelup-imgs .is-after figcaption {
   color: #ffe066;
-  font-size: 26px;
+  font-size: 30px;
 }
 .g-levelup-arrow {
-  font-size: 36px;
+  font-size: 40px;
   color: #ffd426;
   animation: g-levelup-arrow 0.9s ease-in-out infinite alternate;
 }
@@ -1582,12 +1591,12 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  font-size: 20px;
+  font-size: 24px;
   text-align: center;
 }
 .g-levelup-effect b {
   color: #7ed957;
-  font-size: 22px;
+  font-size: 24px;
 }
 @keyframes g-levelup-pop {
   from {
@@ -1645,7 +1654,7 @@
   white-space: nowrap;
 }
 .g-goods-tag small {
-  font-size: 16px;
+  font-size: 20px;
   color: #ffe066;
   font-weight: 700;
 }
@@ -1656,7 +1665,7 @@
   width: 480px;
 }
 .g-battle .g-fighter-name {
-  font-size: 24px;
+  font-size: 28px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1669,23 +1678,24 @@
   height: 24px;
 }
 .g-battle .g-fighter .g-muted {
-  font-size: 20px;
+  font-size: 24px;
 }
 .g-battle .g-bar-row {
-  font-size: 20px;
+  font-size: 24px;
 }
 .g-battle .g-bar-row > span {
-  width: 80px;
+  width: 104px;
+  white-space: nowrap;
 }
 .g-battle .g-bar-row > .g-subbar {
   height: 14px;
 }
 .g-battle-cmds .g-btn {
-  font-size: 22px;
+  font-size: 24px;
   min-height: 52px;
 }
 .g-battle-cmds .g-chip {
-  font-size: 20px;
+  font-size: 24px;
 }
 /* 試合の読み込み中：画面全体を隠す（バトル画面を見せずに対戦前画面へ。2026-12-18） */
 .g-battle-loading {
@@ -1737,7 +1747,7 @@
   }
 }
 .g-loading-sub {
-  font-size: 20px;
+  font-size: 24px;
   color: #cfe3ff;
 }
 .g-status-chip {
@@ -1745,7 +1755,7 @@
   padding: 2px 12px;
   border-radius: 999px;
   border: 3px solid #0f1b33;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 900;
   color: #ffffff;
   animation: g-status-pulse 0.9s ease-in-out infinite alternate;
@@ -1792,7 +1802,7 @@
 /* 育成：トレーナーの一言ボタン（2026-12-18） */
 .g-btn.g-talk-btn {
   min-height: 60px;
-  font-size: 22px;
+  font-size: 24px;
 }
 
 /* ライバル牧場の札（docs/design/27 §6）：こちらの代表＝青、ライバルのエース＝赤 */
@@ -1804,7 +1814,7 @@
   padding: 0 6px;
   border-radius: 6px;
   border: 2px solid #0f1b33;
-  font-size: 0.75em;
+  font-size: 0.85em;
   font-weight: 900;
   line-height: 1.4;
   color: #fff;
@@ -1843,7 +1853,7 @@
   box-shadow: 0 4px 0 rgba(15, 27, 51, 0.55);
   color: #fff;
   font-family: inherit;
-  font-size: 15px;
+  font-size: 20px;
   text-align: left;
   cursor: pointer;
 }
@@ -1855,10 +1865,10 @@
 .rival-corner-head small {
   display: block;
   color: #ffe066;
-  font-size: 12px;
+  font-size: 20px;
 }
 .rival-corner-head b {
-  font-size: 18px;
+  font-size: 20px;
 }
 .rival-corner-row {
   display: flex;
@@ -1866,7 +1876,7 @@
   gap: 6px;
 }
 .rival-corner-rate b {
-  font-size: 18px;
+  font-size: 20px;
   color: #ffe066;
 }
 .rival-book-grid {
@@ -1886,8 +1896,11 @@
   background: #16264a;
   color: #fff;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 20px;
   cursor: pointer;
+}
+.rival-book-card small {
+  font-size: 20px;
 }
 .rival-book-card.is-sel {
   border-color: #ffd426;
@@ -1908,7 +1921,7 @@
   color: #556;
 }
 .rival-book-status {
-  font-size: 11px;
+  font-size: 20px;
   padding: 0 6px;
   border-radius: 999px;
   background: #3d8bfd;
@@ -1925,7 +1938,7 @@
   border-radius: 6px;
   color: #e23c5a;
   font-weight: 900;
-  font-size: 16px;
+  font-size: 20px;
   transform: rotate(-14deg);
   background: rgba(255, 255, 255, 0.85);
 }
@@ -1939,7 +1952,7 @@
   padding: 6px 40px;
   background: linear-gradient(90deg, rgba(226, 60, 90, 0), #e23c5a 15%, #e23c5a 85%, rgba(226, 60, 90, 0));
   color: #fff;
-  font-size: 30px;
+  font-size: 34px;
   font-weight: 900;
   letter-spacing: 6px;
   text-shadow: 0 2px 0 #0f1b33;
@@ -1947,6 +1960,510 @@
 }
 .g-vs-rival-band small {
   margin-left: 16px;
-  font-size: 18px;
+  font-size: 20px;
   letter-spacing: 1px;
+}
+
+/* システム：パラメータの説明・タイプ相性表（2026-12-20） */
+.g-guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 24px;
+}
+.g-guide-table th {
+  width: 120px;
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+  color: #ffe066;
+  white-space: nowrap;
+  border-bottom: 1px solid #263d6e;
+}
+.g-guide-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #263d6e;
+  line-height: 1.45;
+}
+.g-bad {
+  color: #ff8a8a;
+  font-weight: 900;
+}
+.g-type-chart {
+  margin: 0 auto;
+  border-collapse: collapse;
+  font-size: 24px;
+  font-weight: 900;
+}
+.g-type-chart th,
+.g-type-chart td {
+  width: 62px;
+  height: 46px;
+  text-align: center;
+  border: 2px solid #263d6e;
+}
+.g-type-chart th.is-corner {
+  width: 96px;
+  font-size: 20px;
+  color: #b9c7e6;
+}
+.g-type-chart td.is-up {
+  background: rgba(76, 195, 90, 0.28);
+  color: #9cf0a6;
+}
+.g-type-chart td.is-down {
+  background: rgba(255, 90, 90, 0.22);
+  color: #ff9a9a;
+}
+.g-type-chart td:not(.is-up):not(.is-down) {
+  color: #6f83ad;
+}
+
+/* 持ち物（2026-12-20） */
+.g-item-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid #263d6e;
+  font-size: 24px;
+}
+.g-item-cat {
+  margin: 6px 0 2px;
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: #22386a;
+  color: #ffe066;
+  font-weight: 900;
+  font-size: 20px;
+}
+
+/* 交配：母に持たせる能力アップお守り（2026-12-20） */
+.g-amulet-pick h3 {
+  margin: 0 0 6px;
+}
+.g-amulet-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 120px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 2px solid #3d5a92;
+  background: #142546;
+  color: #e8f0ff;
+  font-family: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+.g-amulet-choice small {
+  color: #9fb4dc;
+  font-size: 20px;
+}
+.g-amulet-choice.is-on {
+  border-color: #ffe066;
+  background: #3a3514;
+  box-shadow: 0 0 0 2px rgba(255, 224, 102, 0.35);
+}
+.g-amulet-none {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  color: #9fb4dc;
+}
+.g-panel.is-amulet-held {
+  border-color: #ffe066;
+  box-shadow: 0 0 12px rgba(255, 224, 102, 0.45);
+}
+.g-amulet-held {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff7c2 0%, #ffd23f 70%);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.g-amulet-held-label {
+  color: #ffe066;
+  font-size: 20px;
+}
+
+/* ── 血統表（2026-12-20 作り直し：ウイニングポストの血統表が見本） ──
+   左から親・祖父母…と並べ、どの代にも名前か種族を出す（「名前／種族」ボタンで切り替え）。
+   画面は 1280×720 を縮めて出すので、文字は16px未満にしない */
+.g-tabs-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.g-tabs-row .g-tabs {
+  flex: 1;
+}
+.g-ped-toggle {
+  display: flex;
+  margin-bottom: 4px;
+  border: 3px solid #3b5aa0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.g-ped-toggle button {
+  min-width: 84px;
+  height: 40px;
+  border: none;
+  background: #0f1b33;
+  color: #b9c8ea;
+  font-size: 20px;
+  font-weight: 900;
+}
+.g-ped-toggle button.is-on {
+  background: #ffd426;
+  color: #0f1b33;
+}
+.g-ped-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top-left-radius: 0;
+}
+.g-ped-view.is-fit {
+  overflow: hidden auto;
+  padding: 8px 10px;
+  gap: 8px;
+}
+.g-ped-half {
+  flex: 1 0 auto;
+  min-height: 172px;
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 10px;
+}
+.g-ped-half.is-full {
+  grid-template-columns: 1fr;
+}
+.g-ped-side {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: #0f1b33;
+  border: 2px solid #3b5aa0;
+}
+.g-ped-half.is-sire .g-ped-side {
+  border-color: #3fb4ff;
+}
+.g-ped-half.is-dam .g-ped-side {
+  border-color: #ff7aa8;
+}
+.g-ped-side-head {
+  align-self: stretch;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.g-ped-role {
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 20px;
+  color: #0f1b33;
+}
+.g-ped-role.is-sire {
+  background: #3fb4ff;
+}
+.g-ped-role.is-dam {
+  background: #ff7aa8;
+}
+.g-ped-side-row {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.g-ped-portrait {
+  flex: none;
+  width: 76px;
+  height: 76px;
+}
+.g-ped-switch {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.g-ped-arrow {
+  flex: none;
+  width: 36px;
+  height: 40px;
+  border-radius: 10px;
+  border: 2px solid #9fe07a;
+  background: #1d3a22;
+  color: #9fe07a;
+  font-size: 20px;
+}
+.g-ped-arrow:disabled {
+  opacity: 0.35;
+}
+.g-ped-switch-name {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  padding: 4px 6px;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #0f1b33;
+  font-size: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.g-ped-side-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  font-size: 20px;
+  line-height: 1.3;
+}
+.g-ped-side-info .g-muted {
+  font-size: 20px;
+}
+.g-btn.is-slim {
+  min-height: 40px;
+  padding-block: 2px;
+}
+.g-ped2 {
+  height: 100%;
+  min-height: 172px;
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+/* 父（オス）のマスは薄い青、母（メス）のマスは薄いピンク（2026-12-20 ユーザー指示） */
+.g-ped2-cell {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: #13213f;
+  border: 1px solid rgba(15, 27, 51, 0.25);
+  font-size: 20px;
+  line-height: 1.2;
+  overflow: hidden;
+}
+.g-ped2-cell.is-sire {
+  background: #d6ecff;
+  border-left: 5px solid #3fa0e8;
+}
+.g-ped2-cell.is-dam {
+  background: #ffe1ec;
+  border-left: 5px solid #f06a9a;
+}
+/* 配合するとインブリードになる祖先は赤い文字 */
+.g-ped2-cell.is-cross .g-ped2-name {
+  color: #e0001b;
+}
+.g-modal .g-ped-half,
+.g-modal .g-ped2 {
+  min-height: 222px;
+}
+.g-ped2-label {
+  color: #4a5d85;
+  font-size: 20px;
+}
+.g-ped2-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.g-ped2-cell.is-big .g-ped2-name {
+  font-size: 24px;
+  white-space: normal;
+}
+.g-ped2-cell.is-leaf {
+  font-size: 20px;
+  line-height: 1;
+  border-width: 0 0 0 5px;
+}
+.g-ped2-name.is-species {
+  color: #6b3a00;
+}
+.g-ped-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+}
+.g-ped-legend {
+  margin-bottom: 8px;
+}
+.g-ped-legend-cross {
+  color: #ff5a6e;
+}
+/* 産駒実績：全産駒の勝敗の合計と、地域大会以上で優勝した子の見出し（2026-12-21） */
+.g-offspring-total {
+  font-size: 20px;
+  font-weight: 700;
+}
+.g-offspring-head {
+  margin: 6px 0 0;
+  font-size: 20px;
+  color: #ffd23f;
+}
+/* 他牧場のモンスターの小窓：能力・技／血統表（2026-12-21） */
+.g-cpu-tabs {
+  display: flex;
+  flex-direction: column;
+}
+.g-cpu-ped {
+  height: 356px;
+  flex: none;
+}
+/* 血統表を出している小窓は、スクロールなしで見られるように少しだけ高くする */
+.g-modal.is-wide:has(.g-cpu-ped) {
+  max-height: 714px;
+  gap: 8px;
+}
+/* 配合のコメント（父と母の画面で1つだけ。2026-12-21） */
+.g-ped-comment {
+  margin-bottom: 6px;
+  white-space: nowrap;
+}
+
+/* 父と母：現役実績・産駒実績 */
+.g-parent-tabbody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+}
+.g-parent-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top-left-radius: 0;
+}
+.g-parent-col .g-ped-switch {
+  max-width: 340px;
+}
+.g-career {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.g-career-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 20px;
+}
+.g-career-dl {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 6px 10px;
+  margin: 0;
+  font-size: 20px;
+}
+.g-career-dl dt {
+  color: #ffe066;
+}
+.g-career-dl dd {
+  margin: 0;
+}
+.g-title-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.g-title-chip {
+  padding: 1px 8px;
+  border-radius: 8px;
+  background: rgba(255, 212, 38, 0.18);
+  border: 1px solid #ffd426;
+  font-size: 20px;
+}
+.g-offspring {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.g-offspring-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: #0f1b33;
+  border: 1px solid #3b5aa0;
+  font-size: 20px;
+}
+.g-offspring-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.g-offspring-main .g-muted {
+  font-size: 20px;
+}
+.g-offspring-main .g-stage-badge {
+  margin-left: 6px;
+}
+
+/* S06 詳細：上の帯（名前と操作ボタン）＋タブ（2026-12-20） */
+.g-detail-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+}
+.g-detail-id {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.g-detail-id .g-muted {
+  font-size: 20px;
+}
+.g-detail-actions {
+  flex: none;
+  width: 470px;
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  gap: 6px;
+}
+.g-detail-actions .g-btn.is-small {
+  min-height: 42px;
+  font-size: 20px;
+  padding: 0 8px;
+}
+.g-detail-note {
+  grid-column: 1 / -1;
+  font-size: 20px;
+}
+.g-detail-tab {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+}
+.g-detail-tab > .g-panel:first-child {
+  border-top-left-radius: 0;
 }

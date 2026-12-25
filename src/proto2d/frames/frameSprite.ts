@@ -52,9 +52,58 @@ export interface FrameSheetDef {
   face: Partial<Record<FrameAction, [number, number, number][]>>;
 }
 
+/**
+ * 属性ごとの上書き（/sprites/{dir}/{ID}/{ID}_{属性}.json、2026-12-19 追加）。
+ * 2026-12-19 の描き直し素材は、炎以外の6属性がそれぞれの属性の元絵（ボディ画像）どおりに描かれ、動きも炎とちがう。
+ * なので顔の位置（face）と、動きごとの fit・frameDy・noFace を属性ごとに持つ。値が null のキーは種族の JSON の値を消す。
+ * このファイルが無い組（炎）は、これまでどおり種族の JSON と face_fix.json を使う
+ */
+export interface FrameElementDef {
+  speciesId: string;
+  element: string;
+  actions?: Partial<Record<FrameAction, Record<string, unknown>>>;
+  face: Partial<Record<FrameAction, [number, number, number][]>>;
+}
+
 export interface FrameSet {
   def: FrameSheetDef;
   sheets: Partial<Record<FrameAction, HTMLImageElement>>;
+  /**
+   * 属性ごとの上書きを使ったか（2026-12-19 追加）。true のときコマの絵はその属性のボディ画像が基準
+   * （顔の基準点を炎のボディ画像で求めない。frameAnim.ts の loadFrameAnim）
+   */
+  ownArt?: boolean;
+}
+
+/** 種族の JSON に属性ごとの上書きを重ねる（def を書きかえる） */
+export function applyElementDef(def: FrameSheetDef, el: FrameElementDef): void {
+  for (const [action, over] of Object.entries(el.actions ?? {}) as [FrameAction, Record<string, unknown>][]) {
+    const base = def.actions[action];
+    if (!base || !over) continue;
+    const rec = base as unknown as Record<string, unknown>;
+    for (const [k, v] of Object.entries(over)) {
+      if (v === null) delete rec[k];
+      else rec[k] = v;
+    }
+  }
+  def.face = { ...def.face, ...el.face };
+}
+
+/** JSON を読む（無い・HTML が返ったときは null） */
+async function fetchJson<T>(url: string): Promise<T | null> {
+  try {
+    const res = await fetch(url);
+    const text = (await res.text()).replace(/^\uFEFF/, '');
+    if (!res.ok || text.trimStart().startsWith('<')) return null;
+    return JSON.parse(text) as T;
+  } catch {
+    return null;
+  }
+}
+
+/** 属性ごとの上書き（無ければ null） */
+export function loadElementDef(dir: string, speciesId: string, element: string): Promise<FrameElementDef | null> {
+  return fetchJson<FrameElementDef>(`/sprites/${dir}/${speciesId}/${speciesId}_${element}.json`);
 }
 
 const imageCache = new Map<string, Promise<HTMLImageElement>>();
@@ -87,6 +136,9 @@ export async function loadFrameSet(dir: string, speciesId: string, element: stri
     );
   }
   const def = JSON.parse(text) as FrameSheetDef;
+  // 属性ごとの上書き（2026-12-19 の描き直し素材）
+  const elDef = await loadElementDef(dir, speciesId, element);
+  if (elDef) applyElementDef(def, elDef);
   const sheets: FrameSet['sheets'] = {};
   // 動きが増えて1体7枚になったので、まとめて読む（2026-12-17）
   await Promise.all(
@@ -98,7 +150,7 @@ export async function loadFrameSet(dir: string, speciesId: string, element: stri
       }
     })
   );
-  return { def, sheets };
+  return { def, sheets, ownArt: !!elDef };
 }
 
 /** 再生時刻 t（秒）でのコマ番号。ループしない動きは最後のコマのあと hold 秒止めてから頭に戻す */

@@ -2,9 +2,9 @@ import { useMemo, useState } from 'preact/hooks';
 import { DAYS_PER_WEEK } from '../../core/game/rules.ts';
 import { RANK_LETTERS, weekInfo, type WeekInfo } from '../../core/game/tournament.ts';
 import { districtRanking } from '../../core/game/tournamentDay.ts';
-import { enteredIds, playerCompetitors, type Snap } from '../../core/game/dayProcessor.ts';
+import { playerCompetitors, type Snap } from '../../core/game/dayProcessor.ts';
 import type { MonsterEntity } from '../../core/types/monster.ts';
-import { entryStateOf, monthOfWeek, needsEntry, quarterCalendar, quarterOfDay, tournamentDayOf, weekInMonthOf, weekRuleText, type EntryState } from '../../app/tournamentEntry.ts';
+import { entryStateOf, monthOfWeek, needsEntry, quarterCalendar, quarterOfDay, tournamentDayOf, weekInMonthOf, ownEntrantsOf, weekRuleText, type EntryState } from '../../app/tournamentEntry.ts';
 import { GameFrame, Modal, Portrait, ageText, sexMark, speciesName } from '../components/GameUi.tsx';
 import type { AppMasters } from '../masterLoader.ts';
 
@@ -99,15 +99,7 @@ export function TournamentScreen(props: {
   };
 
   /** マスに出す自牧場の個体（登録済み・自動出場） */
-  const marksOf = (w: WeekInfo) => {
-    if (tournamentDayOf(w) < today) return [];
-    const ids = new Set(enteredIds(s.progress, w.absWeek));
-    return actives.filter((m) => {
-      if (ids.has(m.monsterId)) return true;
-      if (needsEntry(w)) return false;
-      return entryStateOf(s, w, m).kind === 'auto' && w.kind !== 'world';
-    });
-  };
+  const marksOf = (w: WeekInfo) => ownEntrantsOf(s, w);
 
   return (
     <GameFrame title="大会" subtitle="週を押して、右で登録" snapshot={s} onBack={props.onBack} backLabel={props.backLabel}

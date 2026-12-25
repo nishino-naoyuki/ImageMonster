@@ -24,12 +24,17 @@ import type { PhotoMonsterMasters } from '../core/photo/photoMonsterGenerator.ts
 import type { MonsterEntity, StatTuple8 } from '../core/types/monster.ts';
 import { dayToCalendarDate } from '../core/types/world.ts';
 import { juvenileSlotsUsed } from './breeding.ts';
-import { createPhotoBirthCandidate } from './photoBirth.ts';
+import { createPhotoBirthCandidate } from '../core/game/photoBirth.ts';
+import { RARE_RECIPES } from '../core/genetics/pedigreeService.ts';
+import { learnRareRecipe, nextRareRecipe, rareRecipeEventDue, rareRecipeText } from '../core/game/rareRecipes.ts';
 import { RIVAL_IMAGES, debugRivalEvent, resolveRivalEvent, rivalFixedEvent, type RivalEventId } from './rivalEvents.ts';
 
 export type EventMasters = GameMasters & PhotoMonsterMasters;
 
-export type GameEventId = 'G01' | 'S01' | 'S02' | 'S04' | 'S06' | 'S09' | 'R01' | 'R03' | 'M02' | 'M08' | 'T05' | RivalEventId;
+export type GameEventId =
+  | 'G01' | 'S01' | 'S02' | 'S03' | 'S04' | 'S05' | 'S06' | 'S07' | 'S08' | 'S09'
+  | 'R01' | 'R02' | 'R03' | 'R04' | 'R07' | 'M02' | 'M05' | 'M06' | 'M08' | 'T05' | 'K01'
+  | RivalEventId;
 
 /** 選択肢。pick は選ぶ前に決めるもの（個体を複数・個体1体と能力1つ） */
 export interface GameEventChoice {
@@ -64,6 +69,8 @@ export interface GameEvent {
     delegateId: string | null;
     aceName: string;
     aceSpeciesId: string | null;
+    /** エースの個体 ID（顔を決める。旧データには無い） */
+    aceId?: string | null;
     aceAttrId: number;
     player: { n: number; v: number };
     rival: { n: number; v: number };
@@ -75,7 +82,8 @@ export interface GameEvent {
 export type GameEventOutcome = { ok: true; snapshot: Snap; message: string } | { ok: false; error: string };
 
 // ───────────────────────── 数値【仮決め】 ─────────────────────────
-export const EVENT_RANDOM_RATE = 25; // 1週あたり %
+// 2026-12-20 イベントを増やしたので（ユーザーの指摘「イベントがマンネリ」）25 → 35 に上げた
+export const EVENT_RANDOM_RATE = 35; // 1週あたり %
 export const EVENT_RANDOM_GAP_WEEKS = 8;
 export const CAMP_COST = 15000;
 export const CAMP_STAT_GAIN = 5;
@@ -89,6 +97,21 @@ export const AWARD_NATIONAL_TOP10 = 50000;
 export const STRAY_REWARD = 3000;
 export const TITLE_GIFT = 10000;
 const STRAY_MAX_PER_PLAY = 3;
+// 2026-12-20 追加したイベント（docs/design/18 の「予定」）
+export const RAIN_REST_FATIGUE = -15;
+export const RAIN_INDOOR_GAIN = 1;
+export const RAIN_INDOOR_FATIGUE = 10;
+export const FESTIVAL_PAY = 5000;
+export const FESTIVAL_FATIGUE = 5;
+export const HARVEST_GAIN = 3;
+export const SNOW_JUV_FATIGUE = -20;
+export const TOUR_PAY = 2000;
+export const BREAKDOWN_COST = 5000;
+export const BREAKDOWN_FATIGUE = 10;
+export const GIFT_FATIGUE = -10;
+export const ESCAPE_SPD = 2;
+export const ESCAPE_FATIGUE = 10;
+export const BIRTHDAY_FATIGUE = -15;
 const PEDDLER_DISCOUNT = 0.5;
 
 const IMAGES: Record<Exclude<GameEventId, RivalEventId>, string> = {
@@ -102,7 +125,17 @@ const IMAGES: Record<Exclude<GameEventId, RivalEventId>, string> = {
   R03: 'ev_r03_gyoshonin.jpg',
   M02: 'ev_m02_hirameki.jpg',
   M08: 'ev_m08_hatsushori.jpg',
-  T05: 'ev_t05_koshu.jpg'
+  T05: 'ev_t05_koshu.jpg',
+  S03: 'ev_s03_tsuyu.jpg',
+  S05: 'ev_s05_natsumatsuri.jpg',
+  S07: 'ev_s07_shukaku.jpg',
+  S08: 'ev_s08_hatsuyuki.jpg',
+  R02: 'ev_r02_kengaku.jpg',
+  R04: 'ev_r04_koshou.jpg',
+  R07: 'ev_r07_sashiire.jpg',
+  M05: 'ev_m05_dasso.jpg',
+  M06: 'ev_m06_tanjobi.jpg',
+  K01: 'ev_k01_kiroku.jpg'
 };
 
 const round2 = (v: number) => Math.round(v * 100) / 100;
@@ -354,6 +387,189 @@ function buildM08(key: string, m: MonsterEntity, kind: 'title' | 'win', tourname
       };
 }
 
+
+// ───────────────────────── 2026-12-20 追加のイベント ─────────────────────────
+
+function speciesLabel(masters: { species: { id: string; name: string }[] }, id: string): string {
+  return masters.species.find((x) => x.id === id)?.name ?? id;
+}
+
+/** 希少種の配合方法が分かる（3年目から3月・9月に1種類ずつ、rareRecipes.ts） */
+function buildK01(s: Snap, masters: GameMasters, key: string): GameEvent | null {
+  const def = nextRareRecipe(s.progress);
+  if (!def) return null;
+  const name = speciesLabel(masters, def.speciesId);
+  return {
+    key,
+    id: 'K01',
+    title: `古い配合の記録：${name}`,
+    image: IMAGES.K01,
+    emoji: '📜',
+    text: `牧場長が、引退した名ブリーダーの家から古い配合の記録を借りてきました。\n「オーナー、これを見てください！ 希少種『${name}』の生まれる血統が書いてあります」\n${rareRecipeText(def, (id) => speciesLabel(masters, id))}\n（交配の画面の「希少種の配合メモ」でいつでも見られます）`,
+    choices: [{ id: 'ok', label: 'メモしておく', disabled: null, primary: true }]
+  };
+}
+
+/** 梅雨の長雨（6月。6割の年。練習施設 Lv3 以上なら屋内で練習できるので起きない） */
+function rainWeek(s: Snap, year: number): number | null {
+  const h = hashSeed(s.meta.worldId, 'S03', year);
+  if (h % 10 >= 6) return null;
+  return 1 + ((h >>> 8) % 4);
+}
+function buildS03(_s: Snap, key: string): GameEvent {
+  return {
+    key,
+    id: 'S03',
+    title: '梅雨の長雨',
+    image: IMAGES.S03,
+    emoji: '☔',
+    text: `一週間、雨が降りつづいています。外の練習場は水びたしです。思いきって休むか、納屋の中でできる練習をするか決めましょう。`,
+    choices: [
+      { id: 'rest', label: `休みにする（疲労 ${RAIN_REST_FATIGUE}）`, disabled: null, primary: true },
+      { id: 'indoor', label: `屋内で練習（全能力 +${RAIN_INDOOR_GAIN}・疲労 +${RAIN_INDOOR_FATIGUE}）`, disabled: null }
+    ]
+  };
+}
+
+/** 夏祭りに出る子：現役のうち、疲れのいちばん少ない子 */
+function festivalStar(s: Snap): MonsterEntity | null {
+  const list = s.monsters.filter((m) => m.lifeStage === 1 && m.injuryDaysLeft === 0);
+  return list.sort((a, b) => a.fatigue - b.fatigue)[0] ?? null;
+}
+function buildS05(s: Snap, key: string): GameEvent | null {
+  const m = festivalStar(s);
+  if (!m) return null;
+  return {
+    key,
+    id: 'S05',
+    title: '夏祭りのステージ',
+    image: IMAGES.S05,
+    emoji: '🏮',
+    monsterId: m.monsterId,
+    text: `町の夏祭りから「ステージで技を見せてほしい」と頼まれました。${m.name} が出れば、出演料 ${FESTIVAL_PAY.toLocaleString()} MIL がもらえます（疲労 +${FESTIVAL_FATIGUE}）。`,
+    choices: [
+      { id: 'join', label: `出る（+${FESTIVAL_PAY.toLocaleString()} MIL）`, disabled: null, primary: true },
+      { id: 'skip', label: '今年は断る', disabled: null }
+    ]
+  };
+}
+
+function buildS07(_s: Snap, key: string): GameEvent {
+  return {
+    key,
+    id: 'S07',
+    title: '実りの秋・収穫祭',
+    image: IMAGES.S07,
+    emoji: '🍠',
+    text: `牧場の畑が実りの季節をむかえました。今日は収穫祭です。とれたての野菜と果物をみんなでお腹いっぱい食べました。`,
+    choices: [{ id: 'ok', label: `いただきます！（生命力・持久力 +${HARVEST_GAIN}）`, disabled: null, primary: true }]
+  };
+}
+
+/** 初雪の日（1〜2月のどこか1週） */
+function snowWeek(s: Snap, year: number): { month: 1 | 2; week: number } {
+  const h = hashSeed(s.meta.worldId, 'S08', year);
+  return { month: h % 2 === 0 ? 1 : 2, week: 2 + ((h >>> 8) % 3) };
+}
+function buildS08(s: Snap, key: string): GameEvent {
+  const juv = s.monsters.filter((m) => m.lifeStage === 0);
+  return {
+    key,
+    id: 'S08',
+    title: '初雪の日',
+    image: IMAGES.S08,
+    emoji: '⛄',
+    monsterId: juv[0]?.monsterId,
+    text: juv.length > 0
+      ? `朝起きると、牧場が一面の雪におおわれていました。幼年の子たちは大はしゃぎで雪の上を走りまわっています。（幼年の疲労 ${SNOW_JUV_FATIGUE}・素早さ +1）`
+      : `朝起きると、牧場が一面の雪におおわれていました。みんなで雪だるまを作って、ひと休み。（疲労 ${GIFT_FATIGUE}）`,
+    choices: [{ id: 'ok', label: '雪遊びをする', disabled: null, primary: true }]
+  };
+}
+
+function buildR02(_s: Snap, key: string): GameEvent {
+  return {
+    key,
+    id: 'R02',
+    title: '見学ツアー',
+    image: IMAGES.R02,
+    emoji: '🚌',
+    text: `近くの小学校の子どもたちが、牧場の見学にやってきました。モンスターたちも少し照れくさそうです。見学料として ${TOUR_PAY.toLocaleString()} MIL をいただきました。`,
+    choices: [{ id: 'ok', label: 'また来てね！', disabled: null, primary: true }]
+  };
+}
+
+function buildR04(s: Snap, key: string): GameEvent {
+  return {
+    key,
+    id: 'R04',
+    title: '設備の故障',
+    image: IMAGES.R04,
+    emoji: '🔧',
+    text: `練習場の器具がこわれてしまいました。すぐに直すには ${BREAKDOWN_COST.toLocaleString()} MIL かかります。直さずにがまんすると、練習がしにくくてみんな疲れがたまります（疲労 +${BREAKDOWN_FATIGUE}）。`,
+    choices: [
+      { id: 'pay', label: `すぐ直す（${BREAKDOWN_COST.toLocaleString()} MIL）`, disabled: s.meta.playerMil < BREAKDOWN_COST ? 'お金が足りません' : null, primary: true },
+      { id: 'endure', label: 'しばらくがまんする', disabled: null }
+    ]
+  };
+}
+
+function buildR07(_s: Snap, key: string): GameEvent {
+  return {
+    key,
+    id: 'R07',
+    title: 'ご近所の差し入れ',
+    image: IMAGES.R07,
+    emoji: '🧺',
+    text: `近所のおばあさんが「いつも元気をもらってるからね」と、かごいっぱいの果物を届けてくれました。みんなでおいしくいただきました。（疲労 ${GIFT_FATIGUE}）`,
+    choices: [{ id: 'ok', label: 'ありがとうございます！', disabled: null, primary: true }]
+  };
+}
+
+/** 脱走騒ぎの子（幼年。週で決まる） */
+function escapee(s: Snap): MonsterEntity | null {
+  const juv = s.monsters.filter((m) => m.lifeStage === 0);
+  if (juv.length === 0) return null;
+  return juv[hashSeed(s.meta.worldId, 'M05', absWeekOf(s.meta.currentDay)) % juv.length]!;
+}
+function buildM05(s: Snap, key: string): GameEvent | null {
+  const m = escapee(s);
+  if (!m) return null;
+  return {
+    key,
+    id: 'M05',
+    title: '脱走騒ぎ',
+    image: IMAGES.M05,
+    emoji: '🏃',
+    monsterId: m.monsterId,
+    text: `大変！ ${m.name} が柵のすき間から抜け出して、裏の森まで走っていってしまいました。スタッフ総出で探しまわり、夕方やっと見つかりました。たっぷり走りまわったようです。（素早さ +${ESCAPE_SPD}・疲労 +${ESCAPE_FATIGUE}）`,
+    choices: [{ id: 'ok', label: 'もう、心配したよ！', disabled: null, primary: true }]
+  };
+}
+
+/** 今週がお誕生日の子（生まれた日から何年かたった同じ週。1週に1体まで） */
+function birthdayMonster(s: Snap): MonsterEntity | null {
+  const w = absWeekOf(s.meta.currentDay);
+  const yearWeeks = 50;
+  if (log(s).some((e) => e.k.startsWith('M06:') && e.w === w)) return null;
+  return (
+    s.monsters.find((m) => m.lifeStage !== 2 && w > absWeekOf(m.birthDay) && (w - absWeekOf(m.birthDay)) % yearWeeks === 0 && !isDone(s, `M06:${m.monsterId}:${w}`)) ?? null
+  );
+}
+function buildM06(m: MonsterEntity, s: Snap, key: string): GameEvent {
+  const years = Math.round((absWeekOf(s.meta.currentDay) - absWeekOf(m.birthDay)) / 50);
+  return {
+    key,
+    id: 'M06',
+    title: 'お誕生日',
+    image: IMAGES.M06,
+    emoji: '🎂',
+    monsterId: m.monsterId,
+    text: `今週は ${m.name} の${years > 0 ? `${years}回目の` : ''}お誕生日です！ スタッフがケーキを用意してくれました。（${m.name} の疲労 ${BIRTHDAY_FATIGUE}）`,
+    choices: [{ id: 'ok', label: 'おめでとう！', disabled: null, primary: true }]
+  };
+}
+
 function fixedEvent(s: Snap, masters: EventMasters): GameEvent | null {
   const c = dayToCalendarDate(s.meta.currentDay);
   const y = c.year;
@@ -366,12 +582,23 @@ function fixedEvent(s: Snap, masters: EventMasters): GameEvent | null {
   const rival = rivalFixedEvent(s, masters);
   if (rival) return rival;
   if (c.month === 2 && c.weekInMonth >= 2 && !isDone(s, `T05:${y}`) && nonBreeding(s).length > 0) return buildT05(s, `T05:${y}`);
+  // 希少種の配合方法（3年目から3月・9月に1種類ずつ、2026-12-20）
+  if (rareRecipeEventDue(s.progress, y, c.month) && !log(s).some((e) => e.k.startsWith('K01:') && e.w === absWeekOf(s.meta.currentDay))) {
+    const k = buildK01(s, masters, `K01:${nextRareRecipe(s.progress)?.speciesId}`);
+    if (k) return k;
+  }
+  const snow = snowWeek(s, y);
+  if (c.month === snow.month && c.weekInMonth >= snow.week && !isDone(s, `S08:${y}`) && nonBreeding(s).length > 0) return buildS08(s, `S08:${y}`);
   if (c.month === 4 && !isDone(s, `S02:${y}`)) return buildS02(s, `S02:${y}`);
   if (((c.month === 7 && c.weekInMonth >= 4) || (c.month === 8 && c.weekInMonth <= 2)) && !isDone(s, `S04:${y}`) && s.monsters.some((m) => m.lifeStage === 1)) {
     return buildS04(s, `S04:${y}`);
   }
+  const rw = rainWeek(s, y);
+  if (c.month === 6 && rw !== null && c.weekInMonth >= rw && s.facilities.trainingLv < 3 && !isDone(s, `S03:${y}`) && nonBreeding(s).length > 0) return buildS03(s, `S03:${y}`);
+  if (c.month === 8 && c.weekInMonth >= 2 && !isDone(s, `S05:${y}`) && festivalStar(s)) return buildS05(s, `S05:${y}`)!;
   const tw = typhoonWeek(s, y);
   if (c.month === 9 && tw !== null && c.weekInMonth >= tw && !isDone(s, `S06:${y}`)) return buildS06(s, `S06:${y}`);
+  if (c.month === 10 && c.weekInMonth >= 2 && !isDone(s, `S07:${y}`) && nonBreeding(s).length > 0) return buildS07(s, `S07:${y}`);
   if (c.month === 12 && c.weekInMonth === 5 && !isDone(s, `S09:${y}`)) return buildS09(s, masters, `S09:${y}`);
   return null;
 }
@@ -400,8 +627,10 @@ export function awardInfo(s: Snap, masters: GameMasters): { text: string; total:
 
 // ───────────────────────── 条件イベント ─────────────────────────
 
-/** 今週（直近7日）に初勝利・初優勝した自牧場の子 */
+/** 今週（直近7日）に初勝利・初優勝した自牧場の子。お誕生日の子（2026-12-20） */
 function milestoneEvent(s: Snap): GameEvent | null {
+  const bd = birthdayMonster(s);
+  if (bd) return buildM06(bd, s, `M06:${bd.monsterId}:${absWeekOf(s.meta.currentDay)}`);
   const today = s.meta.currentDay;
   const logs = s.progress.tournamentLog;
   for (const m of s.monsters) {
@@ -423,7 +652,7 @@ function milestoneEvent(s: Snap): GameEvent | null {
 // ───────────────────────── ランダムイベント ─────────────────────────
 
 interface RandomCandidate {
-  id: 'R01' | 'R03' | 'M02';
+  id: 'R01' | 'R02' | 'R03' | 'R04' | 'R07' | 'M02' | 'M05';
   weight: number;
 }
 
@@ -455,6 +684,10 @@ function randomCandidates(s: Snap): RandomCandidate[] {
   const peddlerThisYear = log(s).filter((e) => e.k.startsWith('R03:') && dayToCalendarDate(e.w * 7).year === y).length;
   if (peddlerThisYear < 3) out.push({ id: 'R03', weight: 3 });
   if (inspirationTarget(s)) out.push({ id: 'M02', weight: 4 });
+  // 2026-12-20 追加
+  out.push({ id: 'R02', weight: 2 });
+  if (nonBreeding(s).length > 0) out.push({ id: 'R04', weight: 2 }, { id: 'R07', weight: 3 });
+  if (escapee(s)) out.push({ id: 'M05', weight: 2 });
   return out;
 }
 
@@ -507,6 +740,10 @@ function randomEvent(s: Snap): GameEvent | null {
   const key = `${pick.id}:${w}`;
   if (pick.id === 'R01') return buildR01(s, key);
   if (pick.id === 'R03') return buildR03(s, key);
+  if (pick.id === 'R02') return buildR02(s, key);
+  if (pick.id === 'R04') return buildR04(s, key);
+  if (pick.id === 'R07') return buildR07(s, key);
+  if (pick.id === 'M05') return buildM05(s, key);
   return buildM02(s, key);
 }
 
@@ -525,6 +762,16 @@ export const GAME_EVENT_LIST: { id: GameEventId; name: string }[] = [
   { id: 'R03', name: '行商人のキャラバン' },
   { id: 'M02', name: 'ひらめき' },
   { id: 'M08', name: 'はじめての優勝' },
+  { id: 'K01', name: '古い配合の記録（希少種）' },
+  { id: 'S03', name: '梅雨の長雨' },
+  { id: 'S05', name: '夏祭りのステージ' },
+  { id: 'S07', name: '実りの秋・収穫祭' },
+  { id: 'S08', name: '初雪の日' },
+  { id: 'R02', name: '見学ツアー' },
+  { id: 'R04', name: '設備の故障' },
+  { id: 'R07', name: 'ご近所の差し入れ' },
+  { id: 'M05', name: '脱走騒ぎ' },
+  { id: 'M06', name: 'お誕生日' },
   { id: 'T12', name: 'ライバルの予告' },
   { id: 'T01', name: 'ライバル宣言（代表を選ぶ・本当に始まる）' },
   { id: 'T13', name: 'ライバル：大会前のひとこと' },
@@ -552,6 +799,16 @@ export function debugGameEvent(s: Snap, masters: EventMasters, id: GameEventId):
     case 'R03': return buildR03(s, key);
     case 'M02': return buildM02(s, key);
     case 'M08': return lead ? buildM08(key, lead, 'title', 'デバッグ杯') : 'モンスターがいません';
+    case 'K01': return buildK01(s, masters, key) ?? '希少種の配合方法はすべて分かっています';
+    case 'S03': return buildS03(s, key);
+    case 'S05': return buildS05(s, key) ?? '出られる現役がいません';
+    case 'S07': return buildS07(s, key);
+    case 'S08': return buildS08(s, key);
+    case 'R02': return buildR02(s, key);
+    case 'R04': return buildR04(s, key);
+    case 'R07': return buildR07(s, key);
+    case 'M05': return buildM05(s, key) ?? '幼年がいません';
+    case 'M06': return lead ? buildM06(lead, s, key) : 'モンスターがいません';
     default: return debugRivalEvent(s, masters, id, key);
   }
 }
@@ -562,6 +819,10 @@ export function debugEventBlocker(s: Snap, id: GameEventId): string | null {
   if (id === 'T05' && nonBreeding(s).length === 0) return '現役か幼年がいません';
   if (id === 'S04' && !s.monsters.some((m) => m.lifeStage === 1)) return '現役がいません';
   if (id === 'M08' && nonBreeding(s).length === 0) return 'モンスターがいません';
+  if (id === 'M06' && nonBreeding(s).length === 0) return 'モンスターがいません';
+  if (id === 'S05' && !festivalStar(s)) return '出られる現役がいません';
+  if (id === 'M05' && !escapee(s)) return '幼年がいません';
+  if (id === 'K01' && !nextRareRecipe(s.progress)) return '希少種の配合方法はすべて分かっています';
   if ((id === 'T01' || id === 'T13' || id === 'T14' || id === 'T15' || id === 'T09') && !s.monsters.some((m) => m.lifeStage === 1)) return '現役がいません';
   return null;
 }
@@ -715,6 +976,89 @@ export function resolveGameEvent(s: Snap, masters: EventMasters, ev: GameEvent, 
       n = { ...n, progress: { ...n.progress, goodsSeq: seq, goods: [...n.progress.goods, { uid: `g${seq}`, goodsId: def.id, durability: GOODS_DURABILITY, equippedTo: null }] } };
       n = money(n, -price, `行商人：${def.name}`);
       message = `${def.name} を買いました（育成・詳細画面で装備できます）`;
+      break;
+    }
+    case 'K01': {
+      const def = isDebug ? nextRareRecipe(s.progress) : RARE_RECIPES.find((r) => `K01:${r.speciesId}` === ev.key);
+      if (!def) return { ok: false, error: '配合の記録が見つかりません' };
+      n = { ...n, progress: learnRareRecipe(n.progress, def.speciesId) };
+      message = `希少種「${speciesLabel(masters, def.speciesId)}」の配合方法が分かりました（交配の画面の「希少種の配合メモ」）`;
+      break;
+    }
+    case 'S03': {
+      if (choiceId === 'indoor') {
+        n = { ...n, monsters: n.monsters.map((m) => (m.lifeStage === 2 ? m : { ...m, currentStats: m.currentStats.map((_, k) => capStat(m, k, RAIN_INDOOR_GAIN)) as StatTuple8 })) };
+        n = shiftFatigue(n, RAIN_INDOOR_FATIGUE);
+        message = `納屋の中で練習しました（全能力 +${RAIN_INDOOR_GAIN}・疲労 +${RAIN_INDOOR_FATIGUE}）`;
+      } else {
+        n = shiftFatigue(n, RAIN_REST_FATIGUE);
+        message = `雨の音を聞きながら、みんなでゆっくり休みました（疲労 ${RAIN_REST_FATIGUE}）`;
+      }
+      break;
+    }
+    case 'S05': {
+      if (choiceId === 'skip') {
+        message = '今年の夏祭りは見に行くだけにしました';
+        break;
+      }
+      const m = n.monsters.find((x) => x.monsterId === ev.monsterId);
+      if (!m) return { ok: false, error: '出る子がいません' };
+      n = shiftFatigue(n, FESTIVAL_FATIGUE, (x) => x.monsterId === m.monsterId);
+      n = money(n, FESTIVAL_PAY, `夏祭りの出演料：${m.name}`);
+      message = `${m.name} のステージは大盛り上がり！ 出演料 ${FESTIVAL_PAY.toLocaleString()} MIL をもらいました`;
+      break;
+    }
+    case 'S07': {
+      n = { ...n, monsters: n.monsters.map((m) => (m.lifeStage === 2 ? m : { ...m, currentStats: m.currentStats.map((v, k) => (k === 0 || k === 7 ? capStat(m, k, HARVEST_GAIN) : v)) as StatTuple8 })) };
+      message = `みんなお腹いっぱい！ 生命力と持久力が ${HARVEST_GAIN} 伸びました（潜在の値まで）`;
+      break;
+    }
+    case 'S08': {
+      const juv = n.monsters.some((m) => m.lifeStage === 0);
+      if (juv) {
+        n = shiftFatigue(n, SNOW_JUV_FATIGUE, (m) => m.lifeStage === 0);
+        n = { ...n, monsters: n.monsters.map((m) => (m.lifeStage === 0 ? { ...m, currentStats: m.currentStats.map((v, k) => (k === 5 ? capStat(m, k, 1) : v)) as StatTuple8 } : m)) };
+        message = '雪の上を走りまわって、幼年の子たちはすっかり元気に（疲労 -20・素早さ +1）';
+      } else {
+        n = shiftFatigue(n, GIFT_FATIGUE);
+        message = `雪だるまが3つできました（疲労 ${GIFT_FATIGUE}）`;
+      }
+      break;
+    }
+    case 'R02': {
+      n = money(n, TOUR_PAY, '見学ツアーの見学料');
+      message = `見学料 ${TOUR_PAY.toLocaleString()} MIL をいただきました`;
+      break;
+    }
+    case 'R04': {
+      if (choiceId === 'pay') {
+        if (n.meta.playerMil < BREAKDOWN_COST) return { ok: false, error: 'お金が足りません' };
+        n = money(n, -BREAKDOWN_COST, '練習器具の修理');
+        message = `器具を直しました（-${BREAKDOWN_COST.toLocaleString()} MIL）`;
+      } else {
+        n = shiftFatigue(n, BREAKDOWN_FATIGUE);
+        message = `しばらくがまんして練習しました（疲労 +${BREAKDOWN_FATIGUE}）`;
+      }
+      break;
+    }
+    case 'R07': {
+      n = shiftFatigue(n, GIFT_FATIGUE);
+      message = `果物で元気になりました（疲労 ${GIFT_FATIGUE}）`;
+      break;
+    }
+    case 'M05': {
+      const m = n.monsters.find((x) => x.monsterId === ev.monsterId);
+      if (!m) return { ok: false, error: 'その子が見つかりません' };
+      n = { ...n, monsters: n.monsters.map((x) => (x.monsterId === m.monsterId ? { ...x, currentStats: x.currentStats.map((v, k) => (k === 5 ? capStat(x, k, ESCAPE_SPD) : v)) as StatTuple8 } : x)) };
+      n = shiftFatigue(n, ESCAPE_FATIGUE, (x) => x.monsterId === m.monsterId);
+      message = `${m.name} の素早さが ${ESCAPE_SPD} 伸びました（疲労 +${ESCAPE_FATIGUE}）`;
+      break;
+    }
+    case 'M06': {
+      const m = n.monsters.find((x) => x.monsterId === ev.monsterId);
+      if (!m) return { ok: false, error: 'その子が見つかりません' };
+      n = shiftFatigue(n, BIRTHDAY_FATIGUE, (x) => x.monsterId === m.monsterId);
+      message = `${m.name} はケーキをぺろりと食べました（疲労 ${BIRTHDAY_FATIGUE}）`;
       break;
     }
     case 'M02': {

@@ -4,9 +4,9 @@ import { CONSTITUTION_LABEL } from '../../app/photoBirth.ts';
 import { birthDateLabel } from '../../core/game/breedingCycle.ts';
 import type { Snap } from '../../core/game/dayProcessor.ts';
 import { planOf } from '../../core/game/dayProcessor.ts';
+import { statSum } from '../../core/game/monsterView.ts';
+import { planLabel } from '../../core/game/weekPlan.ts';
 import { cutenessOf, emptyCareer, popularity } from '../../core/game/economy.ts';
-import { INTENSITY_LABEL, TRAINING_MENU_NAMES } from '../../core/game/rules.ts';
-import { skillById } from '../../core/game/skills.ts';
 import type { MonsterEntity } from '../../core/types/monster.ts';
 import { Bar, GameFrame, GoodsTag, Portrait, STAGE_LABEL, ageText, attrName, equippedGoodsId, sexMark, speciesName } from '../components/GameUi.tsx';
 import { MonsterSkills } from '../components/MonsterSkills.tsx';
@@ -32,9 +32,7 @@ const SORTS: [SortKey, string][] = [
   ['name', '名前']
 ];
 
-function total(m: MonsterEntity): number {
-  return Math.floor(m.currentStats.reduce((a, b) => a + b, 0));
-}
+const total = (m: MonsterEntity) => statSum(m.currentStats);
 
 export function MonstersScreen(props: { snapshot: Snap; masters: AppMasters; onBack: () => void; onOpenDetail: (monsterId: string) => void }) {
   const { snapshot: s, masters } = props;
@@ -67,14 +65,8 @@ export function MonstersScreen(props: { snapshot: Snap; masters: AppMasters; onB
     if (m.lifeStage === 2) return '繁殖牧場でのんびり';
     if (m.injuryDaysLeft > 0) return `治療中（あと${m.injuryDaysLeft}日）`;
     const p = planOf(s.progress, m.monsterId);
-    if (p.kind === 'train') return `${TRAINING_MENU_NAMES[p.stat ?? 0]}（${INTENSITY_LABEL[p.intensity ?? 1]}）`;
-    if (p.kind === 'rest') return '休養';
-    if (p.kind === 'skill') {
-      const sp = s.progress.skillProgress[m.monsterId];
-      return `技習得「${skillById(p.skillId ?? 0)?.name ?? ''}」${sp && sp.skillId === p.skillId ? `（${sp.days}日目まで済）` : ''}`;
-    }
-    if (p.kind === 'media') return 'メディア出演';
-    return 'おまかせ';
+    const sp = s.progress.skillProgress[m.monsterId];
+    return p.kind === 'skill' && sp && sp.skillId === p.skillId ? `${planLabel(p)}（${sp.days}日目まで済）` : planLabel(p);
   };
 
   return (
@@ -107,7 +99,7 @@ export function MonstersScreen(props: { snapshot: Snap; masters: AppMasters; onB
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0 }}>
                   <div class="ml-name">
-                    <span class={`g-stage-badge is-${m.lifeStage}`} style={{ fontSize: '20px' }}>
+                    <span class={`g-stage-badge is-${m.lifeStage}`} style={{ fontSize: '24px' }}>
                       {STAGE_LABEL[m.lifeStage]}
                     </span>
                     {m.name} {sexMark(m.sex)}

@@ -9,27 +9,27 @@
 .opening-top {
   position: absolute;
   top: 18px;
-  left: 24px;
-  right: 24px;
+  left: 16px;
+  right: 16px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 .opening-sections {
   display: flex;
-  gap: 6px;
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
   flex: 1;
 }
 .opening-sections li {
-  padding: 6px 14px;
+  padding: 6px 9px;
   border-radius: 999px;
   background: rgba(8, 14, 30, 0.7);
   border: 2px solid rgba(255, 255, 255, 0.35);
   color: rgba(255, 255, 255, 0.7);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -44,20 +44,20 @@
 }
 .opening-count {
   color: #ffffff;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 800;
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
 }
 .opening-btn {
   pointer-events: auto;
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 12px;
   border-radius: 10px;
   border: 2px solid #ffffff;
   background: rgba(8, 14, 30, 0.8);
   color: #ffffff;
   font-family: inherit;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -80,13 +80,13 @@
   animation: opening-pop 0.5s ease-out;
 }
 .opening-title small {
-  font-size: 30px;
+  font-size: 34px;
   letter-spacing: 0.3em;
   color: #ffd426;
 }
 .opening-hello {
   color: #ffd426;
-  font-size: 34px;
+  font-size: 40px;
 }
 .opening-board {
   pointer-events: auto;
@@ -105,7 +105,7 @@
 }
 .opening-board h2 {
   margin: 0 0 10px;
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 900;
   color: #b45309;
 }
@@ -128,13 +128,13 @@
 .opening-row dt {
   flex: none;
   width: 150px;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 900;
   color: #1d4ed8;
 }
 .opening-row dd {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1.4;
 }

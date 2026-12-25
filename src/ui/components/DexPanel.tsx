@@ -11,6 +11,7 @@ import {
   dexPhotoRareRate,
   dexTitles,
   dexTotal,
+  isHiddenRare,
   nextDexMilestone,
   type DexEntry
 } from '../../core/game/dex.ts';
@@ -37,15 +38,6 @@ function dateText(day: number): string {
 }
 
 const VIA_LABEL: Record<DexEntry['via'], string> = { photo: '写真から誕生', breed: '交配で誕生', gift: '譲ってもらった・買った', unknown: '記録なし' };
-
-/**
- * 希少種は、その種族を一度でも仲間にする（誕生・迎える）までは名前も姿も「？？？」にする（2026-12-18 ユーザー指示）。
- * 大会で見かけただけでは明かさない。
- */
-export function isHiddenRare(masters: AppMasters, dex: { owned: Record<string, unknown> }, speciesId: string): boolean {
-  const sp = masters.species.find((x) => x.id === speciesId);
-  return !!sp?.isRare && !DEX_ATTR_IDS.some((a) => dex.owned[dexKey(speciesId, a)]);
-}
 
 function hintFor(masters: AppMasters, speciesId: string, attrId: number, hidden = false): string {
   const sp = masters.species.find((x) => x.id === speciesId);
@@ -141,7 +133,7 @@ export function DexPanel(props: { snapshot: Snap; masters: AppMasters; onOpenDet
   });
 
   const picked = pick ? { ...pick, key: dexKey(pick.sp, pick.attr) } : null;
-  const pickedHidden = picked ? isHiddenRare(masters, dex, picked.sp) : false;
+  const pickedHidden = picked ? isHiddenRare(masters.species, dex, picked.sp) : false;
   const pickedEntry = picked ? dex.owned[picked.key] : undefined;
   const pickedSeen = picked && !pickedHidden ? dex.seen[picked.key] : undefined;
 
@@ -204,7 +196,7 @@ export function DexPanel(props: { snapshot: Snap; masters: AppMasters; onOpenDet
             </thead>
             <tbody>
               {rows.map((sp) => {
-                const hidden = isHiddenRare(masters, dex, sp.id);
+                const hidden = isHiddenRare(masters.species, dex, sp.id);
                 return (
                 <tr key={sp.id} class={completed.has(sp.id) ? 'is-complete' : ''}>
                   <th class="dex-sp">

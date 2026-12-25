@@ -6,13 +6,14 @@ import {
   currentEventTutorial,
   currentTutorialStep,
   eventTutorialText,
+  tutorialBoard,
   tutorialText,
   type TutorialScreen
 } from '../../core/game/tutorial.ts';
 import { StaffPortrait } from './StaffPortrait.tsx';
 import '../styles/tutorial.css';
 
-const CHAPTERS = ['育成', '大会', '1週進める', '種付け', '写真誕生'] as const;
+const CHAPTERS = ['育成', '大会', 'グッズ', '1週進める', '種付け', '写真誕生'] as const;
 
 /** 画面に出す案内（基本のチュートリアル・大会の初回案内の共通の形） */
 interface GuideView {
@@ -31,6 +32,8 @@ interface GuideView {
   /** 基本のチュートリアルの章（大会の初回案内には無い） */
   chapter: number | null;
   badge: string;
+  /** せりふの下に出す説明の板（能力の見かたなど） */
+  board: ReturnType<typeof tutorialBoard>;
 }
 
 function guideOf(s: Snap): GuideView | null {
@@ -49,7 +52,8 @@ function guideOf(s: Snap): GuideView | null {
       no,
       total: TUTORIAL_STEPS.length,
       chapter: step.chapter,
-      badge: 'チュートリアル'
+      badge: 'チュートリアル',
+      board: tutorialBoard(step.id)
     };
   }
   const ev = currentEventTutorial(s.progress.tutorial);
@@ -68,7 +72,8 @@ function guideOf(s: Snap): GuideView | null {
     no: ev.index + 1,
     total,
     chapter: null,
-    badge: '大会の案内'
+    badge: '大会の案内',
+    board: null
   };
 }
 
@@ -136,6 +141,19 @@ export function TutorialGuide(props: { snapshot: Snap; screen: string; onNext: (
             </span>
           ))}
         </p>
+        {g.board && (
+          <table class="tut-board" aria-label={g.board.title}>
+            <caption>{g.board.title}</caption>
+            <tbody>
+              {/* 2列に並べる（窓の高さに収める） */}
+              {Array.from({ length: Math.ceil(g.board.rows.length / 2) }, (_, i) => g.board!.rows.slice(i * 2, i * 2 + 2)).map((pair) => (
+                <tr key={pair[0]![0]}>
+                  {pair.map(([k, v]) => [<th key={`${k}-h`}>{k}</th>, <td key={`${k}-d`}>{v}</td>])}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
         <div class="tut-actions">
           {!g.last && (
             <button type="button" class="tut-btn is-quiet" onClick={props.onSkip}>

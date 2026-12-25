@@ -1,24 +1,18 @@
 import { useState } from 'preact/hooks';
 import { activeDirector, activeTrainer, type Snap } from '../../core/game/dayProcessor.ts';
 import { emptyCareer, facilityUpgradeCost, hireStaff, salePrice, sponsorDef, upgradeFacility } from '../../core/game/economy.ts';
+import { acceptMediaOffer, declineMediaOffer, facilityEffect, isMediaAccepted, recentBalance } from '../../core/game/management.ts';
+import { allDistrictIds } from '../../core/game/regions.ts';
 import { sellMonster } from '../../core/game/roster.ts';
 import {
-  BREEDING_SLOTS,
   FACILITY_NAMES,
   MEDIA_OFFERS,
-  MEDICAL_FAC_MULT,
-  MEDICAL_UPKEEP,
-  NURSERY_FAC_MULT,
-  activeCapacity,
   RANK_LABEL,
-  REST_FAC_MULT,
   scoreToRank,
   SPONSORS,
   STAT_NAMES,
-  TRAINING_FAC_MULT,
   type FacilityKey
 } from '../../core/game/rules.ts';
-import { DAYS_PER_MONTH } from '../../core/game/rules.ts';
 import type { WorldSnapshot } from '../../core/types/world.ts';
 import { GameFrame, Modal, Tabs, fmtMil, STAGE_LABEL } from '../components/GameUi.tsx';
 import type { AppMasters } from '../masterLoader.ts';
@@ -33,22 +27,6 @@ const FAC_KEYS: FacilityKey[] = ['trainingLv', 'nurseryLv', 'restLv', 'medicalLv
 /** 経営の施設キー → ホーム（S03）の施設画像のキー */
 const FAC_IMAGE_KEY: Record<FacilityKey, S03FacilityKey> = { trainingLv: 'training', nurseryLv: 'ranch', restLv: 'rest', medicalLv: 'medical', breedingSlotLv: 'breeding' };
 
-function facilityEffect(key: FacilityKey, lv: number): string {
-  const i = lv - 1;
-  switch (key) {
-    case 'trainingLv':
-      return `現役の練習効率 ×${TRAINING_FAC_MULT[i]}`;
-    case 'nurseryLv':
-      return `現役の枠 ${activeCapacity(lv)}体・幼年の育成効率 ×${NURSERY_FAC_MULT[i]}`;
-    case 'restLv':
-      return `休養の回復 ×${REST_FAC_MULT[i]}`;
-    case 'medicalLv':
-      return `治療日数 ×${MEDICAL_FAC_MULT[i]}・維持費 月${MEDICAL_UPKEEP[i]} MIL`;
-    case 'breedingSlotLv':
-      return `繁殖牧場の枠 ${BREEDING_SLOTS[i]}体`;
-  }
-}
-
 export function ManagementScreen(props: { snapshot: Snap; masters: AppMasters; onBack: () => void; onUpdate: (next: Snap, message: string) => Promise<void> }) {
   const { snapshot: s, masters } = props;
   const today = s.meta.currentDay;
@@ -59,7 +37,7 @@ export function ManagementScreen(props: { snapshot: Snap; masters: AppMasters; o
   const [levelUp, setLevelUp] = useState<{ key: FacilityKey; from: number; to: number } | null>(null);
   const trainer = activeTrainer(s.staff);
   const director = activeDirector(s.staff);
-  const districtIds = masters.regions.regions.flatMap((r) => r.districts.map((d) => d.id));
+  const districtIds = allDistrictIds(masters.regions);
 
   const apply = async (r: { ok: true; value: { snapshot: WorldSnapshot; progress: Snap['progress'] } } | { ok: false; error: string }, okMsg: string) => {
     if (!r.ok) {
@@ -70,9 +48,7 @@ export function ManagementScreen(props: { snapshot: Snap; masters: AppMasters; o
     return true;
   };
 
-  const last30 = s.progress.ledger.filter((l) => today - l.day < DAYS_PER_MONTH);
-  const income = last30.filter((l) => l.amount > 0).reduce((a, l) => a + l.amount, 0);
-  const expense = last30.filter((l) => l.amount < 0).reduce((a, l) => a + l.amount, 0);
+  const { income, expense, net } = recentBalance(s.progress.ledger, today);
 
   const sellTarget = s.monsters.find((m) => m.monsterId === sellId) ?? null;
 
@@ -177,8 +153,8 @@ export function ManagementScreen(props: { snapshot: Snap; masters: AppMasters; o
 
           {tab === 'money' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <div style={{ fontSize: '20px' }}>
-                直近1か月：収入 <span class="g-good">{fmtMil(income)}</span>　支出 <span class="g-warn">{fmtMil(-expense)}</span>　差し引き {fmtMil(income + expense)}
+              <div style={{ fontSize: '24px' }}>
+                直近1か月：収入 <span class="g-good">{fmtMil(income)}</span>　支出 <span class="g-warn">{fmtMil(-expense)}</span>　差し引き {fmtMil(net)}
               </div>
               <div class="g-muted">毎月はじめに給与・医療施設の維持費を払い、スポンサー収入が入ります。</div>
               <table class="g-table">
@@ -232,7 +208,7 @@ export function ManagementScreen(props: { snapshot: Snap; masters: AppMasters; o
               {s.progress.mediaOffers.map((o) => {
                 const def = MEDIA_OFFERS.find((d) => d.id === o.mediaId)!;
                 const m = s.monsters.find((x) => x.monsterId === o.monsterId);
-                const accepted = s.progress.plans[o.monsterId]?.kind === 'media' && s.progress.plans[o.monsterId]?.mediaId === o.id;
+                const accepted = isMediaAccepted(s, o);
                 return (
                   <div key={o.id} class="g-card" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                     <span>
@@ -242,11 +218,11 @@ export function ManagementScreen(props: { snapshot: Snap; masters: AppMasters; o
                       {accepted ? (
                         <span class="g-good">受けました（次の行動で出演）</span>
                       ) : (
-                        <button type="button" class="g-btn is-primary" onClick={() => void props.onUpdate({ ...s, progress: { ...s.progress, plans: { ...s.progress.plans, [o.monsterId]: { kind: 'media', mediaId: o.id } } } }, `${def.name}を受けました`)}>
+                        <button type="button" class="g-btn is-primary" onClick={() => void props.onUpdate(acceptMediaOffer(s, o), `${def.name}を受けました`)}>
                           受ける
                         </button>
                       )}
-                      <button type="button" class="g-btn" onClick={() => void props.onUpdate({ ...s, progress: { ...s.progress, mediaOffers: s.progress.mediaOffers.filter((x) => x.id !== o.id) } }, '依頼を断りました')}>
+                      <button type="button" class="g-btn" onClick={() => void props.onUpdate(declineMediaOffer(s, o.id), '依頼を断りました')}>
                         断る
                       </button>
                     </span>

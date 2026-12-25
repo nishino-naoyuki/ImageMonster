@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'preact/hooks';
-import { cpuTrainerPortraitPath, summarizeCpuTrainers, type CpuTrainerSummary } from '../../core/game/cpuTrainers.ts';
+import { cpuTrainerPortraitPath, type CpuTrainerSummary } from '../../core/game/cpuTrainers.ts';
 import type { Snap } from '../../core/game/dayProcessor.ts';
 import { cpuGoodsId } from '../../core/game/goods.ts';
-import { competitionStartDay, DAYS_PER_WEEK, RANK_LABEL } from '../../core/game/rules.ts';
+import { competitionStartDay, RANK_LABEL } from '../../core/game/rules.ts';
 import { rollingStats, weekInfo } from '../../core/game/tournament.ts';
 import { districtName } from '../../core/game/tournamentDay.ts';
 import type { CpuMonster } from '../../core/game/state.ts';
@@ -10,8 +10,10 @@ import type { AppMasters } from '../masterLoader.ts';
 import { GoodsTag, Modal, Portrait, ageText, cpuAppearance, fmtMil, sexMark, speciesName } from './GameUi.tsx';
 import { ATTR_COLOR, RadarChart } from './RadarChart.tsx';
 import { StaffPortrait } from './StaffPortrait.tsx';
+import { CpuMonsterTabs } from './CpuMonsterTabs.tsx';
 import { StatsAndSkills } from './StatsAndSkills.tsx';
-import { RIVALS, rivalById, rivalState, rivalTrainer, rivalTrainerKey } from '../../core/game/rival.ts';
+import { statSum, weeksUntilCompetition } from '../../core/game/monsterView.ts';
+import { trainersWithRivals } from '../../core/game/worldStats.ts';
 
 /**
  * 記録室「トレーナー」タブ（DEC-20261213-17）：全国の CPU トレーナーの一覧。
@@ -28,10 +30,6 @@ const SORTS: [SortKey, string][] = [
 ];
 const PAGE = 40;
 
-function total(c: CpuMonster): number {
-  return Math.floor(c.cur.reduce((a, b) => a + b, 0));
-}
-
 export function CpuTrainerList(props: { snapshot: Snap; masters: AppMasters }) {
   const { snapshot: s, masters } = props;
   const today = s.meta.currentDay;
@@ -45,27 +43,7 @@ export function CpuTrainerList(props: { snapshot: Snap; masters: AppMasters }) {
   const [trainerId, setTrainerId] = useState<string | null>(null);
   const [monsterId, setMonsterId] = useState<string | null>(null);
 
-  // ライバル（docs/design/27）：登場したライバルは、選ばれた全国のトレーナーの名前・牧場名をライバルの名前に置きかえ、エースをその人の担当にする
-  const rivalNames = useMemo(() => {
-    const st = rivalState(s.progress);
-    const m = new Map<string, { name: string; ranchName: string }>();
-    for (const d of RIVALS) {
-      if (st.appeared[d.id] === undefined || d.trainerTier === null) continue;
-      const tr = rivalTrainer(d, s, masters.regions);
-      if (tr.trainerId) m.set(tr.trainerId, { name: d.name, ranchName: d.ranchName });
-    }
-    return m;
-  }, [s.progress.rival, s.playerCenter.areaId, s.meta.worldId, masters.regions]);
-  const all = useMemo(() => {
-    const cpu = s.progress.cpu.map((c) => {
-      const d = c.rivalId && !c.trainerId ? rivalById(c.rivalId) : undefined;
-      return d ? { ...c, trainerId: rivalTrainerKey(rivalTrainer(d, s, masters.regions), d) } : c;
-    });
-    return summarizeCpuTrainers({ cpu, regions: masters.regions, worldSeed: s.meta.worldId, today, absWeek }).map((t) => {
-      const r = rivalNames.get(t.id);
-      return r ? { ...t, ...r } : t;
-    });
-  }, [s.progress.cpu, masters.regions, s.meta.worldId, today, absWeek, rivalNames]);
+  const all = useMemo(() => trainersWithRivals(s, masters.regions, absWeek), [s.progress.cpu, s.progress.rival, s.playerCenter.areaId, masters.regions, s.meta.worldId, today, absWeek]);
   const regionOf = useMemo(() => {
     const m = new Map<string, string>();
     for (const r of masters.regions.regions) for (const d of r.districts) m.set(d.id, r.id);
@@ -132,11 +110,11 @@ export function CpuTrainerList(props: { snapshot: Snap; masters: AppMasters }) {
         {list.slice(0, limit).map((t) => (
           <button key={t.id} type="button" class="tr-card" onClick={() => setTrainerId(t.id)}>
             <StaffPortrait role={1} name={t.name} rank={t.rank} width={84} src={cpuTrainerPortraitPath(t.id)} sex={t.sex} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
+            <div class="tr-card-body">
               <div class="ml-name">
                 <span class={`tr-rank is-${t.rank}`}>{RANK_LABEL[t.rank]}</span>
-                {t.name}
-                {rivalNames.has(t.id) && <span class="g-rival-tag is-rival" style={{ marginLeft: '6px' }}>ライバル</span>}
+                <span class="tr-card-name">{t.name}</span>
+                {t.isRival && <span class="g-rival-tag is-rival" style={{ marginLeft: '6px' }}>ライバル</span>}
               </div>
               <div class="ml-line">
                 {t.ranchName}・{districtName(masters.regions, t.district)}
@@ -145,7 +123,7 @@ export function CpuTrainerList(props: { snapshot: Snap; masters: AppMasters }) {
                 現役 <b>{t.actives.length}</b>体・幼年 <b>{t.juveniles.length}</b>体
               </div>
               <div class="ml-line is-muted">
-                直近50週 {(t.points10 / 10).toFixed(1)}pt・{t.matches}戦{t.wins}勝{t.titles > 0 ? `・タイトル${t.titles}` : ''}
+                50週 {(t.points10 / 10).toFixed(1)}pt・{t.matches}戦{t.wins}勝{t.titles > 0 ? `・タイトル${t.titles}` : ''}
               </div>
             </div>
           </button>
@@ -162,7 +140,7 @@ export function CpuTrainerList(props: { snapshot: Snap; masters: AppMasters }) {
         <Modal title={`${trainer.name}（トレーナー ${RANK_LABEL[trainer.rank]}）`} onClose={() => setTrainerId(null)} wide>
           <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
             <StaffPortrait role={1} name={trainer.name} rank={trainer.rank} width={120} src={cpuTrainerPortraitPath(trainer.id)} sex={trainer.sex} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '22px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '24px' }}>
               <span>
                 {trainer.ranchName}（{districtName(masters.regions, trainer.district)}）
               </span>
@@ -174,7 +152,7 @@ export function CpuTrainerList(props: { snapshot: Snap; masters: AppMasters }) {
               </span>
             </div>
           </div>
-          <TrainerMonsters title="現役" list={[...trainer.actives].sort((a, b) => rollingStats(b.hist, absWeek).total10 - rollingStats(a.hist, absWeek).total10 || total(b) - total(a))} masters={masters} today={today} absWeek={absWeek} onOpen={setMonsterId} />
+          <TrainerMonsters title="現役" list={[...trainer.actives].sort((a, b) => rollingStats(b.hist, absWeek).total10 - rollingStats(a.hist, absWeek).total10 || statSum(b.cur) - statSum(a.cur))} masters={masters} today={today} absWeek={absWeek} onOpen={setMonsterId} />
           <TrainerMonsters title="幼年" list={[...trainer.juveniles].sort((a, b) => a.birthDay - b.birthDay)} masters={masters} today={today} absWeek={absWeek} onOpen={setMonsterId} />
         </Modal>
       )}
@@ -190,7 +168,7 @@ export function CpuTrainerList(props: { snapshot: Snap; masters: AppMasters }) {
             </button>
           }
         >
-          <CpuMonsterInfo c={monster} masters={masters} today={today} absWeek={absWeek} trainerName={trainer?.name} />
+          <CpuMonsterInfo c={monster} snapshot={s} masters={masters} today={today} absWeek={absWeek} trainerName={trainer?.name} />
         </Modal>
       )}
     </div>
@@ -201,17 +179,17 @@ function TrainerMonsters(props: { title: string; list: CpuMonster[]; masters: Ap
   const { masters, today } = props;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-      <div style={{ fontSize: '24px', fontWeight: 900, color: '#ffe066' }}>
+      <div style={{ fontSize: '28px', fontWeight: 900, color: '#ffe066' }}>
         {props.title}（{props.list.length}体）
       </div>
       {props.list.length === 0 && <div class="ml-line is-muted">いません</div>}
       <div class="tr-mon-grid">
         {props.list.map((c) => (
           <button key={c.id} type="button" class="tr-mon" onClick={() => props.onOpen(c.id)}>
-            <Portrait monster={{ name: c.name, appearance: cpuAppearance(masters, c.speciesId, c.attrId) }} masters={masters} size={84} />
+            <Portrait monster={{ name: c.name, appearance: cpuAppearance(masters, c.speciesId, c.attrId, c.id) }} masters={masters} size={84} />
             <RadarChart values={c.cur} size={96} compact color={ATTR_COLOR[c.attrId]} />
             <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-              <span class="ml-name" style={{ fontSize: '22px' }}>
+              <span class="ml-name" style={{ fontSize: '24px' }}>
                 {c.name} {sexMark(c.sex)}
                 <GoodsTag goodsId={cpuGoodsId(c)} size={24} />
               </span>
@@ -219,8 +197,8 @@ function TrainerMonsters(props: { title: string; list: CpuMonster[]; masters: Ap
                 {speciesName(masters, c.speciesId)}・{ageText(today, c.birthDay)}
               </span>
               <span class="ml-line is-muted">
-                合計 {total(c)}
-                {props.title === '現役' ? `・${c.matches}戦${c.wins}勝` : `・あと${Math.max(1, Math.ceil((competitionStartDay(c.birthDay) - today) / DAYS_PER_WEEK))}週で現役`}
+                合計 {statSum(c.cur)}
+                {props.title === '現役' ? `・${c.matches}戦${c.wins}勝` : `・あと${weeksUntilCompetition(today, c.birthDay)}週で現役`}
               </span>
             </div>
           </button>
@@ -230,15 +208,15 @@ function TrainerMonsters(props: { title: string; list: CpuMonster[]; masters: Ap
   );
 }
 
-function CpuMonsterInfo(props: { c: CpuMonster; masters: AppMasters; today: number; absWeek: number; trainerName?: string }) {
+function CpuMonsterInfo(props: { c: CpuMonster; snapshot: Snap; masters: AppMasters; today: number; absWeek: number; trainerName?: string }) {
   const { c, masters, today } = props;
   const st = rollingStats(c.hist, props.absWeek);
   const juvenile = competitionStartDay(c.birthDay) > today;
   return (
     <>
       <div style={{ display: 'flex', gap: '14px', alignItems: 'center' }}>
-        <Portrait monster={{ name: c.name, appearance: cpuAppearance(masters, c.speciesId, c.attrId) }} masters={masters} size={110} />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '22px' }}>
+        <Portrait monster={{ name: c.name, appearance: cpuAppearance(masters, c.speciesId, c.attrId, c.id) }} masters={masters} size={110} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '24px' }}>
           {cpuGoodsId(c) && (
             <span>
               装備中のグッズ：
@@ -251,7 +229,7 @@ function CpuMonsterInfo(props: { c: CpuMonster; masters: AppMasters; today: numb
             {props.trainerName ? `・トレーナー ${props.trainerName}` : ''}
           </span>
           {juvenile ? (
-            <span>1歳になると現役になり、大会に出られます（あと{Math.max(1, Math.ceil((competitionStartDay(c.birthDay) - today) / DAYS_PER_WEEK))}週）</span>
+            <span>1歳になると現役になり、大会に出られます（あと{weeksUntilCompetition(today, c.birthDay)}週）</span>
           ) : (
             <>
               <span>
@@ -265,7 +243,10 @@ function CpuMonsterInfo(props: { c: CpuMonster; masters: AppMasters; today: numb
           )}
         </div>
       </div>
-      <StatsAndSkills stats={c.cur} attrId={c.attrId} skillIds={c.skillIds} />
+      {/* 血統表も見られる（2026-12-21） */}
+      <CpuMonsterTabs c={c} snapshot={props.snapshot} masters={masters}>
+        <StatsAndSkills stats={c.cur} attrId={c.attrId} skillIds={c.skillIds} />
+      </CpuMonsterTabs>
     </>
   );
 }

@@ -82,7 +82,7 @@
   border-radius: 12px;
   background: linear-gradient(180deg, #2a4278 0%, #1b2d55 100%);
   color: #ffffff;
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 900;
   letter-spacing: 0.04em;
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18);
@@ -95,7 +95,7 @@
 }
 
 .s02-tab-num {
-  font-size: 26px;
+  font-size: 30px;
 }
 
 /* ボタン共通 */
@@ -116,7 +116,7 @@
   position: absolute;
   background: linear-gradient(180deg, #5fb6ff 0%, #2f80ed 55%, #1d5fc4 100%);
   color: #ffffff;
-  font-size: 26px;
+  font-size: 30px;
   box-shadow: 0 6px 0 #0f1b33, inset 0 3px 0 rgba(255, 255, 255, 0.45);
   text-shadow: 0 2px 0 #0f1b33;
 }
@@ -145,10 +145,10 @@
   align-items: center;
   justify-content: center;
   font-size: 20px;
-  line-height: 1.2;
+  line-height: 1.15;
   color: #ffe45c;
   text-align: center;
-  white-space: nowrap;
+  white-space: normal;
   overflow: hidden;
   text-overflow: ellipsis;
   text-shadow: 0 2px 0 #0f1b33;
@@ -173,7 +173,7 @@
 }
 
 .s02-btn-decide-arrow {
-  font-size: 34px;
+  font-size: 40px;
   color: #0f1b33;
   -webkit-text-stroke: 0;
   text-shadow: none;
@@ -218,7 +218,7 @@
   color: #b91c1c;
   border: 3px solid #0f1b33;
   border-radius: 999px;
-  font-size: 19px;
+  font-size: 24px;
 }
 
 /* S02-A 入力欄（画面イメージの入力欄の位置に重ねる） */
@@ -236,7 +236,7 @@
   border-radius: 14px;
   background: #ffffff;
   box-shadow: 0 4px 0 #0f1b33, inset 0 3px 0 rgba(15, 27, 51, 0.08);
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 800;
   color: #0f1b33;
   outline: none;
@@ -259,7 +259,7 @@
   top: 520px;
   width: 560px;
   text-align: center;
-  font-size: 20px;
+  font-size: 24px;
   color: #0f1b33;
   background: rgba(255, 244, 214, 0.95);
   border: 3px solid #0f1b33;
@@ -311,15 +311,15 @@
   border: 3px solid #0f1b33;
   border-radius: 6px;
   color: #ffffff;
-  font-size: 20px;
+  font-size: 24px;
   line-height: 1.25;
   text-align: center;
   box-shadow: 0 4px 0 rgba(15, 27, 51, 0.5);
 }
 
 .s02b-lead {
-  margin: 26px 0 8px;
-  font-size: 17px;
+  margin: 36px 0 6px;
+  font-size: 20px;
   font-weight: 700;
   color: #3b4660;
 }
@@ -344,7 +344,7 @@
   border-radius: 999px 14px 14px 999px;
   background: linear-gradient(180deg, #ffffff 0%, #e8eef8 100%);
   color: #0f1b33;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 900;
   box-shadow: 0 3px 0 #0f1b33;
 }
@@ -366,7 +366,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 19px;
+  font-size: 24px;
   color: #ffffff;
 }
 
@@ -389,12 +389,12 @@
 }
 
 .s02b-info-title {
-  font-size: 20px;
+  font-size: 24px;
   color: #c2410c;
 }
 
 .s02b-info-main {
-  font-size: 34px;
+  font-size: 40px;
 }
 
 .s02b-info-sep {
@@ -403,7 +403,7 @@
 }
 
 .s02b-info-sub {
-  font-size: 19px;
+  font-size: 24px;
   font-weight: 700;
   color: #3b4660;
 }
@@ -423,7 +423,7 @@
 
 .s02c-spot-label {
   visibility: hidden;
-  font-size: 22px;
+  font-size: 24px;
   white-space: nowrap;
 }
 
@@ -450,7 +450,7 @@
   left: 50%;
   top: -40px;
   transform: translateX(-30%);
-  font-size: 36px;
+  font-size: 40px;
   filter: drop-shadow(0 2px 0 #0f1b33);
   animation: s02c-flag-bob 1.2s ease-in-out infinite;
 }
@@ -493,7 +493,7 @@
 }
 
 .s02c-pin {
-  font-size: 34px;
+  font-size: 40px;
 }
 
 .s02c-list {
@@ -520,14 +520,14 @@
   border-radius: 12px;
   background: linear-gradient(180deg, #ffffff 0%, #e8eef8 100%);
   color: #0f1b33;
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 900;
   box-shadow: 0 3px 0 #0f1b33;
 }
 
 .s02c-list.is-dense .s02c-row {
   height: 40px;
-  font-size: 22px;
+  font-size: 24px;
 }
 
 .s02c-row:hover {
@@ -545,5 +545,5 @@
 }
 
 .s02c-row-pop {
-  font-size: 21px;
+  font-size: 24px;
 }

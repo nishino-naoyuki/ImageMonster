@@ -2,36 +2,35 @@ import { RivalTag, rivalMarks } from '../components/RivalUi.tsx';
 import { useState } from 'preact/hooks';
 import { pedigreeLookup } from '../../app/breeding.ts';
 import { CONSTITUTION_LABEL } from '../../app/photoBirth.ts';
-import { build5GenAncestorSlots } from '../../core/genetics/pedigreeService.ts';
+import { PedigreeHalf, PedigreeShowToggle, type PedigreeShow } from '../components/PedigreeTree.tsx';
+import { CareerBlock, OffspringList } from '../components/ParentView.tsx';
+import { careerOf } from '../../app/parentInfo.ts';
 import type { Snap } from '../../core/game/dayProcessor.ts';
+import { appraisalText } from '../../core/game/monsterView.ts';
+import { allDistrictIds } from '../../core/game/regions.ts';
+import { toggleSkillEquip } from '../../core/game/skillEquip.ts';
+import { commonAncestorIds } from '../../core/genetics/commonAncestors.ts';
 import { cutenessOf, emptyCareer, equipGoods, popularity, salePrice } from '../../core/game/economy.ts';
 import { goodsById } from '../../core/game/goods.ts';
+import { currentDirector, juvenileComment } from '../../core/game/directorComment.ts';
+import { dayToCalendarDate } from '../../core/types/world.ts';
+import { StaffPortrait } from '../components/StaffPortrait.tsx';
+import { staffPlateName } from '../components/StaffTalk.tsx';
 import { birthDateLabel } from '../../core/game/breedingCycle.ts';
 import { canPromote, canRetire, promoteToActive, retireMonster, sellMonster } from '../../core/game/roster.ts';
 import { RANK_LABEL, STAT_NAMES, statRank } from '../../core/game/rules.ts';
 import { skillById } from '../../core/game/skills.ts';
-import type { MonsterEntity } from '../../core/types/monster.ts';
 import { GameFrame, GoodsIcon, GoodsTag, equippedGoodsId, Modal, MonsterList, Portrait, STAGE_LABEL, Tabs, ageText, attrName, fmtMil, sexMark, speciesName, yearStartStatsOf } from '../components/GameUi.tsx';
 import type { AppMasters } from '../masterLoader.ts';
 import { SkillListModal } from '../components/SkillListModal.tsx';
 import { ATTR_COLOR, RadarChart } from '../components/RadarChart.tsx';
 
 /**
- * S06 詳細・血統。ステータス（能力・技の装備・グッズ・人気度・成績）と5代血統。
+ * S06 詳細・血統。上に名前と操作ボタンの帯、下はタブ（ステータス／技・グッズ／成績・産駒／血統表）で分ける（2026-12-20）。
  * 「現役にする」（1歳選抜）・「引退させる」（繁殖牧場へ）・「売却」もここから。
  * 潜在能力・成長型・寿命などの内部値は出さない（鑑定コメントでぼかして伝える）。
  */
-type Tab = 'status' | 'pedigree';
-
-function appraisal(m: MonsterEntity, today: number): string {
-  const reach = m.currentStats.reduce((a, c, i) => a + c / Math.max(1, m.potentialStats[i]!), 0) / 8;
-  const age = today - m.birthDay;
-  if (m.lifeStage === 2) return '繁殖牧場でのんびり過ごしています。良い子を残してくれそうです。';
-  if (reach < 0.45) return age < 350 ? 'まだまだこれから。大きく伸びる余地がありそうです。' : '伸びしろはたっぷり。じっくり鍛えましょう。';
-  if (reach < 0.75) return '順調に育っています。まだ伸びそうです。';
-  if (reach < 0.92) return 'かなり仕上がってきました。';
-  return 'ほぼ完成形です。ここからは調子の維持が大事です。';
-}
+type Tab = 'status' | 'skills' | 'career' | 'pedigree';
 
 export function DetailScreen(props: {
   snapshot: Snap;
@@ -50,6 +49,7 @@ export function DetailScreen(props: {
   const [confirm, setConfirm] = useState<'sell' | 'retire' | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [skillList, setSkillList] = useState(false);
+  const [show, setShow] = useState<PedigreeShow>('name');
   const m = s.monsters.find((x) => x.monsterId === selId) ?? s.monsters[0] ?? null;
 
   if (!m) {
@@ -72,25 +72,16 @@ export function DetailScreen(props: {
   const freeGoods = s.progress.goods.filter((g) => g.equippedTo === null);
   const promoteErr = canPromote(s, m);
   const retireErr = canRetire(s, m);
-  const districtIds = masters.regions.regions.flatMap((r) => r.districts.map((d) => d.id));
+  const districtIds = allDistrictIds(masters.regions);
 
   const toggleEquip = async (skillId: number) => {
-    const def = skillById(skillId);
-    if (!def) return;
-    const eq = m.equippedSkillIds.includes(skillId)
-      ? m.equippedSkillIds.filter((x) => x !== skillId)
-      : (() => {
-          const normals = m.equippedSkillIds.filter((x) => !skillById(x)?.ultimate);
-          const ult = m.equippedSkillIds.filter((x) => skillById(x)?.ultimate);
-          if (def.ultimate) return [...normals, skillId];
-          if (normals.length >= 4) return null;
-          return [...normals, skillId, ...ult];
-        })();
-    if (!eq) {
-      setErr('通常技は4つまで装備できます。先にどれかを外してください');
+    if (!skillById(skillId)) return;
+    const r = toggleSkillEquip(s, m.monsterId, skillId);
+    if (!r.ok) {
+      setErr(r.error);
       return;
     }
-    await props.onUpdate({ ...s, monsters: s.monsters.map((x) => (x.monsterId === m.monsterId ? { ...x, equippedSkillIds: eq } : x)) }, '');
+    await props.onUpdate(r.snapshot, '');
   };
 
   const doRoster = async (kind: 'promote' | 'retire' | 'sell') => {
@@ -104,184 +95,214 @@ export function DetailScreen(props: {
     await props.onUpdate(r.snapshot, r.message);
   };
 
-  const slots = tab === 'pedigree' ? build5GenAncestorSlots(m.sireId, m.damId, pedigreeLookup(s)) : [];
+  const lookup = pedigreeLookup(s);
+  // 父の側と母の側の両方に出てくる祖先（インブリード）
+  const crossIds = commonAncestorIds(m, lookup);
+  const pregnancy = (s.progress.pregnancies ?? []).find((x) => x.damId === m.monsterId);
+  const hasKids = m.lifeStage === 2 || s.monsters.some((x) => x.sireId === m.monsterId || x.damId === m.monsterId);
 
   return (
     <GameFrame title="詳細・血統" snapshot={s} onBack={props.onBack}>
       <div class="g-body">
         <div class="g-col" style={{ width: '250px' }}>
           <div class="g-panel is-scroll" style={{ flex: 1 }}>
-            <h3>自牧場のモンスター</h3>
+            <h3 style={{ whiteSpace: 'nowrap', letterSpacing: '-0.04em' }}>自牧場のモンスター</h3>
             <MonsterList monsters={s.monsters} selectedId={m.monsterId} onSelect={setSelId} masters={masters} today={today} goods={s.progress.goods} marks={rivalMarks(s.progress)} />
           </div>
         </div>
-        <div class="g-col" style={{ flex: 1 }}>
-          <Tabs<Tab>
-            tabs={[
-              ['status', 'ステータス'],
-              ['pedigree', '5代血統']
-            ]}
-            value={tab}
-            onChange={setTab}
-          />
-          {tab === 'status' ? (
-            <div style={{ display: 'flex', gap: '12px', flex: 1, minHeight: 0 }}>
-              <div class="g-col" style={{ width: '330px', overflowY: 'auto' }}>
-                <div class="g-panel" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-                  <Portrait monster={m} masters={masters} size={110} />
-                  <div style={{ fontSize: '22px' }}>
-                    {m.name} {sexMark(m.sex)}
-                    <GoodsTag goodsId={equippedGoodsId(s.progress.goods, m.monsterId)} size={26} withName /> <RivalTag progress={s.progress} id={m.monsterId} />
-                  </div>
-                  <div class="g-muted">
-                    <span class={`g-stage-badge is-${m.lifeStage}`}>{STAGE_LABEL[m.lifeStage]}</span> {speciesName(masters, m.speciesId)}・{attrName(masters, m.attrId)}属性・{ageText(today, m.birthDay)}・第{m.generation}世代
-                  </div>
-                  <div class="g-muted">
-                    体質：{CONSTITUTION_LABEL[m.constitution]}　人気度：{pop}　疲労：{Math.round(m.fatigue)}
-                    {m.injuryDaysLeft > 0 && <span class="g-warn">　治療中 あと{m.injuryDaysLeft}日</span>}
-                  </div>
-                  {(() => {
-                    const p = (s.progress.pregnancies ?? []).find((x) => x.damId === m.monsterId);
-                    return p ? <div style={{ color: '#ffe066' }}>出産待ち：{birthDateLabel(p.dueDay)}に生まれます（父：{p.sireName}）</div> : null;
-                  })()}
-                </div>
-                <div class="g-panel">
-                  <h3>牧場長の鑑定</h3>
-                  <div style={{ fontSize: '17px', lineHeight: 1.6 }}>{appraisal(m, today)}</div>
-                </div>
-                <div class="g-panel" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {m.lifeStage === 0 && (
-                    <button type="button" class="g-btn is-primary" disabled={!!promoteErr} title={promoteErr ?? ''} onClick={() => void doRoster('promote')}>
-                      現役にする（1歳選抜）
-                    </button>
-                  )}
-                  {m.lifeStage === 0 && promoteErr && <span class="g-muted">{promoteErr}</span>}
-                  {m.lifeStage === 1 && (
-                    <button type="button" class="g-btn is-primary" onClick={() => props.onOpenTournament(m.monsterId)}>
-                      この子を大会に登録
-                    </button>
-                  )}
-                  {m.lifeStage !== 2 && (
-                    <button type="button" class="g-btn" onClick={() => props.onOpenTraining(m.monsterId)}>
-                      育成へ
-                    </button>
-                  )}
-                  {m.lifeStage === 1 && (
-                    <button type="button" class="g-btn" disabled={!!retireErr} title={retireErr ?? ''} onClick={() => setConfirm('retire')}>
-                      引退させる（繁殖牧場へ）
-                    </button>
-                  )}
-                  {m.lifeStage === 1 && retireErr && <span class="g-muted">{retireErr}</span>}
-                  <button type="button" class="g-btn is-danger" onClick={() => setConfirm('sell')}>
-                    売却する（{fmtMil(price)}）
-                  </button>
-                </div>
+        <div class="g-col" style={{ flex: 1, minWidth: 0 }}>
+          {/* 2026-12-20 ユーザー指示「ごちゃごちゃして見づらい」：上に名前と操作ボタンだけの帯、下はタブで分ける */}
+          <div class="g-panel g-detail-head">
+            <Portrait monster={m} masters={masters} size={96} />
+            <div class="g-detail-id">
+              <div style={{ fontSize: '28px' }}>
+                {m.name} {sexMark(m.sex)}
+                <GoodsTag goodsId={equippedGoodsId(s.progress.goods, m.monsterId)} size={26} withName /> <RivalTag progress={s.progress} id={m.monsterId} />
               </div>
-              <div class="g-col" style={{ flex: 1 }}>
-                <div class="g-panel">
-                  {/* 2026-12-13 DEC-20261213-12：能力はレーダーチャート（点線は今年の年初の値） */}
-                  <h3>能力（点線は年初）</h3>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <RadarChart values={m.currentStats} compare={yearStartStatsOf(s, m)} size={320} color={ATTR_COLOR[m.attrId]} />
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '22px', flex: 1 }}>
-                      {STAT_NAMES.map((n, k) => (
-                        <div key={k} style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }} title="能力ランク（S 900〜／A 750〜／B 600〜／C 450〜／D 300〜／E 300未満）">
-                          <span style={{ width: '78px', whiteSpace: 'nowrap' }}>{n}</span>
-                          <b style={{ width: '22px' }}>{RANK_LABEL[statRank(m.currentStats[k]!)]}</b>
-                          <span style={{ width: '42px', textAlign: 'right' }}>{Math.floor(m.currentStats[k]!)}</span>
-                          {(() => {
-                            const d = Math.floor(m.currentStats[k]!) - Math.floor(yearStartStatsOf(s, m)[k]!);
-                            return <span style={{ color: d > 0 ? '#7CFC9A' : d < 0 ? '#ff8a8a' : '#c9d6f2' }} title="今年の年初からの伸び">{d > 0 ? `＋${d}` : d < 0 ? `−${-d}` : '±0'}</span>;
-                          })()}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <div class="g-panel is-scroll" style={{ flex: 1 }}>
-                  <h3 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    技（通常技4つ＋必殺技1つを装備）
-                    <button type="button" class="g-btn is-small" onClick={() => setSkillList(true)}>
-                      技・必殺技の一覧
-                    </button>
-                  </h3>
-                  {skillList && <SkillListModal onClose={() => setSkillList(false)} attrId={m.attrId} learned={m.skillIds} />}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                    {m.skillIds.map((id) => {
-                      const k = skillById(id);
-                      if (!k) return null;
-                      const on = m.equippedSkillIds.includes(id);
-                      return (
-                        <button key={id} type="button" title={k.desc} class={`g-btn is-small ${on ? 'is-on' : ''}`} onClick={() => void toggleEquip(id)}>
-                          {on ? '● ' : ''}
-                          {k.name}
-                          {k.ultimate ? '（必殺）' : ''}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <h3 style={{ marginTop: '10px' }}>グッズ</h3>
-                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                    {goods && <GoodsIcon goodsId={goods.goodsId} size={36} />}
-                    <span>{goods ? `${goodsById(goods.goodsId)?.name}（耐久 ${goods.durability}）` : 'なし'}</span>
-                    {goods && (
-                      <button type="button" class="g-btn is-small" onClick={() => void props.onUpdate({ ...s, progress: equipGoods(s.progress, goods.uid, null) }, '')}>
-                        外す
-                      </button>
-                    )}
-                    {m.lifeStage === 1 && freeGoods.length > 0 && (
-                      <select
-                        style={{ height: '32px', fontFamily: 'inherit', borderRadius: '8px' }}
-                        value=""
-                        onChange={(e) => {
-                          const uid = (e.target as HTMLSelectElement).value;
-                          if (uid) void props.onUpdate({ ...s, progress: equipGoods(s.progress, uid, m.monsterId) }, '');
-                        }}
-                      >
-                        <option value="">持っているグッズを装備…</option>
-                        {freeGoods.map((g) => (
-                          <option key={g.uid} value={g.uid}>
-                            {goodsById(g.goodsId)?.name}（耐久 {g.durability}）
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                  </div>
-                  <h3 style={{ marginTop: '10px' }}>成績</h3>
-                  <div style={{ fontSize: '17px', lineHeight: 1.6 }}>
-                    {career.matches}戦{career.wins}勝　獲得賞金 {fmtMil(m.totalPrizeMil)}
-                    <br />
-                    最高成績：{career.best ?? 'まだ大会に出ていません'}
-                    {career.titles.length > 0 && (
-                      <>
-                        <br />
-                        タイトル：{career.titles.slice(-4).join('／')}
-                      </>
-                    )}
-                  </div>
-                </div>
+              <div class="g-muted">
+                <span class={`g-stage-badge is-${m.lifeStage}`}>{STAGE_LABEL[m.lifeStage]}</span> {speciesName(masters, m.speciesId)}・{attrName(masters, m.attrId)}属性・{ageText(today, m.birthDay)}・第{m.generation}世代
               </div>
+              <div class="g-muted">
+                体質：{CONSTITUTION_LABEL[m.constitution]}　人気度：{pop}　疲労：{Math.round(m.fatigue)}
+                {m.injuryDaysLeft > 0 && <span class="g-warn">　治療中 あと{m.injuryDaysLeft}日</span>}
+              </div>
+              {pregnancy && <div style={{ color: '#ffe066', fontSize: '20px' }}>出産待ち：{birthDateLabel(pregnancy.dueDay)}に生まれます（父：{pregnancy.sireName}）</div>}
             </div>
-          ) : (
-            <div class="g-panel is-scroll" style={{ flex: 1 }}>
-              <div class="g-pedigree">
-                {[1, 2, 3, 4, 5].map((gen) => (
-                  <div key={gen} class="g-ped-col">
-                    {slots
-                      .filter((x) => x.generation === gen)
-                      .sort((a, b) => a.slotIndex - b.slotIndex)
-                      .map((x) => (
-                        <div key={x.slotIndex} class={`g-ped-cell ${x.pathLabel.endsWith('父') ? 'is-sire' : 'is-dam'}`} title={x.pathLabel}>
-                          {gen <= 4 && <span class="g-muted">{x.pathLabel}</span>}
-                          <b>{x.entry?.name ?? '不明'}</b>
-                          {gen <= 3 && x.entry && <span class="g-muted">{speciesName(masters, x.entry.speciesId)}</span>}
-                        </div>
-                      ))}
+            <div class="g-detail-actions">
+              {m.lifeStage === 0 && (
+                <button type="button" class="g-btn is-primary is-small" disabled={!!promoteErr} title={promoteErr ?? ''} onClick={() => void doRoster('promote')}>
+                  現役にする（1歳選抜）
+                </button>
+              )}
+              {m.lifeStage === 1 && (
+                <button type="button" class="g-btn is-primary is-small" onClick={() => props.onOpenTournament(m.monsterId)}>
+                  この子を大会に登録
+                </button>
+              )}
+              {m.lifeStage !== 2 && (
+                <button type="button" class="g-btn is-small" onClick={() => props.onOpenTraining(m.monsterId)}>
+                  育成へ
+                </button>
+              )}
+              {m.lifeStage === 1 && (
+                <button type="button" class="g-btn is-small" disabled={!!retireErr} title={retireErr ?? '現役を退いて繁殖牧場へ'} onClick={() => setConfirm('retire')}>
+                  引退させる
+                </button>
+              )}
+              <button type="button" class="g-btn is-danger is-small" onClick={() => setConfirm('sell')}>
+                売却する（{fmtMil(price)}）
+              </button>
+              {((m.lifeStage === 0 && promoteErr) || (m.lifeStage === 1 && retireErr)) && <span class="g-muted g-detail-note">{m.lifeStage === 0 ? promoteErr : retireErr}</span>}
+            </div>
+          </div>
+          <div class="g-tabs-row">
+            <Tabs<Tab>
+              tabs={[
+                ['status', 'ステータス'],
+                ['skills', '技・グッズ'],
+                ['career', hasKids ? '成績・産駒' : '成績'],
+                ['pedigree', '血統表']
+              ]}
+              value={tab}
+              onChange={setTab}
+            />
+            {tab === 'pedigree' && crossIds.size > 0 && (
+              <span class="g-muted g-ped-legend">
+                <b class="g-ped-legend-cross">赤い文字</b>：父の側と母の側の両方に出てくる祖先（インブリード）
+              </span>
+            )}
+            {tab === 'pedigree' && <PedigreeShowToggle value={show} onChange={setShow} />}
+          </div>
+          {tab === 'status' && (
+            <div class="g-detail-tab">
+              <div class="g-panel" style={{ flex: 1 }}>
+                {/* 2026-12-13 DEC-20261213-12：能力はレーダーチャート（点線は今年の年初の値） */}
+                <h3>能力（点線は年初）</h3>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <RadarChart values={m.currentStats} compare={yearStartStatsOf(s, m)} size={350} color={ATTR_COLOR[m.attrId]} />
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '24px', flex: 1 }}>
+                    {STAT_NAMES.map((n, k) => (
+                      <div key={k} style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }} title="能力ランク（S 900〜／A 750〜／B 600〜／C 450〜／D 300〜／E 300未満）">
+                        <span style={{ width: '78px', whiteSpace: 'nowrap' }}>{n}</span>
+                        <b style={{ width: '22px' }}>{RANK_LABEL[statRank(m.currentStats[k]!)]}</b>
+                        <span style={{ width: '42px', textAlign: 'right' }}>{Math.floor(m.currentStats[k]!)}</span>
+                        {(() => {
+                          const d = Math.floor(m.currentStats[k]!) - Math.floor(yearStartStatsOf(s, m)[k]!);
+                          return <span style={{ color: d > 0 ? '#7CFC9A' : d < 0 ? '#ff8a8a' : '#c9d6f2' }} title="今年の年初からの伸び">{d > 0 ? `＋${d}` : d < 0 ? `−${-d}` : '±0'}</span>;
+                        })()}
+                      </div>
+                    ))}
                   </div>
-                ))}
+                </div>
+              </div>
+              <div class="g-panel is-scroll" style={{ width: '330px', flex: 'none' }}>
+                <h3>牧場長の鑑定</h3>
+                {m.lifeStage === 0 ? (
+                  // 幼年：牧場長（立ち絵と「名前（ランク）」）が、その月の項目だけを話す（2026-12-20 ユーザー指示）
+                  (() => {
+                    const d = currentDirector(s.staff);
+                    return (
+                      <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', flex: 'none' }}>
+                          <StaffPortrait role={2} name={d?.name ?? '牧場長'} rank={d?.overallRank ?? 0} width={72} hideRank={!d} />
+                          <span style={{ fontSize: '20px', color: '#9be59b', maxWidth: '96px', textAlign: 'center', lineHeight: 1.2 }}>{staffPlateName(2, d)}</span>
+                        </div>
+                        <div style={{ fontSize: '24px', lineHeight: 1.45 }}>
+                          {juvenileComment(m, s.staff, dayToCalendarDate(today).month).map((line, i) => (
+                            <div key={i}>{line}</div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()
+                ) : (
+                  <div style={{ fontSize: '24px', lineHeight: 1.5 }}>{appraisalText(m, today)}</div>
+                )}
               </div>
             </div>
           )}
+          {tab === 'skills' && (
+            <div class="g-detail-tab">
+              <div class="g-panel is-scroll" style={{ flex: 1 }}>
+                <h3 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  技<span class="g-muted">（通常技4つ＋必殺技1つを装備）</span>
+                  <button type="button" class="g-btn is-small" style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }} onClick={() => setSkillList(true)}>
+                    技・必殺技の一覧
+                  </button>
+                </h3>
+                <div class="g-muted" style={{ marginBottom: '8px' }}>押すと装備する／外す（●が装備中）</div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                  {m.skillIds.map((id) => {
+                    const k = skillById(id);
+                    if (!k) return null;
+                    const on = m.equippedSkillIds.includes(id);
+                    return (
+                      <button key={id} type="button" title={k.desc} class={`g-btn is-small ${on ? 'is-on' : ''}`} onClick={() => void toggleEquip(id)}>
+                        {on ? '● ' : ''}
+                        {k.name}
+                        {k.ultimate ? '（必殺）' : ''}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div class="g-panel" style={{ width: '360px', flex: 'none' }}>
+                <h3>グッズ</h3>
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                  {goods && <GoodsIcon goodsId={goods.goodsId} size={48} />}
+                  <span>{goods ? `${goodsById(goods.goodsId)?.name}（耐久 ${goods.durability}）` : 'なし'}</span>
+                  {goods && (
+                    <button type="button" class="g-btn is-small" onClick={() => void props.onUpdate({ ...s, progress: equipGoods(s.progress, goods.uid, null) }, '')}>
+                      外す
+                    </button>
+                  )}
+                </div>
+                {m.lifeStage === 1 && freeGoods.length > 0 && (
+                  <select
+                    style={{ height: '40px', marginTop: '10px', width: '100%', fontFamily: 'inherit', fontSize: '20px', borderRadius: '8px' }}
+                    value=""
+                    onChange={(e) => {
+                      const uid = (e.target as HTMLSelectElement).value;
+                      if (uid) void props.onUpdate({ ...s, progress: equipGoods(s.progress, uid, m.monsterId) }, '');
+                    }}
+                  >
+                    <option value="">持っているグッズを装備…</option>
+                    {freeGoods.map((g) => (
+                      <option key={g.uid} value={g.uid}>
+                        {goodsById(g.goodsId)?.name}（耐久 {g.durability}）
+                      </option>
+                    ))}
+                  </select>
+                )}
+                {goods && <div class="g-muted" style={{ marginTop: '8px' }}>{goodsById(goods.goodsId)?.description}</div>}
+              </div>
+            </div>
+          )}
+          {tab === 'career' && (
+            <div class="g-detail-tab">
+              <div class="g-panel is-scroll" style={{ flex: 1 }}>
+                <h3>現役の成績</h3>
+                <CareerBlock monster={m} career={careerOf(s, m.monsterId)} masters={masters} today={today} place="自牧場" />
+              </div>
+              {hasKids && (
+                <div class="g-panel is-scroll" style={{ flex: 1 }}>
+                  <h3>産駒（子）</h3>
+                  <OffspringList snapshot={s} masters={masters} parentId={m.monsterId} />
+                </div>
+              )}
+            </div>
+          )}
+          {tab === 'pedigree' && (
+            <div class="g-panel g-ped-view is-fit">
+              <section class="g-ped-half is-full">
+                <PedigreeHalf rootId={m.sireId} lookup={lookup} masters={masters} withRoot={{ label: '父', side: 'sire' }} labelPrefix="父" crossIds={crossIds} show={show} depth={3} />
+              </section>
+              <section class="g-ped-half is-full">
+                <PedigreeHalf rootId={m.damId} lookup={lookup} masters={masters} withRoot={{ label: '母', side: 'dam' }} labelPrefix="母" crossIds={crossIds} show={show} depth={3} />
+              </section>
+            </div>
+          )}
+          {skillList && <SkillListModal onClose={() => setSkillList(false)} attrId={m.attrId} speciesId={m.speciesId} learned={m.skillIds} />}
         </div>
       </div>
 

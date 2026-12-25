@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { applyYearEnd, forecastYearEnd, postponeYearEnd, priceOf, yearEndActives, yearEndJuveniles, yearEndReviewYearOf, type YearEndChoices } from '../../app/yearEndReview.ts';
 import type { Snap } from '../../core/game/dayProcessor.ts';
+import { allDistrictIds } from '../../core/game/regions.ts';
 import { DAYS_PER_YEAR } from '../../core/game/rules.ts';
 import { dayToCalendarDate } from '../../core/types/world.ts';
 import type { AppMasters } from '../masterLoader.ts';
@@ -39,7 +40,7 @@ export function YearEndReviewModal(props: { snapshot: Snap; masters: AppMasters;
   const year = yearEndReviewYearOf(today);
   const actives = useMemo(() => yearEndActives(s), [s]);
   const juveniles = useMemo(() => yearEndJuveniles(s), [s]);
-  const districtIds = useMemo(() => masters.regions.regions.flatMap((r) => r.districts.map((d) => d.id)), [masters.regions]);
+  const districtIds = useMemo(() => allDistrictIds(masters.regions), [masters.regions]);
   const [choices, setChoices] = useState<YearEndChoices>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -104,10 +105,10 @@ export function YearEndReviewModal(props: { snapshot: Snap; masters: AppMasters;
                 <b>
                   {m.name} {sexMark(m.sex)}
                 </b>
-                <div class="g-muted" style={{ fontSize: '17px' }}>
+                <div class="g-muted" style={{ fontSize: '20px' }}>
                   {speciesName(masters, m.speciesId)}・{ageText(today, m.birthDay)}・寿命の残り 約{(lifeLeft(m) / DAYS_PER_YEAR).toFixed(1)}年
                 </div>
-                <div class="g-muted" style={{ fontSize: '17px' }}>
+                <div class="g-muted" style={{ fontSize: '20px' }}>
                   戦績 {s.progress.careers[m.monsterId]?.wins ?? 0}勝／{s.progress.careers[m.monsterId]?.matches ?? 0}戦・売却 {fmtMil(priceOf(s, m, masters.species))}
                 </div>
               </div>
@@ -125,10 +126,10 @@ export function YearEndReviewModal(props: { snapshot: Snap; masters: AppMasters;
                   <b>
                     {m.name} {sexMark(m.sex)}
                   </b>
-                  <div class="g-muted" style={{ fontSize: '17px' }}>
+                  <div class="g-muted" style={{ fontSize: '20px' }}>
                     {speciesName(masters, m.speciesId)}・{ageText(today, m.birthDay)}・売却 {fmtMil(priceOf(s, m, masters.species))}
                   </div>
-                  <div class={st.cls} style={{ fontSize: '17px' }}>
+                  <div class={st.cls} style={{ fontSize: '20px' }}>
                     {st.text}
                   </div>
                 </div>
@@ -139,10 +140,10 @@ export function YearEndReviewModal(props: { snapshot: Snap; masters: AppMasters;
         </div>
         <div class="g-panel" style={{ width: '250px', lineHeight: 1.7 }}>
           <b>今年の現役の枠</b>
-          <div style={{ fontSize: '26px', color: '#ffe066' }}>
+          <div style={{ fontSize: '30px', color: '#ffe066' }}>
             {Math.min(f.capacity, f.keptActives + f.juveniles.filter((j) => j.fits).length)} / {f.capacity}体
           </div>
-          <div class="g-muted" style={{ fontSize: '17px' }}>育成牧場 Lv{s.facilities.nurseryLv}（拡張すると最大4体）</div>
+          <div class="g-muted" style={{ fontSize: '20px' }}>育成牧場 Lv{s.facilities.nurseryLv}（拡張すると最大4体）</div>
           <div>続ける現役：{f.keptActives}体</div>
           <div>幼年に回せる枠：{f.freeSlots}体</div>
           <div>

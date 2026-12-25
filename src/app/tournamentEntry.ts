@@ -93,6 +93,18 @@ export function entryStateOf(s: Snap, week: WeekInfo, m: MonsterEntity): EntrySt
   return { kind: 'blocked', text: 'まだ出場権がありません（前の予選を勝ち抜くと出られます）' };
 }
 
+/** その週の大会に出る自牧場の現役（登録済み・自動で出場が決まっている子）。終わった大会は空。世界大会は当日まで決まらないので含めない */
+export function ownEntrantsOf(s: Snap, week: WeekInfo): MonsterEntity[] {
+  if (tournamentDayOf(week) < s.meta.currentDay) return [];
+  const ids = new Set(enteredIds(s.progress, week.absWeek));
+  return s.monsters.filter((m) => {
+    if (m.lifeStage !== 1) return false;
+    if (ids.has(m.monsterId)) return true;
+    if (needsEntry(week)) return false;
+    return entryStateOf(s, week, m).kind === 'auto' && week.kind !== 'world';
+  });
+}
+
 /** 3か月ぶんのカレンダー（月ごとの週）。quarter は通算（0 = 1年目の1〜3月） */
 export function quarterCalendar(calendar: CalendarMaster, quarter: number): { year: number; months: { month: number; weeks: WeekInfo[] }[] } {
   const year = Math.floor(quarter / 4) + 1;

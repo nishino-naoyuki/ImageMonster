@@ -4,7 +4,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { startNewGame } from '../../src/app/gameSession.ts';
 import { grantStarterGift } from '../../src/app/starterGift.ts';
-import { EVENT_RANDOM_RATE, GAME_EVENT_LIST, nextGameEvent, requestDebugEvent, resolveGameEvent, type EventMasters } from '../../src/app/gameEvents.ts';
+import { EVENT_RANDOM_RATE, GAME_EVENT_LIST, debugEventBlocker, nextGameEvent, requestDebugEvent, resolveGameEvent, type EventMasters } from '../../src/app/gameEvents.ts';
 import { ensureProgress, type Snap } from '../../src/core/game/dayProcessor.ts';
 import type { PhotoMonsterMasters } from '../../src/core/photo/photoMonsterGenerator.ts';
 import type { CalendarMaster, RegionsDistrictsMaster } from '../../src/core/types/master.ts';
@@ -123,8 +123,9 @@ describe('ホームのイベント（第1弾）', () => {
         s = at(s, dayOf(y, w));
         const ev = nextGameEvent(s, masters);
         if (!ev) continue;
-        expect(['R01', 'R03', 'M02', 'M08']).toContain(ev.id);
-        hits += 1;
+        // ランダム（R・M02・M05）のほか、この週に重なる固定・条件イベント（収穫祭・配合の記録・誕生日など、2026-12-20 追加）も出る
+        expect(['R01', 'R02', 'R03', 'R04', 'R07', 'M02', 'M05', 'M06', 'M08', 'S07', 'K01']).toContain(ev.id);
+        if (['R01', 'R02', 'R03', 'R04', 'R07', 'M02', 'M05'].includes(ev.id)) hits += 1;
         const choice = ev.choices.find((c) => !c.disabled && !c.pick)!;
         const r = resolveGameEvent(s, masters, ev, choice.id);
         expect(r.ok).toBe(true);
@@ -159,6 +160,8 @@ describe('ホームのイベント（第1弾）', () => {
   it('デバッグで予約したイベントは時期に関係なくすぐ出て、済ませても本来の記録に残らない', async () => {
     const b = await base();
     for (const e of GAME_EVENT_LIST) {
+      // 必要な子がいない（幼年がいない等）イベントは、デバッグ画面でも押せない
+      if (debugEventBlocker(at(b, dayOf(2, 33)), e.id)) continue;
       const s = requestDebugEvent(at(b, dayOf(2, 33)), e.id);
       const ev = nextGameEvent(s, masters);
       expect(ev?.id).toBe(e.id);

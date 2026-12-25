@@ -1,7 +1,7 @@
 import { loadStadium, stadiumKeys } from '../stadium.ts';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { WeekAdvanceOutcome as DayAdvanceOutcome } from '../../app/gameSession.ts';
-import { BATTLE_TIME_LIMIT, BattleEngine, COMMAND_LABEL, simulateBattle, type BattleCommand, type BattleEvent } from '../../core/game/battleEngine.ts';
+import { BATTLE_TIME_LIMIT, BattleEngine, COMMAND_LABEL, type BattleCommand, type BattleEvent } from '../../core/game/battleEngine.ts';
 import { SKILL_KIND_LABEL, STATUS_LABEL, skillById, type SkillFx } from '../../core/game/skills.ts';
 import type { ScriptedAttack, StageSfx, StageSkillFx } from '../../proto2d/battleStage.ts';
 import { ELEMENT_SE, playSe, preloadSe, setLoopSe } from '../sound.ts';
@@ -9,7 +9,8 @@ import { fighterRecords } from '../../core/game/records.ts';
 import { districtName } from '../../core/game/tournamentDay.ts';
 import type { AppearanceElementId } from '../../core/types/appearance.ts';
 import type { Snap } from '../../core/game/dayProcessor.ts';
-import { applyMatchResult, isBracketDone, nextPendingMatch, type Bracket, type MatchRec } from '../../core/game/tournament.ts';
+import { advanceToPlayerMatch, isChampion } from '../../core/game/matchFlow.ts';
+import { applyMatchResult, isBracketDone, type Bracket, type MatchRec } from '../../core/game/tournament.ts';
 import { BattleStage, STAGE_H, STAGE_W } from '../../proto2d/battleStage.ts';
 import { MonsterSprite, NEUTRAL_FACE } from '../../proto2d/monsterSprite.ts';
 import { GameFrame, GoodsTag, cpuAppearance, fmtMil } from '../components/GameUi.tsx';
@@ -155,7 +156,7 @@ export function BattleScreen(props: {
     if (!ending || victoryVideo) return;
     const t = outcome?.tournament;
     if (!t) return;
-    const won = bracketRef.current.format === 'league' ? t.placement.place === 1 : t.placement.band === 1;
+    const won = isChampion(bracketRef.current, t.placement);
     playSe(won ? 'applauseBig' : 'applause', { vol: won ? 1 : 0.5 });
   }, [ending, victoryVideo]);
   /** 自牧場モンスターの絵（スプラッシュ用） */
@@ -165,7 +166,7 @@ export function BattleScreen(props: {
     if (!ent) return;
     const mon = s.monsters.find((x) => x.monsterId === ent.id);
     let cancelled = false;
-    MonsterSprite.load({ snapshot: mon?.appearance ?? cpuAppearance(masters, ent.speciesId, ent.attrId), bodies: masters.bodies, commonParts: masters.commonParts })
+    MonsterSprite.load({ snapshot: mon?.appearance ?? cpuAppearance(masters, ent.speciesId, ent.attrId, ent.id), bodies: masters.bodies, commonParts: masters.commonParts })
       .then((sp) => !cancelled && setMyPortrait(spritePortrait(sp)))
       .catch(() => undefined);
     return () => {
@@ -175,16 +176,7 @@ export function BattleScreen(props: {
   const b = bracketRef.current;
 
   /** プレイヤーの試合が来るまで、ほかの試合を決着させる */
-  const advanceOthers = (): MatchRec | null => {
-    for (;;) {
-      const m = nextPendingMatch(b);
-      if (!m) return null;
-      const ea = b.entrants[m.a!]!;
-      const eb = b.entrants[m.b!]!;
-      if (ea.isPlayer || eb.isPlayer) return m;
-      applyMatchResult(b, m, simulateBattle(ea.fighter, eb.fighter, m.seed, masters.attributes));
-    }
-  };
+  const advanceOthers = () => advanceToPlayerMatch(b, masters.attributes);
   const [current, setCurrent] = useState<MatchRec | null>(() => advanceOthers());
 
   const finish = async () => {
@@ -193,7 +185,7 @@ export function BattleScreen(props: {
     setOutcome(out);
     setPhase('result');
     if (out.tournament) {
-      const won = b.format === 'league' ? out.tournament.placement.place === 1 : out.tournament.placement.band === 1;
+      const won = isChampion(b, out.tournament.placement);
       setVictoryVideo(victoryVideoKey(b, won));
       setEnding(true);
     }
@@ -223,7 +215,7 @@ export function BattleScreen(props: {
   const me = b.entrants.find((e) => e.isPlayer);
   const done = isBracketDone(b) || current === null;
   const t = outcome?.tournament;
-  const champion = !!t && (b.format === 'league' ? t.placement.place === 1 : t.placement.band === 1);
+  const champion = !!t && isChampion(b, t.placement);
 
   return (
     <GameFrame title={b.title} subtitle={`${b.entrants.length}体参加`} snapshot={s} onBack={() => (phase === 'result' ? exit() : undefined)} backLabel={phase === 'result' ? 'ホーム' : '大会中'}>
@@ -237,7 +229,7 @@ export function BattleScreen(props: {
             {phase === 'result' && t ? (
               <>
                 <h3>結果</h3>
-                <div style={{ fontSize: '28px', color: '#ffe066', textAlign: 'center' }}>{t.label}</div>
+                <div style={{ fontSize: '30px', color: '#ffe066', textAlign: 'center' }}>{t.label}</div>
                 <div>
                   {t.placement.wins}勝{t.placement.matches - t.placement.wins}敗
                 </div>
@@ -273,7 +265,7 @@ export function BattleScreen(props: {
             ) : (
               <>
                 <h3>次の試合</h3>
-                <div style={{ fontSize: '20px' }}>
+                <div style={{ fontSize: '24px' }}>
                   {b.entrants[current!.a!]!.name} vs {b.entrants[current!.b!]!.name}
                 </div>
                 <div class="g-muted">{me?.name} の試合です。監督として指示を出しましょう。</div>
@@ -413,7 +405,7 @@ export function FightView(props: { snapshot: Snap; masters: AppMasters; bracket:
     preloadSe(['vsCard', 'gong', 'ko', 'punchLight', 'punchHeavy', 'whiff', 'slowmo', 'roar', 'fire', 'water', 'wind', 'thunder', 'quake', 'holy', 'cheer', 'cheerBig', 'applause', 'crit', 'alarm', 'win', 'lose']);
     if (crowd > 0) setLoopSe('crowd', 0.4 + 0.6 * crowd);
     const myMonster = s.monsters.find((x) => x.monsterId === me.id);
-    const myApp = myMonster?.appearance ?? cpuAppearance(masters, me.speciesId, me.attrId);
+    const myApp = myMonster?.appearance ?? cpuAppearance(masters, me.speciesId, me.attrId, me.id);
     let cancelled = false;
     // 大会の格に合わせたスタジアム画像（public/stadium/、無ければ絵で描いた夜のスタジアム）
     void loadStadium(stadiumKeys(b)).then((st) => {
@@ -423,7 +415,7 @@ export function FightView(props: { snapshot: Snap; masters: AppMasters; bracket:
     });
     Promise.all([
       MonsterSprite.load({ snapshot: myApp, bodies: masters.bodies, commonParts: masters.commonParts }),
-      MonsterSprite.load({ snapshot: cpuAppearance(masters, foe.speciesId, foe.attrId), bodies: masters.bodies, commonParts: masters.commonParts })
+      MonsterSprite.load({ snapshot: cpuAppearance(masters, foe.speciesId, foe.attrId, foe.id), bodies: masters.bodies, commonParts: masters.commonParts })
     ])
       .then(([a, c]) => {
         if (cancelled) return;
@@ -880,7 +872,7 @@ export function FightView(props: { snapshot: Snap; masters: AppMasters; bracket:
           </>
         ) : (
           <>
-            <span class="g-chip" style={{ fontSize: '22px', height: '50px' }}>
+            <span class="g-chip" style={{ fontSize: '24px', height: '50px' }}>
               {result && result.winner === playerSide ? '勝利！' : '敗北…'}（{result?.reason}）
             </span>
             <button type="button" class="g-btn is-primary is-big" onClick={close}>

@@ -7,13 +7,17 @@ import { GOODS, GOODS_DURABILITY, goodsById, goodsImplemented, type GoodsDef } f
 import { GameFrame, GoodsIcon, Modal, fmtMil } from '../components/GameUi.tsx';
 import type { AppMasters } from '../masterLoader.ts';
 import { playSe } from '../sound.ts';
+import { TUTORIAL_GOODS_ID, currentTutorialStep } from '../../core/game/tutorial.ts';
 
 /** SHOP：戦闘グッズ26種を買う・現役に装備する（1体1個、大会1回で耐久1減る） */
 const CATEGORIES: GoodsDef['category'][] = ['基本能力', '戦術', '防御・持久', '状態異常'];
 
 export function ShopScreen(props: { snapshot: Snap; masters: AppMasters; onBack: () => void; onUpdate: (next: Snap, message: string) => Promise<void> }) {
   const { snapshot: s } = props;
-  const [cat, setCat] = useState<GoodsDef['category']>('基本能力');
+  // チュートリアルで試しに買うグッズ（クリティカルリング）のタブを最初に開く（2026-12-20）
+  const tutStep = currentTutorialStep(s.progress.tutorial)?.id;
+  const tutGoods = tutStep === 'openShop' || tutStep === 'buyGoods' ? goodsById(TUTORIAL_GOODS_ID) : undefined;
+  const [cat, setCat] = useState<GoodsDef['category']>(tutGoods?.category ?? '基本能力');
   const [msg, setMsg] = useState<string | null>(null);
   /** 現役が複数いるときは、装備する個体を選ぶ（DEC-20261212-50） */
   const actives = s.monsters.filter((m) => m.lifeStage === 1);
@@ -39,7 +43,7 @@ export function ShopScreen(props: { snapshot: Snap; masters: AppMasters; onBack:
         <div class="g-col" style={{ flex: 1 }}>
           <div class="g-tabs">
             {CATEGORIES.map((c) => (
-              <button key={c} type="button" class={`g-tab ${cat === c ? 'is-active' : ''}`} onClick={() => setCat(c)}>
+              <button key={c} type="button" class={`g-tab ${cat === c ? 'is-active' : ''} ${tutGoods?.category === c && cat !== c ? 'is-tutorial-goods' : ''}`} onClick={() => setCat(c)}>
                 {c}
               </button>
             ))}
@@ -47,7 +51,7 @@ export function ShopScreen(props: { snapshot: Snap; masters: AppMasters; onBack:
           <div class="g-panel is-scroll" style={{ flex: 1 }}>
             <div class="g-card-grid">
               {GOODS.filter((g) => g.category === cat).map((g) => (
-                <div key={g.id} class="g-card">
+                <div key={g.id} class={`g-card ${g.id === TUTORIAL_GOODS_ID ? 'is-tutorial-goods' : ''}`}>
                   <div class="g-goods-head">
                     <GoodsIcon goodsId={g.id} size={64} />
                     <b>{g.name}</b>
@@ -69,7 +73,7 @@ export function ShopScreen(props: { snapshot: Snap; masters: AppMasters; onBack:
             {actives.length > 1 && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
                 <span class="g-muted">装備する個体</span>
-                <select value={active?.monsterId ?? ''} onChange={(e) => setTargetId((e.target as HTMLSelectElement).value)} style={{ height: '30px', fontFamily: 'inherit', borderRadius: '8px', fontSize: '17px' }}>
+                <select value={active?.monsterId ?? ''} onChange={(e) => setTargetId((e.target as HTMLSelectElement).value)} style={{ height: '30px', fontFamily: 'inherit', borderRadius: '8px', fontSize: '20px' }}>
                   {actives.map((m) => (
                     <option key={m.monsterId} value={m.monsterId}>
                       {m.name}
@@ -99,7 +103,7 @@ export function ShopScreen(props: { snapshot: Snap; masters: AppMasters; onBack:
                   {active && (
                     <button
                       type="button"
-                      class={`g-btn is-small ${on ? 'is-on' : ''}`}
+                      class={`g-btn is-small g-equip-btn ${on ? 'is-on' : ''}`}
                       onClick={() => void props.onUpdate({ ...s, progress: equipGoods(s.progress, g.uid, on ? null : active.monsterId) }, on ? '装備を外しました' : `${active.name} に装備しました`)}
                     >
                       {on ? '外す' : `${active.name}に装備`}

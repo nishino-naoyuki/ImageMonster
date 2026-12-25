@@ -31,7 +31,7 @@ export function RecordsScreen(props: { snapshot: Snap; masters: AppMasters; onBa
         <Tabs<Tab>
           tabs={[
             ['dex', `図鑑（${dexOwnedCount(dexOf(s.progress))}/${dexTotal(masters.species.map((x) => x.id))}）`],
-            ['ranking', 'ランキング'],
+            ['ranking', 'モンスター'], // 2026-12-20 ユーザー指示：「ランキング」→「モンスター」（モンスターの数もここに出す）
             ['log', '大会成績'],
             ['rival', 'ライバル'],
             ['farm', `繁殖牧場（${farm.length}/${breedingCapacity(s)}）`],

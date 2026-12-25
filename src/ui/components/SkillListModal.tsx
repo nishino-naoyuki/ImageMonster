@@ -13,6 +13,8 @@ import '../styles/skills.css';
 export const ATTR_SHORT = ['炎', '水', '草', '雷', '地', '光', '闇'];
 export const SKILL_ATTR_COLOR = ['#ff6a3c', '#3fa9ff', '#4cc35a', '#ffc81f', '#c99a5b', '#fff0a0', '#a57bff'];
 const NO_ATTR_COLOR = '#c9d6f2';
+/** 種族の必殺技の色（2026-12-20） */
+export const SPECIES_SKILL_COLOR = '#ffb36b';
 const STATUS_ORDER: StatusKind[] = ['poison', 'burn', 'fear', 'para', 'conf', 'bind'];
 export const STATUS_COLOR: Record<StatusKind, string> = { poison: '#c07bff', burn: '#ff8a3c', fear: '#7f9bff', para: '#ffd426', conf: '#ff7ad9', bind: '#5fd27f' };
 const STATUS_FROM: Record<StatusKind, string> = {
@@ -25,6 +27,7 @@ const STATUS_FROM: Record<StatusKind, string> = {
 };
 
 export function skillAttrColor(k: SkillDef): string {
+  if (k.speciesId) return SPECIES_SKILL_COLOR;
   return k.attrId === null ? NO_ATTR_COLOR : (SKILL_ATTR_COLOR[k.attrId] ?? NO_ATTR_COLOR);
 }
 
@@ -36,6 +39,18 @@ function level(v: number, a: number, b: number): string {
 export function skillEffectText(k: SkillDef): string {
   const parts: string[] = [];
   if (k.status) parts.push(`${STATUS_LABEL[k.status.kind]}${Math.round(k.status.chance * 100)}％`);
+  if (k.status2) parts.push(`${STATUS_LABEL[k.status2.kind]}${Math.round(k.status2.chance * 100)}％`);
+  const fx = k.speciesFx;
+  if (fx) {
+    if (fx.type === 'sure') parts.push('ほぼ必中');
+    else if (fx.type === 'crit') parts.push('必ずクリティカル');
+    else if (fx.type === 'drain') parts.push(`HP吸収${Math.round(fx.value * 100)}％`);
+    else if (fx.type === 'heal') parts.push(`HP回復${Math.round(fx.value * 100)}％`);
+    else if (fx.type === 'pierce') parts.push(`防御${Math.round(fx.value * 100)}％無視`);
+    else if (fx.type === 'staUp') parts.push(`スタミナ＋${fx.value}`);
+    else if (fx.type === 'staBreak') parts.push(`相手スタミナ−${fx.value}`);
+    else if (fx.type === 'gaugeBreak') parts.push(`相手ゲージ−${fx.value}`);
+  }
   if (k.special === 'roar') parts.push('ひるませる');
   if (k.special === 'counter') parts.push('受け流して反撃');
   parts.push(`溜め${level(k.prep, 0.3, 0.6)}・スキ${level(k.recov, 0.6, 1.0)}`);
@@ -47,7 +62,7 @@ type KindFilter = 'all' | 'normal' | 'ult';
 type TypeFilter = 'all' | SkillKind;
 
 function compare(a: SkillDef, b: SkillDef, key: SortKey): number {
-  const attrOrd = (k: SkillDef) => (k.attrId === null ? -1 : k.attrId);
+  const attrOrd = (k: SkillDef) => (k.speciesId !== undefined ? 99 : k.attrId === null ? -1 : k.attrId);
   switch (key) {
     case 'power':
       return a.power - b.power;
@@ -64,9 +79,9 @@ function compare(a: SkillDef, b: SkillDef, key: SortKey): number {
 
 const COLS = '76px 244px 72px 70px 80px 112px 1fr';
 
-export function SkillListModal(props: { onClose: () => void; attrId?: number; learned?: readonly number[] }) {
+export function SkillListModal(props: { onClose: () => void; attrId?: number; speciesId?: string; learned?: readonly number[] }) {
   const [tab, setTab] = useState<'skills' | 'status'>('skills');
-  const [attr, setAttr] = useState<number | 'all' | 'none'>('all');
+  const [attr, setAttr] = useState<number | 'all' | 'none' | 'species'>('all');
   const [kind, setKind] = useState<KindFilter>('all');
   const [type, setType] = useState<TypeFilter>('all');
   /** 自分の属性で覚えられる技だけ（個体から開いたとき） */
@@ -77,7 +92,9 @@ export function SkillListModal(props: { onClose: () => void; attrId?: number; le
   const rows = useMemo(() => {
     const list = SKILLS.filter((k) => {
       if (ownOnly && props.attrId !== undefined && k.attrId !== null && k.attrId !== props.attrId) return false;
-      if (attr === 'none' && k.attrId !== null) return false;
+      if (ownOnly && props.attrId !== undefined && k.speciesId !== undefined && k.speciesId !== props.speciesId) return false;
+      if (attr === 'none' && (k.attrId !== null || k.speciesId !== undefined)) return false;
+      if (attr === 'species' && k.speciesId === undefined) return false;
       if (typeof attr === 'number' && k.attrId !== attr) return false;
       if (kind === 'normal' && k.ultimate) return false;
       if (kind === 'ult' && !k.ultimate) return false;
@@ -129,6 +146,7 @@ export function SkillListModal(props: { onClose: () => void; attrId?: number; le
             {ATTR_SHORT.map((a, i) => (
               <span key={a}>{chip(attr === i, a, () => setAttr(i), SKILL_ATTR_COLOR[i])}</span>
             ))}
+            {chip(attr === 'species', '種族', () => setAttr('species'), SPECIES_SKILL_COLOR)}
           </>
         )}
       </div>
@@ -182,7 +200,7 @@ export function SkillListModal(props: { onClose: () => void; attrId?: number; le
               return (
                 <div key={k.id} class={`sk-row ${k.ultimate ? 'is-ult' : ''} ${has ? 'is-has' : ''}`} style={{ gridTemplateColumns: COLS }}>
                   <span class="sk-attr" style={{ background: color }}>
-                    {k.attrId === null ? '無' : ATTR_SHORT[k.attrId]}
+                    {k.speciesId ? '種' : k.attrId === null ? '無' : ATTR_SHORT[k.attrId]}
                   </span>
                   <span class="sk-name">
                     {k.name}
@@ -202,7 +220,7 @@ export function SkillListModal(props: { onClose: () => void; attrId?: number; le
             })}
             {rows.length === 0 && <div class="sk-muted" style={{ padding: '16px' }}>条件に合う技がありません</div>}
           </div>
-          <div class="sk-muted">見出しを押すと並べ替え。属性の技は同じ属性の個体だけが覚えられる。難易度★1つごとに習得訓練＋1日。</div>
+          <div class="sk-muted" style={{ fontSize: '20px' }}>見出しを押すと並べ替え。属性の技は同じ属性の個体だけが覚えられる。難易度★1つごとに習得訓練＋1日。</div>
         </>
       )}
     </Modal>

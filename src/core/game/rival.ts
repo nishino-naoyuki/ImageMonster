@@ -16,7 +16,7 @@ import { dayToCalendarDate } from '../types/world.ts';
 import { cpuTrainerSex, listCpuTrainers } from './cpuTrainers.ts';
 import { isCpuActive } from './cpuWorld.ts';
 import { DAYS_PER_YEAR, isCompetitionAge } from './rules.ts';
-import { INITIAL_SKILL_IDS, learnableSkills, type SkillDef } from './skills.ts';
+import { INITIAL_SKILL_IDS, learnableSkills, skillById, speciesSkillFor, type SkillDef } from './skills.ts';
 import type { CpuMonster, GameProgress } from './state.ts';
 import { hashSeed, type Bracket, type Season } from './tournament.ts';
 import type { PlayerTournamentResult } from './tournamentDay.ts';
@@ -178,7 +178,18 @@ export function amuletStock(p: GameProgress): AmuletStock {
 
 export function addAmulets(p: GameProgress, grade: AmuletGrade, count: number): GameProgress {
   const st = amuletStock(p);
-  return { ...p, amulets: { ...st, [grade]: Math.max(0, st[grade] + count) } };
+  return { ...p, amulets: { ...st, [grade]: Math.max(0, st[grade] + count) }, ...(count > 0 ? { amuletsSeen: true } : {}) };
+}
+
+/** 能力アップお守りを画面に出すか：一度でももらっていれば出す（2026-12-20 ユーザー「もらうまで隠してほしい」）。旧セーブは今持っていれば出す */
+export function amuletsKnown(p: GameProgress): boolean {
+  const st = amuletStock(p);
+  return !!p.amuletsSeen || AMULET_GRADES.some((g) => st[g] > 0);
+}
+
+/** 使うと選んだお守りのうち、実際に持っているものだけを返す（持っていなければ null） */
+export function usableAmulet(p: GameProgress | undefined, grade: AmuletGrade | null): AmuletGrade | null {
+  return p && grade && amuletStock(p)[grade] > 0 ? grade : null;
 }
 
 /** お守りを1つ使う（持っていなければ null） */
@@ -267,6 +278,13 @@ export function rivalMarkOf(p: GameProgress, id: string): 'delegate' | 'rival' |
   if (c.delegateId && c.delegateId === id) return 'delegate';
   if (c.aceId === id) return 'rival';
   return null;
+}
+
+/** 代表・エースの札を付ける ID の表（トーナメント表など、たくさん出すところ用） */
+export function rivalMarks(p: GameProgress): Record<string, 'delegate' | 'rival'> {
+  const c = p.rival?.current;
+  if (!c || c.outcome) return {};
+  return { ...(c.delegateId ? { [c.delegateId]: 'delegate' as const } : {}), [c.aceId]: 'rival' as const };
 }
 
 /** 勝率（試合0なら0）。表示用の％ */
@@ -397,6 +415,14 @@ export function aceSkills(d: RivalDef): number[] {
   return [...INITIAL_SKILL_IDS, ...normals.slice(0, 3).map((k) => k.id), ...(ult ? [ult.id] : [])];
 }
 
+/** エースの技：型に合う技＋必殺技は種族の必殺技（あれば） */
+export function aceSkillsWithSpecies(d: RivalDef, speciesId: string): number[] {
+  const base = aceSkills(d);
+  const own = speciesSkillFor(speciesId);
+  if (!own) return base;
+  return [...base.filter((id) => !skillById(id)?.ultimate), own.id];
+}
+
 const GEN_MARK = ['', '', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ'];
 export function aceNameOf(d: RivalDef, gen: number): string {
   return gen <= 1 ? d.aceName : `${d.aceName}${GEN_MARK[gen] ?? `${gen}世`}`;
@@ -450,7 +476,8 @@ export function createAce(params: {
     fatigue: 0,
     injuryDays: 0,
     tier: 3,
-    skillIds: aceSkills(d),
+    // エースは種族の必殺技を使う（2026-12-20：種族の必殺技を対戦で見せる）
+    skillIds: aceSkillsWithSpecies(d, sp.id),
     retired: false,
     lineageId: parent?.lineageId ?? sp.numId,
     constitution: 3,

@@ -9,7 +9,10 @@ import { Mulberry32Rng, type ISeededRng } from '../rng/seededRng.ts';
 import type { AttributeDef, CalendarMaster, RegionsDistrictsMaster, SpeciesDef } from '../types/master.ts';
 import type { MonsterEntity, StatTuple8 } from '../types/monster.ts';
 import { dayToCalendarDate, type StaffOverallRank, type StaffRecord, type WorldSnapshot } from '../types/world.ts';
-import { BIRTH_DAY_IN_YEAR, nextBirthDay } from './breedingCycle.ts';
+import type { BreedingMasters } from '../genetics/breedingService.ts';
+import { BIRTH_DAY_IN_YEAR, isBreedingSeason, nextBirthDay } from './breedingCycle.ts';
+import { runCpuBreeding } from './cpuBreeding.ts';
+import { recordRemovedOffspring } from './cpuOffspringLog.ts';
 import { markDexSeen } from './dex.ts';
 import { cpuDailyStep, estimateCpuRetirements, initCpuWorld, isCpuActive, spawnCpuBirths } from './cpuWorld.ts';
 import { achievementScore, applyMoney, emptyCareer, generateStaffMarket, monthlySettlement, rollMediaOffers, wearGoods } from './economy.ts';
@@ -41,6 +44,11 @@ export interface GameMasters {
   regions: RegionsDistrictsMaster;
   species: SpeciesDef[];
   attributes: AttributeDef[];
+  /**
+   * CPU 牧場の種付けの配合計算に使うマスター（外見・ニックス、DEC-20261220-16）。
+   * 無いときは、CPU の子は牧場の区分でくじで作る（親は持たない）
+   */
+  breeding?: BreedingMasters;
 }
 
 export type Snap = WorldSnapshot & { progress: GameProgress };
@@ -410,9 +418,16 @@ export function processDay(params: { snapshot: Snap; masters: GameMasters; playe
   // 4) CPU箱庭（ライバルのエースは年末の結果発表まで寿命を延ばす）
   const aceId = s.progress.rival?.current && !s.progress.rival.current.outcome ? s.progress.rival.aceId : null;
   const cpuIn = aceId ? protectAceLifespan(s.progress.cpu, aceId, day) : s.progress.cpu;
-  const cpuOut = cpuDailyStep({ rng, cpu: cpuIn, today: day, isTournamentDay: tDay, species: masters.species, seq: s.progress.cpuSeq });
+  const cpuOut = cpuDailyStep({ rng, cpu: cpuIn, today: day, isTournamentDay: tDay, species: masters.species, seq: s.progress.cpuSeq, regions: masters.regions });
   let cpuBirths = s.progress.cpuBirths ?? [];
-  if (Object.keys(cpuOut.retiredByDistrict).length > 0) {
+  const year0 = Math.floor(day / DAYS_PER_YEAR);
+  const bredThisYear = s.progress.cpuBreedYear === year0;
+  if (Object.keys(cpuOut.retiredByDistrict).length > 0 && bredThisYear) {
+    // DEC-20261220-16：引退した数の子は、4月にその牧場で種付けしてある（翌年3月最終週に生まれる）
+    const total = Object.values(cpuOut.retiredByDistrict).reduce((a, b) => a + b, 0);
+    events.push(`全国の牧場で${total}体のモンスターが引退しました。4月に種付けした子が来年の3月最終週に生まれます`);
+  } else if (Object.keys(cpuOut.retiredByDistrict).length > 0) {
+    // 旧セーブで、その年の CPU の種付けをしていなかったとき：これまでどおり引退した数だけ地区で生まれる
     // 12月に引退した数だけ、翌年3月最終週に生まれる（DEC-20261212-39）
     const dueDay = nextBirthDay(day + 1);
     const counts: Record<string, number> = { ...(cpuBirths.find((b) => b.dueDay === dueDay)?.counts ?? {}) };
@@ -421,7 +436,37 @@ export function processDay(params: { snapshot: Snap; masters: GameMasters; playe
     const total = Object.values(cpuOut.retiredByDistrict).reduce((a, b) => a + b, 0);
     events.push(`全国の牧場で${total}体のモンスターが引退しました。来年の3月最終週に同じ数の子が生まれます`);
   }
-  s = { ...s, progress: { ...s.progress, cpu: cpuOut.cpu, cpuSeq: cpuOut.seq, cpuBirths } };
+  // 他牧場の子がいなくなったら、産駒実績のために記録を残す（2026-12-21）
+  const offspring = cpuOut.removed.some((c) => c.sireId)
+    ? recordRemovedOffspring(s.progress.cpuOffspringLog ?? [], s.progress.cpuOffspringStats ?? {}, cpuOut.removed, new Set([...cpuOut.cpu.map((c) => c.id), ...s.monsters.map((m) => m.monsterId)]), day)
+    : null;
+  s = { ...s, progress: { ...s.progress, cpu: cpuOut.cpu, cpuSeq: cpuOut.seq, cpuBirths, ...(offspring ? { cpuOffspringLog: offspring.log, cpuOffspringStats: offspring.stats } : {}) } };
+  // CPU 牧場の種付け（種付け期間に入った最初の日に1回。DEC-20261220-16）
+  if (isBreedingSeason(day) && !bredThisYear) {
+    const bred = runCpuBreeding({
+      cpu: s.progress.cpu,
+      seq: s.progress.cpuSeq,
+      day,
+      worldId: s.meta.worldId,
+      rngSeed: hashSeed(s.meta.rngState, 'cpu-breed', day),
+      regions: masters.regions,
+      species: masters.species,
+      ...(masters.breeding ? { breeding: masters.breeding } : {}),
+      ancestors: s.progress.cpuAncestors ?? []
+    });
+    s = {
+      ...s,
+      progress: {
+        ...s.progress,
+        cpu: bred.cpu,
+        cpuSeq: bred.seq,
+        cpuBreedYear: year0,
+        cpuPregnancies: [...(s.progress.cpuPregnancies ?? []), ...bred.pregnancies],
+        cpuAncestors: bred.ancestors
+      }
+    };
+    if (bred.bred > 0) events.push(`全国の牧場で${bred.bred}体の種付けがありました（12月に引退する数と同じ）。来年の3月最終週に生まれます`);
+  }
   // ライバルのエースが引退したら、子が次のエースになる（docs/design/27 §3）
   const ace = replaceRetiredAce(s.progress, day, masters.species, s.playerCenter.areaId);
   if (ace.event) {
@@ -586,7 +631,8 @@ export function processBirths(s: Snap, day: number, species: SpeciesDef[]): { sn
   const pregnancies = s.progress.pregnancies ?? [];
   const due = pregnancies.filter((p) => p.dueDay <= day);
   const cpuDue = (s.progress.cpuBirths ?? []).filter((b) => b.dueDay <= day);
-  if (due.length === 0 && cpuDue.length === 0) return { snapshot: s, events };
+  const cpuPreg = (s.progress.cpuPregnancies ?? []).filter((p) => p.dueDay <= day);
+  if (due.length === 0 && cpuDue.length === 0 && cpuPreg.length === 0) return { snapshot: s, events };
   let next: Snap = s;
   if (due.length > 0) {
     const have = new Set(next.monsters.map((m) => m.monsterId));
@@ -607,6 +653,13 @@ export function processBirths(s: Snap, day: number, species: SpeciesDef[]): { sn
     const out = spawnCpuBirths({ rng, cpu: next.progress.cpu, seq: next.progress.cpuSeq, counts, species, today: day });
     next = { ...next, progress: { ...next.progress, cpu: out.cpu, cpuSeq: out.seq, cpuBirths: (next.progress.cpuBirths ?? []).filter((b) => b.dueDay > day) } };
     if (out.born > 0) events.push(`全国の牧場で${out.born}体のモンスターが生まれました`);
+  }
+  if (cpuPreg.length > 0) {
+    // CPU 牧場で4月に種付けした子（DEC-20261220-16）
+    const have = new Set(next.progress.cpu.map((c) => c.id));
+    const born = cpuPreg.filter((p) => !have.has(p.child.id)).map((p) => ({ ...p.child, birthDay: day }));
+    next = { ...next, progress: { ...next.progress, cpu: [...next.progress.cpu, ...born], cpuPregnancies: (next.progress.cpuPregnancies ?? []).filter((p) => p.dueDay > day) } };
+    if (born.length > 0) events.push(`全国の牧場で${born.length}体のモンスターが生まれました`);
   }
   return { snapshot: next, events };
 }

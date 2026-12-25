@@ -13,6 +13,7 @@
  */
 import { isPartPaired } from '../../core/appearance/appearanceGenetics.ts';
 import { withFaceLayoutFix } from '../../core/appearance/faceLayoutFix.ts';
+import { loadElementDef } from '../../proto2d/frames/frameSprite.ts';
 import type {
   AppearancePartCategory,
   BodyAssetDef,
@@ -23,7 +24,8 @@ import type {
 const BASE = '/sprites/walk_s/';
 /** 焼いたシートの1コマの大きさ（px）。800×800 のスプライト座標をこの大きさに縮める */
 export const BAKE = 112;
-const CACHE_NAME = 'imamon-ranch-walk-v1';
+// 2026-12-19：描き直した歩きの絵と属性ごとの顔位置にしたので v2 へ（端末に残った古い焼き済みシートを使わない）。2026-12-20：炎の11〜13の顔位置を直したので v3 へ。同日、歩きの顔位置の直しとネコ（05）の絵の鼻・口消しで v4 へ
+const CACHE_NAME = 'imamon-ranch-walk-v4';
 const DRAW_ORDER: AppearancePartCategory[] = ['ears', 'horns', 'crests', 'eyes', 'noses', 'mouths'];
 /** frameAnim.ts と同じ：絵の縮尺が仕様（0.64）より小さい種族 */
 const ART_SCALE: Record<string, number> = { '03': 0.606, '18': 0.595, '19': 0.584, '20': 0.59 };
@@ -42,6 +44,8 @@ interface WalkDef {
   centerX: number;
   actions: { walk?: { frames: number; durations: number[] } };
   face: { walk?: [number, number, number][] };
+  /** 属性ごとの上書き（{ID}_{属性}.json）を使った（その属性のボディ画像が基準の絵。2026-12-19） */
+  ownArt?: boolean;
 }
 
 /** 焼き上がった歩きシート */
@@ -92,8 +96,9 @@ function loadManifest(): Promise<Manifest> {
 const defCache = new Map<string, Promise<WalkDef>>();
 type FaceFix = Record<string, { walk?: [number, number, number][] }>;
 let faceFixP: Promise<FaceFix> | null = null;
-function loadWalkDef(speciesId: string): Promise<WalkDef> {
-  let p = defCache.get(speciesId);
+function loadWalkDef(speciesId: string, element: string): Promise<WalkDef> {
+  const key = `${speciesId}_${element}`;
+  let p = defCache.get(key);
   if (!p) {
     faceFixP ??= fetch('/sprites/frames_gpt/face_fix.json')
       .then((r) => r.json())
@@ -101,15 +106,22 @@ function loadWalkDef(speciesId: string): Promise<WalkDef> {
       .catch(() => ({}));
     p = Promise.all([
       fetch(`/sprites/frames_gpt/${speciesId}/${speciesId}.json`).then(async (r) =>
-        JSON.parse((await r.text()).replace(/^﻿/, '')) as WalkDef
+        JSON.parse((await r.text()).replace(/^\uFEFF/, '')) as WalkDef
       ),
-      faceFixP
-    ]).then(([def, fix]) => {
-      const f = fix[speciesId]?.walk;
-      if (f) def.face = { ...def.face, walk: f };
+      faceFixP,
+      // 属性ごとの上書き（2026-12-19 の描き直し素材。炎には無い）
+      loadElementDef('frames_gpt', speciesId, element)
+    ]).then(([def, fix, el]) => {
+      if (el?.face.walk) {
+        def.face = { ...def.face, walk: el.face.walk };
+        def.ownArt = true;
+      } else {
+        const f = fix[speciesId]?.walk;
+        if (f) def.face = { ...def.face, walk: f };
+      }
       return def;
     });
-    defCache.set(speciesId, p);
+    defCache.set(key, p);
   }
   return p;
 }
@@ -157,7 +169,7 @@ async function loadOrBake(
   commonParts: Record<string, CommonPartDef>
 ): Promise<WalkerSheet | null> {
   const t0 = performance.now();
-  const def = await loadWalkDef(appearance.speciesId);
+  const def = await loadWalkDef(appearance.speciesId, appearance.element);
   const walk = def.actions.walk;
   if (!walk) return null;
   const meta = (): Omit<WalkerSheet, 'image' | 'ms' | 'source' | 'bytes'> & { footX: number; footY: number } => ({
@@ -269,7 +281,8 @@ interface FrameTf {
 /** コマ（512px 座標）→ スプライト（800 座標）の変換。frameAnim.ts の loadFrameAnim と同じ式 */
 function frameTransform(def: WalkDef, a: MonsterAppearanceSnapshot, bodies: BodyAssetDef[], manifest: Manifest | null): FrameTf {
   const body = bodies.find((b) => b.speciesId === a.speciesId && b.element === a.element);
-  const fire = bodies.find((b) => b.speciesId === a.speciesId && b.element === 'fire') ?? body;
+  // 顔の基準点は、炎の絵が基準の素材では炎のボディ画像、属性ごとに描き直した素材ではその属性のボディ画像で求める
+  const fire = (def.ownArt ? body : bodies.find((b) => b.speciesId === a.speciesId && b.element === 'fire')) ?? body;
   const src = body?.sourceCrop ?? [0, 0, 800, 800];
   const dst = body?.destinationRect ?? [0, 0, 800, 800];
   const bbox = manifest?.bodyBBox[`${a.speciesId}_${a.element}`] ?? [0, 0, 800, 800];

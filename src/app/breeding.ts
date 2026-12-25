@@ -7,22 +7,22 @@
  * 種付け期間（4月第1週〜5月最終週）だけ配合でき、子は翌年3月最終週に生まれる（DEC-20261212-36・37）。
  */
 import { birthDateLabel, breedingSeasonNote, dueDayFor } from '../core/game/breedingCycle.ts';
-import { createAppearanceSnapshot } from '../core/appearance/appearanceGenetics.ts';
 import { breedMonsters, previewBreedingPair, type BreedingMasters, type BreedingPairPreview } from '../core/genetics/breedingService.ts';
 import { monsterToPedigreeEntry, type PedigreeEntry, type PedigreeLookup } from '../core/genetics/pedigreeService.ts';
-import { cpuGrowthParams } from '../core/game/cpuWorld.ts';
+import { cpuStudScore } from '../core/game/cpuWorld.ts';
+import { generateSyntheticPedigree } from '../core/genetics/syntheticPedigree.ts';
+import { CpuPedigreeBook, cpuToMonsterEntity } from '../core/game/cpuBreeding.ts';
 import type { Snap } from '../core/game/dayProcessor.ts';
 import { applyMoney } from '../core/game/economy.ts';
 import { BREEDING_INTERVAL_DAYS, BREEDING_MIN_AGE_DAYS, JUVENILE_MAX } from '../core/game/rules.ts';
 import { autoEquip, INITIAL_SKILL_IDS } from '../core/game/skills.ts';
 import type { CpuMonster } from '../core/game/state.ts';
 import { hashSeed } from '../core/game/tournament.ts';
+import { displayAncestorName } from '../core/game/names.ts';
 import { Mulberry32Rng } from '../core/rng/seededRng.ts';
 import { AMULET_NAME, amuletStock, applyAmuletToPotential, consumeAmulet, type AmuletGrade } from '../core/game/rival.ts';
-import type { AppearanceElementId } from '../core/types/appearance.ts';
 import type { MonsterEntity } from '../core/types/monster.ts';
 
-const ELEMENTS: AppearanceElementId[] = ['fire', 'water', 'grass', 'lightning', 'earth', 'light', 'dark'];
 
 export function isBreedable(m: { birthDay: number; lastBredDay?: number | null | undefined }, day: number): boolean {
   if (day - m.birthDay < BREEDING_MIN_AGE_DAYS) return false;
@@ -37,54 +37,14 @@ export function breedableReason(m: { birthDay: number; lastBredDay?: number | nu
   return null;
 }
 
-/** CPU の繁殖オスを配合計算用の個体にする（外見は種族の標準顔【仮決め】） */
-export function cpuToMonster(c: CpuMonster, s: Snap, masters: Pick<BreedingMasters, 'speciesDefaults' | 'speciesLayouts'>): MonsterEntity {
-  const baseline = masters.speciesDefaults[c.speciesId]!;
-  const layout = masters.speciesLayouts[c.speciesId]!;
-  const element = ELEMENTS[c.attrId] ?? 'fire';
-  return {
-    monsterId: c.id,
-    worldId: s.meta.worldId,
-    centerId: `cpu-${c.district}`,
-    originCenterId: `cpu-${c.district}`,
-    name: c.name,
-    sex: c.sex,
-    lifeStage: 2,
-    speciesId: c.speciesId,
-    attrId: c.attrId,
-    lineageId: c.lineageId,
-    sireId: null,
-    damId: null,
-    generation: 1,
-    birthDay: c.birthDay,
-    birthUtcMs: 0,
-    appearance: createAppearanceSnapshot(c.speciesId, element, baseline, baseline, layout),
-    potentialStats: c.pot,
-    currentStats: c.cur,
-    growthType: c.growthType,
-    growthParams: cpuGrowthParams(c.growthType),
-    stability: 3,
-    constitution: c.constitution,
-    lifespanDays: c.lifespanDays,
-    fatigue: 0,
-    injurySeverity: 0,
-    injuryDaysLeft: 0,
-    untrainedStreak: 0,
-    factorMask32: 0,
-    skillIds: c.skillIds,
-    equippedSkillIds: [],
-    lastBredDay: c.lastBredDay ?? null,
-    bestStrengthPt: 0,
-    offspringPtSum: 0,
-    offspringRacedCnt: 0,
-    totalPrizeMil: 0
-  } as MonsterEntity;
+/** CPU の繁殖オスを配合計算用の個体にする（core/game/cpuBreeding.ts の cpuToMonsterEntity。親を持つ CPU は親も入る） */
+export function cpuToMonster(c: CpuMonster, s: Snap, masters: Pick<BreedingMasters, 'speciesDefaults' | 'speciesLayouts'> & Partial<Pick<BreedingMasters, 'partCompatibility'>>): MonsterEntity {
+  return cpuToMonsterEntity(c, s.meta.worldId, masters);
 }
 
 /** 他牧場の繁殖オスの配合料（§1.79 の価格帯。評価は現役時代の実績から【仮決め】） */
 export function studFee(c: CpuMonster): { rank: string; fee: number } {
-  const winRate = c.matches > 0 ? c.wins / c.matches : 0;
-  const score = Math.min(100, c.titles.length * 18 + winRate * 40 + Math.min(20, c.wins * 0.5));
+  const score = cpuStudScore(c);
   const bands: [number, string, number, number][] = [
     [90, 'S', 70000, 100000],
     [75, 'A', 40000, 70000],
@@ -102,6 +62,8 @@ export function studFee(c: CpuMonster): { rank: string; fee: number } {
 export interface SireOption {
   key: string;
   monster: MonsterEntity;
+  /** 他牧場（CPU）の父の5代血統（2026-12-20：CPU の血統が「不明」にならないように）。自牧場の父は空 */
+  ancestors: PedigreeEntry[];
   external: boolean;
   fee: number;
   feeRank: string | null;
@@ -113,15 +75,16 @@ export function sireOptions(s: Snap, masters: BreedingMasters, districtName: (id
   const day = s.meta.currentDay;
   const own: SireOption[] = s.monsters
     .filter((m) => m.lifeStage === 2 && m.sex === 0)
-    .map((m) => ({ key: m.monsterId, monster: m, external: false, fee: 0, feeRank: null, location: '自牧場', note: breedableReason(m, day) }));
+    .map((m) => ({ key: m.monsterId, monster: m, ancestors: [], external: false, fee: 0, feeRank: null, location: '自牧場', note: breedableReason(m, day) }));
   const ext: SireOption[] = s.progress.cpu
     .filter((c) => c.retired && c.sex === 0 && isBreedable(c, day) && masters.speciesDefaults[c.speciesId] && masters.speciesLayouts[c.speciesId])
     .map((c) => {
       const f = studFee(c);
-      return { key: c.id, monster: cpuToMonster(c, s, masters), external: true, fee: f.fee, feeRank: f.rank, location: districtName(c.district), note: null };
+      const ped = cpuPedigree(cpuToMonster(c, s, masters), s, masters);
+      return { key: c.id, monster: ped.monster, ancestors: ped.ancestors, external: true, fee: f.fee, feeRank: f.rank, location: districtName(c.district), note: null };
     })
-    .sort((a, b) => b.fee - a.fee)
-    .slice(0, 30);
+    // 全国の繁殖オスを全部出す（DEC-20261220-16：約100体。旧：配合料の高い30体まで）
+    .sort((a, b) => b.fee - a.fee);
   return [...own, ...ext];
 }
 
@@ -161,15 +124,36 @@ export function juvenileSlotsUsed(s: Snap): number {
   return s.monsters.filter((m) => m.lifeStage === 0).length + (s.progress.pregnancies ?? []).length;
 }
 
-export function pedigreeLookup(s: Snap, extra: MonsterEntity[] = []): PedigreeLookup {
+/**
+ * CPU の個体の5代血統（2026-12-20 ユーザー「CPU種モンスターの血統が不明なのは解せない」）。
+ * CPU は親を持たずに作られるので、写真誕生と同じ擬似血統（generateSyntheticPedigree）を、箱庭と個体の ID から毎回同じ形で作る。
+ * 種族・属性・系統・潜在能力・希少種のレシピの決まりに沿った祖先になる。種付けすると、子の血統にもこの祖先が入る
+ */
+export function cpuPedigree(m: MonsterEntity, s: Snap, masters: Pick<BreedingMasters, 'species'>): { monster: MonsterEntity; ancestors: PedigreeEntry[] } {
+  if (m.sireId || m.damId) {
+    // CPU の種付けで生まれた個体（DEC-20261220-16）：親と祖先は生きている CPU と progress.cpuAncestors から引く
+    if (!s.progress.cpu.some((c) => c.id === m.monsterId)) return { monster: m, ancestors: [] };
+    const book = new CpuPedigreeBook(s.meta.worldId, s.progress.cpu, s.progress.cpuAncestors ?? [], masters.species);
+    return { monster: m, ancestors: book.ancestorsOf(monsterToPedigreeEntry(m), 4) };
+  }
+  try {
+    const syn = generateSyntheticPedigree({ founder: m, speciesList: masters.species, seed: hashSeed(s.meta.worldId, 'cpu-pedigree', m.monsterId), inbreeding: 'none' });
+    return { monster: syn.founder, ancestors: syn.ancestors };
+  } catch {
+    return { monster: m, ancestors: [] };
+  }
+}
+
+export function pedigreeLookup(s: Snap, extra: MonsterEntity[] = [], extraAncestors: readonly PedigreeEntry[] = []): PedigreeLookup {
   const map = new Map<string, PedigreeEntry>();
-  for (const a of s.pedigreeAncestors ?? []) map.set(a.monsterId, a);
+  // 旧セーブの「〇〇の父」という架空の祖先の名前は、架空の名前に読み替えて見せる（2026-12-20）
+  for (const a of [...(s.pedigreeAncestors ?? []), ...extraAncestors]) map.set(a.monsterId, { ...a, name: displayAncestorName(a.monsterId, a.name) });
   for (const m of [...s.monsters, ...extra]) map.set(m.monsterId, monsterToPedigreeEntry(m));
   return (id) => map.get(id);
 }
 
 export function previewPair(s: Snap, sire: SireOption, dam: MonsterEntity, masters: BreedingMasters): BreedingPairPreview {
-  return previewBreedingPair({ father: sire.monster, mother: dam, lookup: pedigreeLookup(s, [sire.monster]), masters });
+  return previewBreedingPair({ father: sire.monster, mother: dam, lookup: pedigreeLookup(s, [sire.monster], sire.ancestors), masters });
 }
 
 export type BreedResult = { ok: true; snapshot: Snap; child: MonsterEntity; dueDay: number; message: string } | { ok: false; error: string };
@@ -197,7 +181,7 @@ export function executeBreeding(s: Snap, sire: SireOption, dam: MonsterEntity, m
     father: sire.monster,
     mother: dam,
     childContext: { worldId: s.meta.worldId, centerId: s.playerCenter.centerId, monsterId, name: name || 'こども', birthDay: dueDay, birthUtcMs: nowUtcMs },
-    lookup: pedigreeLookup(s, [sire.monster]),
+    lookup: pedigreeLookup(s, [sire.monster], sire.ancestors),
     masters,
     rng
   });
@@ -217,7 +201,12 @@ export function executeBreeding(s: Snap, sire: SireOption, dam: MonsterEntity, m
     ...s,
     monsters: s.monsters.map((m) => (m.monsterId === dam.monsterId || m.monsterId === sire.monster.monsterId ? { ...m, lastBredDay: day } : m)),
     pedigreeAncestors: sire.external
-      ? [...(s.pedigreeAncestors ?? []).filter((a) => a.monsterId !== sire.monster.monsterId), monsterToPedigreeEntry(sire.monster)]
+      ? (() => {
+          // 他牧場の父とその祖先を、子の血統のために残す（同じ祖先は1つだけ）
+          const add = [...sire.ancestors, monsterToPedigreeEntry(sire.monster)];
+          const ids = new Set(add.map((a) => a.monsterId));
+          return [...(s.pedigreeAncestors ?? []).filter((a) => !ids.has(a.monsterId)), ...add];
+        })()
       : s.pedigreeAncestors ?? [],
     progress: {
       ...s.progress,

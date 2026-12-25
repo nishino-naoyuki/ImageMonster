@@ -12,7 +12,7 @@ import '../styles/game-event.css';
 import { playSe } from '../sound.ts';
 
 /** 挿絵の下中央にモンスターを重ねるイベント（docs/design/18 の★） */
-const STAR_EVENTS = new Set(['G01', 'S01', 'S02', 'S04', 'S09', 'R01', 'M02', 'M08', 'T05']);
+const STAR_EVENTS = new Set(['G01', 'S01', 'S02', 'S04', 'S05', 'S07', 'S08', 'S09', 'R01', 'R02', 'R07', 'M02', 'M05', 'M06', 'M08', 'T05']);
 
 /** 季節ごとの代わりの背景（挿絵が無いとき） */
 const FALLBACK_BG: Record<string, string> = {
@@ -32,7 +32,18 @@ const FALLBACK_BG: Record<string, string> = {
   T13: 'linear-gradient(160deg,#ff9a3c,#2a3a66)',
   T14: 'linear-gradient(160deg,#ffd27a,#5a6a9a)',
   T15: 'linear-gradient(160deg,#3a0a10,#c0392b)',
-  T09: 'linear-gradient(160deg,#0f1b33,#6b4fb0)'
+  T09: 'linear-gradient(160deg,#0f1b33,#6b4fb0)',
+  // 2026-12-20 追加
+  K01: 'linear-gradient(160deg,#e8d5a8,#a07a48)',
+  S03: 'linear-gradient(160deg,#6f8fb0,#b8d8e8)',
+  S05: 'linear-gradient(160deg,#2a1a50,#ff8a3c)',
+  S07: 'linear-gradient(160deg,#ffb347,#d84a2a)',
+  S08: 'linear-gradient(160deg,#e8f4ff,#9ab8e0)',
+  R02: 'linear-gradient(160deg,#ffe066,#9fe0ff)',
+  R04: 'linear-gradient(160deg,#8a7a6a,#c8b8a0)',
+  R07: 'linear-gradient(160deg,#ffd6a8,#c8f5a0)',
+  M05: 'linear-gradient(160deg,#4c8a4a,#c8f5a0)',
+  M06: 'linear-gradient(160deg,#ffc2d4,#fff2a8)'
 };
 
 /** ライバル対決の今の成績：代表とエースを並べ、勝率の棒と決着戦の星取り（docs/design/27 §6） */
@@ -59,7 +70,7 @@ function RivalPanel(props: { view: NonNullable<GameEvent['rivalView']>; snapshot
       </div>
       <div class="ge-rival-side is-rival">
         <span class="g-rival-tag is-rival">ライバル</span>
-        {v.aceSpeciesId && <Portrait monster={{ name: v.aceName, appearance: cpuAppearance(masters, v.aceSpeciesId, v.aceAttrId) }} masters={masters} size={110} />}
+        {v.aceSpeciesId && <Portrait monster={{ name: v.aceName, appearance: cpuAppearance(masters, v.aceSpeciesId, v.aceAttrId, v.aceId) }} masters={masters} size={110} />}
         <b>{v.aceName}</b>
       </div>
     </div>

@@ -51,7 +51,7 @@ export function DamOfferModal(props: { snapshot: Snap; masters: AppMasters; onDo
         </>
       }
     >
-      <p style={{ lineHeight: 1.6, margin: 0 }}>
+      <p style={{ lineHeight: 1.4, margin: 0, fontSize: '24px' }}>
         近所の牧場主の {seller} さんが訪ねてきました。「繁殖用のメスを譲ってもいいよ。4月第1週〜5月最終週が種付けの期間だ。
         種付けすれば、来年の3月最終週に子が生まれるよ」
         <br />
@@ -70,16 +70,16 @@ export function DamOfferModal(props: { snapshot: Snap; masters: AppMasters; onDo
             }}
           >
             <Portrait monster={x.monster} masters={masters} size={110} />
-            <b style={{ fontSize: '20px' }}>{x.monster.name} ♀</b>
+            <b style={{ fontSize: '24px' }}>{x.monster.name} ♀</b>
             <span class="g-muted">
               {speciesName(masters, x.monster.speciesId)}・{attrName(masters, x.monster.attrId)}属性・{ageText(today, x.monster.birthDay)}
             </span>
             <span class="g-muted">体質 {CONSTITUTION_LABEL[x.monster.constitution]}</span>
-            <span style={{ fontSize: '20px' }}>{fmtMil(x.price)}</span>
+            <span style={{ fontSize: '24px' }}>{fmtMil(x.price)}</span>
           </button>
         ))}
       </div>
-      <div>
+      <div style={{ display: 'grid', gridTemplateRows: 'repeat(4, auto)', gridAutoFlow: 'column', gridAutoColumns: '1fr', columnGap: '28px' }}>
         {STAT_NAMES.map((n, k) => (
           <div key={k} class="g-stat-row">
             <span>{n}</span>

@@ -8,10 +8,10 @@ import type { Bracket, MatchRec } from '../../core/game/tournament.ts';
  * 次の試合が終わるまでは次の列の手前で止まり、勝てばさらに先へ伸びる。優勝者の線はトロフィーまで届く。
  * 空き枠（不戦勝）の行は詰めて表示する。プレイヤーの行が見えるように自動でスクロールする。
  */
-const ROW_H = 26;
-const NAME_W = 150;
-const COL_W = 34;
-const CENTER_W = 120;
+const ROW_H = 34;
+const NAME_W = 200;
+const COL_W = 38;
+const CENTER_W = 100;
 /** グッズの種類の色（名前の横の印、DEC-20261213-06） */
 const GOODS_DOT: Record<string, string> = { 基本能力: '#e0553a', 状態異常: '#3fa35a', 戦術: '#3f7fd6', '防御・持久': '#b07a2a' };
 const TOP = 70;
@@ -101,8 +101,8 @@ export function TournamentBracket(props: { bracket: Bracket; current: MatchRec |
     if (el && meRowY !== null) el.scrollTop = Math.max(0, (meRowY + shift) * zoom - el.clientHeight / 2);
   }, []);
 
-  /** 小さい大会は大きく表示する（最大1.5倍） */
-  const zoom = Math.max(1, Math.min(1.5, 840 / W));
+  /** 小さい大会は大きく表示する（最大1.5倍）。大きい大会も文字が潰れないよう0.95倍までにして、はみ出す分はスクロール */
+  const zoom = Math.max(0.95, Math.min(1.5, 840 / W));
   const els: preact.JSX.Element[] = [];
   /** 赤い線は黒い線の上に描く */
   const reds: preact.JSX.Element[] = [];
@@ -127,15 +127,15 @@ export function TournamentBracket(props: { bracket: Bracket; current: MatchRec |
             {mark && (
               <g>
                 <title>{mark === 'delegate' ? 'ライバル対決の代表' : 'ライバルのエース'}</title>
-                <rect x={x0 + NAME_W - 8 - (gd ? 40 : 22)} y={node.y - 9} width={20} height={18} rx={4} fill={mark === 'delegate' ? '#3d8bfd' : '#e23c5a'} stroke={LINE} stroke-width={1.5} />
-                <text x={x0 + NAME_W - 8 - (gd ? 30 : 12)} y={node.y + 5} font-size="12" font-weight={900} fill="#fff" text-anchor="middle">
+                <rect x={x0 + NAME_W - 8 - (gd ? 58 : 28)} y={node.y - 13} width={26} height={26} rx={4} fill={mark === 'delegate' ? '#3d8bfd' : '#e23c5a'} stroke={LINE} stroke-width={1.5} />
+                <text x={x0 + NAME_W - 8 - (gd ? 45 : 15)} y={node.y + 7} font-size="20" font-weight={900} fill="#fff" text-anchor="middle">
                   {mark === 'delegate' ? '代' : 'ラ'}
                 </text>
               </g>
             )}
-            <text x={mirror ? W - NAME_W + 12 : 10} y={node.y + 5} font-size="13" font-weight={me ? 900 : 600} fill={LINE}>
+            <text x={mirror ? W - NAME_W + 12 : 10} y={node.y + 7} font-size="20" font-weight={me ? 900 : 600} fill={LINE}>
               {(() => {
-                const max = (gd ? 7 : 9) - (mark ? 2 : 0);
+                const max = (gd ? 7 : 9) - (mark ? 1 : 0);
                 return ent.name.length > max ? `${ent.name.slice(0, max)}…` : ent.name;
               })()}
             </text>
@@ -143,7 +143,7 @@ export function TournamentBracket(props: { bracket: Bracket; current: MatchRec |
               <g>
                 <title>{`装備中：${gd.name}（${gd.description}）`}</title>
                 <circle cx={x0 + NAME_W - 20} cy={node.y} r={ROW_H / 2 - 4} fill={GOODS_DOT[gd.category] ?? '#556'} stroke="#0f1b33" stroke-width={1.5} />
-                <text x={x0 + NAME_W - 20} y={node.y + 4} font-size="11" font-weight={900} fill="#fff" text-anchor="middle">
+                <text x={x0 + NAME_W - 20} y={node.y + 7} font-size="20" font-weight={900} fill="#fff" text-anchor="middle">
                   {gd.name.slice(0, 1)}
                 </text>
                 <image href={`/assets/goods/${gd.id}.png`} x={x0 + NAME_W - 20 - (ROW_H / 2 - 2)} y={node.y - (ROW_H / 2 - 2)} width={ROW_H - 4} height={ROW_H - 4} />
@@ -168,7 +168,7 @@ export function TournamentBracket(props: { bracket: Bracket; current: MatchRec |
         const sc = scoreOf(m, ke);
         if (sc !== null) {
           els.push(
-            <text key={key++} x={X(x - 4, mirror)} y={k.y - 4} font-size="11" font-weight="800" text-anchor={mirror ? 'start' : 'end'} fill={won ? RED : '#55607a'}>
+            <text key={key++} x={X(x - 4, mirror)} y={k.y - 4} font-size="20" font-weight="800" text-anchor={mirror ? 'start' : 'end'} fill={won ? RED : '#55607a'}>
               {sc}
             </text>
           );
@@ -206,7 +206,7 @@ export function TournamentBracket(props: { bracket: Bracket; current: MatchRec |
       const sc = scoreOf(finalMatch, ke);
       if (sc !== null) {
         els.push(
-          <text key={key++} x={X(cx - 18, mirror)} y={centerY - 6} font-size="13" font-weight="900" text-anchor={mirror ? 'start' : 'end'} fill={won ? RED : '#55607a'}>
+          <text key={key++} x={X(cx - 18, mirror)} y={centerY - 6} font-size="22" font-weight="900" text-anchor={mirror ? 'start' : 'end'} fill={won ? RED : '#55607a'}>
             {sc}
           </text>
         );
@@ -234,7 +234,7 @@ export function TournamentBracket(props: { bracket: Bracket; current: MatchRec |
           <rect x="-12" y="13" width="24" height="5" fill="#ffd426" />
         </g>
         {champion !== null && (
-          <text x={cx} y={(R >= 2 ? centerY : TOP) + 28} font-size="14" font-weight="900" text-anchor="middle" fill={RED}>
+          <text x={cx} y={(R >= 2 ? centerY : TOP) + 34} font-size="24" font-weight="900" text-anchor="middle" fill={RED} stroke="#f7f9fd" stroke-width="8" stroke-linejoin="round" paint-order="stroke">
             優勝 {b.entrants[champion]!.name}
           </text>
         )}

@@ -75,7 +75,11 @@ describe('チュートリアルと箱庭', () => {
     expect(needsDamOffer(s)).toBe(true);
     expect(tutorialHoldsHomeEvents(s)).toBe(true);
     let cur = tutorialNext(s);
-    for (const a of ['openTraining', 'choosePlan', 'openTournament', 'enterTournament'] as const) cur = tutorialAct(cur, a);
+    for (const a of ['openTraining'] as const) cur = tutorialAct(cur, a);
+    // 能力の見かた（説明だけ、2026-12-20）
+    expect(cur.progress.tutorial?.step).toBe('stats');
+    cur = tutorialNext(cur);
+    for (const a of ['choosePlan', 'openTournament', 'enterTournament', 'openShop', 'buyGoods', 'equipGoods'] as const) cur = tutorialAct(cur, a);
     expect(cur.progress.tutorial?.step).toBe('advanceWeek');
     expect(tutorialHoldsHomeEvents(cur)).toBe(true);
     const out = await advanceWeekAndSave({ db, snapshot: cur, dayAuthority: new LocalDayAdvanceAuthority(), calendar, masters });
@@ -182,10 +186,21 @@ describe('チュートリアルと箱庭', () => {
     expect(tutorialNext(atStep(full, 'openPhotoBirth')).progress.tutorial?.step).toBe('photoRegister');
   });
 
-  it('トークンの説明は、トークン制が入るまで出さない', async () => {
+  it('「1週進める」の案内で、時間進行チケットの使い方を説明する（2026-12-20）', async () => {
     const { s } = await newGame();
-    expect(tutorialText(s, 'advanceWeek')).not.toContain('トークン');
-    expect(tutorialText(s, 'advanceWeek', 1)).toContain('トークンを1つ使います');
+    expect(tutorialText(s, 'advanceWeek')).toContain('時間進行チケットを1枚使います');
+    expect(tutorialText(s, 'advanceWeek', null)).not.toContain('チケット');
+  });
+
+  it('グッズの案内：SHOP でクリティカルリングを1つ買って装備する（2026-12-20）', async () => {
+    const { s } = await newGame();
+    expect(tutorialText(s, 'buyGoods')).toContain('試しに「クリティカルリング」を買ってみましょう');
+    let cur = atStep(s, 'openShop');
+    cur = tutorialAct(cur, 'openShop');
+    expect(cur.progress.tutorial?.step).toBe('buyGoods');
+    expect(tutorialAct(cur, 'equipGoods')).toBe(cur);
+    cur = tutorialAct(tutorialAct(cur, 'buyGoods'), 'equipGoods');
+    expect(cur.progress.tutorial?.step).toBe('advanceWeek');
   });
 
   it('進行は保存して再開でき、スキップ後に読み直しても出ない', async () => {
@@ -193,7 +208,7 @@ describe('チュートリアルと箱庭', () => {
     const mid = tutorialAct(tutorialNext(s), 'openTraining');
     await saveWorldSnapshot(db, mid);
     const a = await loadWorldSnapshot(db, s.meta.worldId);
-    expect(ensureProgress(a!.snapshot, masters).progress.tutorial).toEqual({ status: 'active', step: 'choosePlan', startDay: GAME_START_DAY });
+    expect(ensureProgress(a!.snapshot, masters).progress.tutorial).toEqual({ status: 'active', step: 'stats', startDay: GAME_START_DAY });
     await saveWorldSnapshot(db, tutorialSkip(mid));
     const b = await loadWorldSnapshot(db, s.meta.worldId);
     expect(b!.recoveredFromBackup).toBe(false);
